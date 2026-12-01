@@ -4396,7 +4396,9 @@ ja: {
         }
 
         function loadRegistryTools() {
-            var sourceTools = REGISTRY.tools;
+            var sourceTools = Array.isArray(REGISTRY.tools) && REGISTRY.tools.length
+                ? REGISTRY.tools
+                : FALLBACK_REGISTRY.tools;
 
             var enabledTools = [];
             for (var i = 0; i < sourceTools.length; i++) {
@@ -4628,6 +4630,10 @@ ja: {
                     loaded.push(defId);
                 }
                 if (loaded.length >= UI_CFG.maxVisibleChips) break;
+            }
+            for (var eIdx = 0; eIdx < enabledChips.length && loaded.length < UI_CFG.maxVisibleChips; eIdx++) {
+                var cid = String(enabledChips[eIdx].id).toLowerCase();
+                if (loaded.indexOf(cid) === -1) loaded.push(cid);
             }
             favChipIds = loaded;
         }
@@ -4980,7 +4986,7 @@ ja: {
                 origin = "bottom center";
             }
             popEl.style.left = left + "px";
-            popEl.style.top = Math.max(8, Math.min(top, viewH - popH - 8)) + "px";
+            popEl.style.top = top + "px";
             popEl.style.transformOrigin = origin;
         }
 
@@ -5022,10 +5028,10 @@ ja: {
             if (prevAnchor) prevAnchor.setAttribute("aria-expanded", "false");
             var chipsRowEl = document.getElementById("quick-chips-row");
             if (chipsRowEl) chipsRowEl.classList.remove("is-popover-row-locked");
+            syncToolbarDivider();
             hud.hide(true);
             openPopoverId = "";
             popoverAnchorEl = null;
-            syncToolbarDivider();
         }
 
         function openPopover(popoverId, anchorEl) {
@@ -5102,7 +5108,7 @@ ja: {
                 visibleCats.forEach(function (catItem) { inlineSet[catItem.id] = true; });
                 overflowCatIds = [];
             } else {
-                var inlineLimit = UI_CFG.maxVisibleCategories - 1;
+                var inlineLimit = Math.max(1, UI_CFG.maxVisibleCategories - 1);
                 visibleCats.slice(0, inlineLimit).forEach(function (catItem) { inlineSet[catItem.id] = true; });
                 overflowCatIds = visibleCats.slice(inlineLimit).map(function (catItem) { return catItem.id; });
             }
@@ -5540,7 +5546,7 @@ ja: {
             if (!label && checked.value !== "all" && overflowCatIds.indexOf(checked.value) !== -1) {
                 label = document.getElementById("btn-cat-more");
             }
-            if (!label) {
+            if (!label || (label.hasAttribute("data-count") && label.getAttribute("data-count") === "0")) {
                 indicator.style.opacity = "0";
                 return;
             }
@@ -7009,15 +7015,16 @@ ja: {
                         var radio = targetId ? document.getElementById(targetId) : null;
                         if (!radio) return;
                         e.preventDefault();
+                        closePopovers(false);
+                        if (radio.checked) return;
                         radio.checked = true;
                         syncCatMoreTriggerUI(radio.value);
                         syncCatRovingTabindex();
-                        closePopovers(false);
                         if (typeof catLabel.scrollIntoView === "function") {
                             catLabel.scrollIntoView({ block: "nearest", inline: "nearest" });
                         }
-                        positionCatIndicator();
                         applyFiltersAndSearch(true);
+                        positionCatIndicator(false);
                         return;
                     }
                     var protoLabel = e.target.closest("label.proto-chip-label");
@@ -7614,18 +7621,27 @@ ja: {
             }
 
             rebuildSearchIndex();
-            Shell.viewSwitcher.mount("view-toggle-group", {
-                activeMode: activeViewMode,
-                onChange: setViewMode
-            });
+            if (Shell.viewSwitcher && typeof Shell.viewSwitcher.mount === "function") {
+                Shell.viewSwitcher.mount("view-toggle-group", {
+                    activeMode: activeViewMode,
+                    onChange: setViewMode
+                });
+            }
             syncViewModeUI();
             applyHubTranslations({ skipRebuildIndex: true });
-            positionCatIndicator();
+            positionCatIndicator(true);
 
             var toolbarEl = document.getElementById("hub-toolbar");
             if (toolbarEl && typeof ResizeObserver === "function") {
                 var toolbarResizeRaf = 0;
+                var lastToolbarW = Math.round(toolbarEl.clientWidth);
+                var lastToolbarH = Math.round(toolbarEl.clientHeight);
                 var toolbarObserver = new ResizeObserver(function () {
+                    var nextW = Math.round(toolbarEl.clientWidth);
+                    var nextH = Math.round(toolbarEl.clientHeight);
+                    if (nextW === lastToolbarW && nextH === lastToolbarH) return;
+                    lastToolbarW = nextW;
+                    lastToolbarH = nextH;
                     if (toolbarResizeRaf) return;
                     toolbarResizeRaf = requestAnimationFrame(function () {
                         toolbarResizeRaf = 0;
