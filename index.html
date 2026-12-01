@@ -31,11 +31,13 @@
     <noscript><style>body{opacity:1!important;visibility:visible!important;}.js-only{display:none!important;}</style></noscript>
 
     <style id="clivet-core-styles">
+        /* === [SHARED SHELL] Core Apple HIG Tokens, Primitives & Vibrancy Header === */
         :root {
             --hig-blue: #007AFF;
             --hig-blue-hover: #0071E3;
             --hig-green: #34C759;
             --hig-amber: #FF9500;
+            --hairline: 1px;
 
             --fs-app-title: clamp(1rem, 0.94rem + 0.3vw, 1.125rem);
 
@@ -44,8 +46,8 @@
             --header-border: rgba(0, 0, 0, 0.075);
             --bg-surface: #FFFFFF;
             --text-primary: #1D1D1F;
-            --text-secondary: rgba(60, 60, 67, 0.72);
-            --text-muted: #6E6E73;
+            --text-secondary: rgba(60, 60, 67, 0.80);
+            --text-muted: #5C5C61;
             --border-subtle: rgba(0, 0, 0, 0.06);
             --divider-hairline: rgba(0, 0, 0, 0.09);
 
@@ -59,7 +61,7 @@
             --btn-sec-ring: rgba(0, 0, 0, 0.05);
             --btn-tint-bg: rgba(0, 122, 255, 0.10);
             --btn-tint-bg-hover: rgba(0, 122, 255, 0.17);
-            --btn-tint-fg: #0066D6;
+            --btn-tint-fg: #005EC4;
             --btn-tint-ring: rgba(0, 122, 255, 0.22);
             --btn-warn-bg: rgba(255, 149, 0, 0.11);
             --btn-warn-ring: rgba(255, 149, 0, 0.24);
@@ -86,12 +88,12 @@
 
             --inset-bg: #F5F5F7;
             --inset-ring: rgba(0, 0, 0, 0.055);
-            --inset-shadow: inset 0 0.5px 1px rgba(0, 0, 0, 0.02);
+            --inset-shadow: inset 0 var(--hairline) 1px rgba(0, 0, 0, 0.02);
 
             --seg-track-bg: rgba(118, 118, 128, 0.11);
             --seg-track-ring: rgba(0, 0, 0, 0.035);
             --seg-active-bg: #FFFFFF;
-            --seg-active-shadow: 0 1px 3px rgba(0, 0, 0, 0.09), 0 0.5px 1px rgba(0, 0, 0, 0.04);
+            --seg-active-shadow: 0 1px 3px rgba(0, 0, 0, 0.09), 0 var(--hairline) 1px rgba(0, 0, 0, 0.04);
 
             --modal-bg: #FFFFFF;
             --toast-bg: rgba(255, 255, 255, 0.86);
@@ -101,7 +103,7 @@
             --search-bg: rgba(118, 118, 128, 0.11);
             --search-bg-focus: #FFFFFF;
             --search-ring: rgba(0, 0, 0, 0.06);
-            --search-ph: #6E6E73;
+            --search-ph: #5C5C61;
             --hl-bg: rgba(0, 122, 255, 0.15);
             --hl-fg: #0055B3;
 
@@ -121,8 +123,8 @@
             --header-border: rgba(255, 255, 255, 0.10);
             --bg-surface: #1C1C1E;
             --text-primary: #F5F5F7;
-            --text-secondary: rgba(235, 235, 245, 0.72);
-            --text-muted: #98989D;
+            --text-secondary: rgba(235, 235, 245, 0.76);
+            --text-muted: #A1A1A6;
             --border-subtle: rgba(255, 255, 255, 0.08);
             --divider-hairline: rgba(255, 255, 255, 0.11);
 
@@ -136,7 +138,7 @@
             --btn-sec-ring: rgba(255, 255, 255, 0.08);
             --btn-tint-bg: rgba(10, 132, 255, 0.18);
             --btn-tint-bg-hover: rgba(10, 132, 255, 0.26);
-            --btn-tint-fg: #4DA3FF;
+            --btn-tint-fg: #58AAFF;
             --btn-tint-ring: rgba(10, 132, 255, 0.32);
             --btn-warn-bg: rgba(255, 159, 10, 0.16);
             --btn-warn-ring: rgba(255, 159, 10, 0.30);
@@ -157,30 +159,34 @@
             --card-bg: #1C1C1E;
             --card-border: rgba(255, 255, 255, 0.08);
             --card-hover-border: rgba(255, 255, 255, 0.14);
-            --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.32), 0 8px 20px -8px rgba(0, 0, 0, 0.45), inset 0 0.5px 0 rgba(255, 255, 255, 0.10);
-            --card-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.42), 0 18px 34px -12px rgba(0, 0, 0, 0.60), inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+            --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.32), 0 8px 20px -8px rgba(0, 0, 0, 0.45), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.10);
+            --card-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.42), 0 18px 34px -12px rgba(0, 0, 0, 0.60), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.14);
             --card-sheen: rgba(255, 255, 255, 0.045);
 
             --inset-bg: #2C2C2E;
             --inset-ring: rgba(255, 255, 255, 0.08);
-            --inset-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.06);
+            --inset-shadow: inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.06);
 
             --seg-track-bg: rgba(118, 118, 128, 0.22);
             --seg-track-ring: rgba(255, 255, 255, 0.05);
             --seg-active-bg: #3A3A3C;
-            --seg-active-shadow: 0 2px 6px rgba(0, 0, 0, 0.38), inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
+            --seg-active-shadow: 0 2px 6px rgba(0, 0, 0, 0.38), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.12);
 
             --modal-bg: #1C1C1E;
             --toast-bg: rgba(36, 36, 40, 0.86);
-            --popover-bg: rgba(36, 36, 40, 0.86);
+            --popover-bg: rgba(40, 40, 44, 0.90);
             --scrollbar-thumb: rgba(142, 142, 147, 0.45);
 
             --search-bg: rgba(118, 118, 128, 0.22);
             --search-bg-focus: #1C1C1E;
             --search-ring: rgba(255, 255, 255, 0.09);
-            --search-ph: #98989D;
+            --search-ph: #A1A1A6;
             --hl-bg: rgba(10, 132, 255, 0.26);
             --hl-fg: #7CC0FF;
+        }
+
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 2dppx) {
+            :root { --hairline: 0.5px; }
         }
 
         @supports (transition-timing-function: linear(0, 1)) {
@@ -358,12 +364,10 @@
             white-space: nowrap;
             user-select: none;
             text-decoration: none;
-            transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
-            backface-visibility: hidden;
             transition: background-color 150ms var(--smooth-easing), color 150ms var(--smooth-easing), box-shadow 150ms var(--smooth-easing), transform 200ms var(--hig-spring-snappy), opacity 150ms var(--smooth-easing);
         }
         .hig-btn:active:not(:disabled) {
-            transform: translate3d(0, 0, 0) scale3d(0.965, 0.965, 1);
+            transform: scale3d(0.965, 0.965, 1);
             transition-duration: 90ms;
         }
         .hig-btn:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
@@ -389,6 +393,18 @@
             box-shadow: inset 0 0 0 1px var(--btn-tint-ring);
         }
         .hig-btn-tinted:hover:not(:disabled) { background-color: var(--btn-tint-bg-hover); }
+        .hig-btn-plain {
+            height: 22px;
+            padding: 0 6px;
+            border-radius: 6px;
+            background-color: transparent;
+            color: var(--btn-tint-fg);
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            box-shadow: none;
+        }
+        .hig-btn-plain:hover:not(:disabled) { background-color: var(--btn-tint-bg); }
         .hig-btn.copy-morph-btn {
             overflow-x: clip;
             transition: width 260ms var(--spring-easing), background-color 180ms var(--smooth-easing), color 180ms var(--smooth-easing), box-shadow 180ms var(--smooth-easing), transform 180ms var(--hig-spring-snappy);
@@ -550,7 +566,7 @@
             padding: 0 8px 0 11px;
             border-radius: 10px;
             background: var(--search-bg);
-            box-shadow: inset 0 0 0 0.5px var(--search-ring);
+            box-shadow: inset 0 0 0 var(--hairline) var(--search-ring);
             transition: box-shadow 180ms var(--smooth-easing), background-color 180ms var(--smooth-easing);
         }
         .spotlight-box:focus-within {
@@ -658,6 +674,7 @@
         .menu-trigger-label { display: none; }
         @media (min-width: 640px) { .menu-trigger-label { display: inline; } }
 
+        /* === [HUB ONLY] Hub Workspace, Taxonomy Bar, Quick Access & Tool Catalog === */
         /* Main Hub Container */
         .hub-main {
             flex: 1 1 0%;
@@ -700,18 +717,16 @@
         .hub-toolbar {
             display: flex;
             flex-wrap: wrap;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 10px 12px;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px 10px;
             min-height: 34px;
         }
         .toolbar-filters-group {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-start;
-            gap: 8px 10px;
-            min-width: 0;
-            flex: 1 1 auto;
+            display: contents;
+        }
+        #cat-segmented-track {
+            order: 1;
         }
         .segmented-track {
             position: relative;
@@ -752,10 +767,9 @@
             pointer-events: none;
             opacity: 0;
             z-index: 0;
+            contain: layout style;
             transform: translate3d(0, 0, 0);
             transition: transform 340ms var(--hig-spring-snappy), width 340ms var(--hig-spring-snappy), opacity 140ms var(--smooth-easing);
-            will-change: transform, width;
-            backface-visibility: hidden;
         }
         .cat-pill-label {
             position: relative;
@@ -782,11 +796,10 @@
             justify-content: center;
             margin-left: 1px;
             color: var(--text-muted);
-            opacity: 0.72;
             font-size: 11px;
             font-weight: 500;
             font-variant-numeric: tabular-nums;
-            transition: color 150ms ease, opacity 150ms ease;
+            transition: color 150ms ease;
         }
 
         main:has(#flt-all:checked) label[for="flt-all"],
@@ -798,7 +811,6 @@
         main:has(#flt-all:checked) label[for="flt-all"] .cat-count,
         .cat-pill-label[aria-pressed="true"] .cat-count {
             color: var(--text-secondary);
-            opacity: 0.94;
         }
         .segmented-track.seg-js-ready .cat-pill-label {
             background: transparent !important;
@@ -815,9 +827,9 @@
             display: none;
             width: 1px;
             height: 18px;
-            margin-top: 8px;
             background: var(--divider-hairline);
             flex-shrink: 0;
+            order: 2;
         }
         @media (min-width: 640px) { .toolbar-divider { display: block; } }
         .toolbar-divider.is-wrapped-hidden { display: none !important; }
@@ -828,6 +840,7 @@
             align-items: center;
             gap: 5px;
             flex-wrap: wrap;
+            order: 3;
         }
         .quick-chips-row.is-popover-row-locked {
             flex-basis: 100%;
@@ -964,7 +977,7 @@
             -webkit-backdrop-filter: saturate(180%) blur(24px);
             backdrop-filter: saturate(180%) blur(24px);
             border: 1px solid rgba(0, 0, 0, 0.08);
-            box-shadow: 0 18px 44px -10px rgba(0, 0, 0, 0.18), 0 4px 12px -2px rgba(0, 0, 0, 0.07), inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+            box-shadow: 0 18px 44px -10px rgba(0, 0, 0, 0.18), 0 4px 12px -2px rgba(0, 0, 0, 0.07), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.9);
             overflow-y: auto;
             visibility: hidden;
             opacity: 0;
@@ -975,8 +988,8 @@
             transition: opacity 180ms var(--smooth-easing), transform 240ms var(--hig-spring-snappy), visibility 0s linear 240ms;
         }
         html.dark .hig-popover {
-            border-color: rgba(255, 255, 255, 0.12);
-            box-shadow: 0 20px 48px -10px rgba(0, 0, 0, 0.65), 0 4px 12px -2px rgba(0, 0, 0, 0.35), inset 0 0.5px 0 rgba(255, 255, 255, 0.10);
+            border-color: rgba(255, 255, 255, 0.14);
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.72), 0 24px 56px -8px rgba(0, 0, 0, 0.82), 0 6px 16px -2px rgba(0, 0, 0, 0.48), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.14);
         }
         .hig-popover.is-open {
             visibility: visible;
@@ -1128,6 +1141,9 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 6px;
         }
+        @media (max-width: 319px) {
+            .popover-chips-grid { grid-template-columns: 1fr; }
+        }
         .popover-chip-item {
             display: flex;
             align-items: center;
@@ -1138,6 +1154,16 @@
             background: var(--btn-sec-bg);
             box-shadow: none;
             transition: background-color 140ms ease, box-shadow 140ms ease;
+        }
+        .popover-chip-item.is-zero-match:not(.is-active) {
+            background: transparent;
+            box-shadow: inset 0 0 0 1px var(--border-subtle);
+        }
+        .popover-chip-item.is-zero-match:not(.is-active):hover {
+            background: var(--btn-sec-bg);
+        }
+        .popover-chip-item.is-zero-match:not(.is-active) .popover-chip-toggle {
+            color: var(--text-muted);
         }
         .popover-chip-item.is-active {
             background: var(--btn-tint-bg);
@@ -1218,9 +1244,10 @@
         .popover-fav-pill:active { transform: scale3d(0.95, 0.95, 1); }
         .popover-fav-pill svg { width: 11px; height: 11px; color: var(--hig-amber); fill: currentColor; flex-shrink: 0; pointer-events: none; }
         .popover-fav-empty {
-            font-size: 11px;
+            font-size: 11.5px;
             color: var(--text-muted);
-            line-height: 26px;
+            line-height: 1.42;
+            padding: 3px 0;
         }
 
         /* Right Toolbar Controls (Strict 34px outer height) */
@@ -1229,6 +1256,39 @@
             align-items: center;
             gap: 10px;
             flex-shrink: 0;
+            margin-left: auto;
+            order: 4;
+        }
+        .hub-toolbar.toolbar-mode-2row .toolbar-divider {
+            display: none !important;
+        }
+        .hub-toolbar.toolbar-mode-2row .toolbar-right-group {
+            order: 2;
+            margin-left: auto;
+        }
+        .hub-toolbar.toolbar-mode-2row .quick-chips-row {
+            order: 3;
+            flex-basis: 100%;
+        }
+        .hub-toolbar.toolbar-mode-stacked .toolbar-divider {
+            display: none !important;
+        }
+        .hub-toolbar.toolbar-mode-stacked .quick-chips-row {
+            order: 2;
+            flex-basis: 100%;
+        }
+        .hub-toolbar.toolbar-mode-stacked .toolbar-right-group {
+            order: 3;
+            flex-basis: 100%;
+            justify-content: space-between;
+            margin-left: 0;
+        }
+        @media (max-width: 639px) {
+            .hub-toolbar:not(.toolbar-mode-2row):not(.toolbar-mode-stacked) .toolbar-right-group {
+                width: 100%;
+                justify-content: space-between;
+                margin-left: 0;
+            }
         }
         .results-counter {
             font-size: 12px;
@@ -1365,6 +1425,10 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
+            min-height: 22px;
+        }
+        .section-header-row .hig-btn-plain {
+            margin-right: -6px;
         }
         .section-eyebrow {
             margin: 0;
@@ -1394,7 +1458,7 @@
             box-shadow: var(--card-shadow);
             color: inherit;
             cursor: pointer;
-            contain: layout style paint;
+            contain: layout style;
             transition: transform 220ms var(--hig-spring-snappy), border-color 160ms var(--smooth-easing), box-shadow 160ms var(--smooth-easing);
         }
         .qa-card:hover {
@@ -1581,30 +1645,36 @@
             color: inherit;
             cursor: pointer;
             overflow: hidden;
-            contain: layout style paint;
-            transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
-            backface-visibility: hidden;
+            overflow: clip;
+            contain: layout style;
             transition: transform 240ms var(--hig-spring-snappy), box-shadow 200ms var(--smooth-easing), border-color 180ms var(--smooth-easing), background-color 160ms var(--smooth-easing);
         }
         .tool-card::before {
             content: '';
             position: absolute;
-            inset: 0;
-            border-radius: inherit;
+            top: -160px;
+            left: -160px;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
             pointer-events: none;
             opacity: 0;
-            background: radial-gradient(280px circle at var(--mx, -999px) var(--my, -999px), var(--card-sheen), transparent 70%);
+            background: radial-gradient(circle, var(--card-sheen) 0%, transparent 70%);
+            transform: translate3d(var(--mx, -999px), var(--my, -999px), 0);
             transition: opacity 200ms var(--smooth-easing);
             z-index: 0;
         }
         .tool-card:hover {
-            transform: translate3d(0, -1.5px, 0);
+            transform: translate3d(0, -2px, 0);
             border-color: var(--card-hover-border);
             box-shadow: var(--card-hover-shadow);
         }
-        .tool-card:hover::before { opacity: 1; }
+        .tool-card:hover::before {
+            opacity: 1;
+            will-change: transform;
+        }
         .tool-card:active:not(:has(.tool-pin-btn:active, .overflow-badge:active)) {
-            transform: translate3d(0, 0, 0) scale3d(0.988, 0.988, 1);
+            transform: scale3d(0.988, 0.988, 1);
             transition-duration: 90ms;
         }
         .tool-card:has(.tool-card-link:focus-visible) {
@@ -1675,7 +1745,7 @@
             border-radius: 11px;
             background: var(--cat-tint);
             color: var(--cat-accent);
-            box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35);
+            box-shadow: inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.35);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1684,10 +1754,10 @@
             transition: transform 220ms var(--hig-spring-snappy);
         }
         html.dark .tool-icon-box {
-            box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.09);
+            box-shadow: inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.09);
         }
         .tool-icon-box svg { width: 20px; height: 20px; }
-        .tool-card:hover .tool-icon-box { transform: scale3d(1.04, 1.04, 1); }
+        .tool-card:hover .tool-icon-box { transform: scale3d(1.05, 1.05, 1); }
 
         .tool-top-right {
             display: flex;
@@ -1892,16 +1962,19 @@
             box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025);
         }
         html.dark .tools-grid.view-list .tool-card {
-            box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.06);
+            box-shadow: inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.06);
         }
         .tools-grid.view-list .tool-card:hover {
-            transform: translate3d(0, 0, 0);
+            transform: none;
             border-color: var(--card-hover-border);
             box-shadow: 0 2px 10px -3px rgba(0, 0, 0, 0.07);
         }
+        .tools-grid.view-list .tool-card:hover .tool-icon-box {
+            transform: none;
+        }
         html.dark .tools-grid.view-list .tool-card:hover {
             background: #232326;
-            box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.10);
+            box-shadow: inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.10);
         }
         @media (min-width: 900px) {
             .tools-grid.view-list .tool-card {
@@ -2063,6 +2136,7 @@
         .drop-title { margin: 0 0 4px; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }
         .drop-sub { margin: 0; font-size: 0.845rem; color: var(--text-secondary); }
 
+        /* === [SHARED SHELL] Toast Stack, Apple HUD & 3-Tab Menu Modal === */
         /* Toast Stack */
         .toast-stack {
             position: fixed;
@@ -2088,7 +2162,7 @@
             backdrop-filter: saturate(180%) blur(24px);
             color: var(--text-primary);
             border: 1px solid var(--card-border);
-            box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.18), inset 0 0.5px 0 rgba(255, 255, 255, 0.55);
+            box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.18), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.55);
             display: flex;
             align-items: center;
             gap: 10px;
@@ -2098,7 +2172,7 @@
             transition: opacity 240ms var(--smooth-easing), transform 240ms var(--spring-easing);
         }
         html.dark .toast-item {
-            box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.55), inset 0 0.5px 0 rgba(255, 255, 255, 0.10);
+            box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.55), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.10);
         }
         .toast-item.is-shown {
             opacity: 1;
@@ -2222,7 +2296,7 @@
             backdrop-filter: saturate(180%) blur(24px);
             border-radius: 0;
             border: 1px solid rgba(0, 0, 0, 0.08);
-            box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.24), inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+            box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.24), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.9);
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -2234,10 +2308,14 @@
         html.dark .modal-dialog {
             background: rgba(28, 28, 30, 0.92);
             border-color: rgba(255, 255, 255, 0.12);
-            box-shadow: 0 28px 68px -12px rgba(0, 0, 0, 0.78), inset 0 0.5px 0 rgba(255, 255, 255, 0.10);
+            box-shadow: 0 28px 68px -12px rgba(0, 0, 0, 0.78), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.10);
         }
         @media (min-width: 640px) {
             .modal-dialog { height: 80vh; border-radius: 20px; }
+        }
+        @media (min-width: 640px) and (max-height: 500px) {
+            .modal-root { padding: 8px; }
+            .modal-dialog { height: calc(100vh - 16px); height: calc(100dvh - 16px); border-radius: 16px; }
         }
         .modal-root.is-open .modal-dialog,
         .modal-dialog.is-open {
@@ -2311,112 +2389,144 @@
             flex: 1 1 0%;
             min-height: 0;
             overflow: hidden;
+            background: var(--modal-bg);
         }
         @media (min-width: 768px) { .modal-body-split { flex-direction: row; } }
 
         .modal-sidebar {
             user-select: none;
-            width: 100%;
-            background: #F5F5F7;
-            border-bottom: 1px solid var(--header-border);
-            padding: 0.5rem;
+            width: auto;
+            margin: 0.625rem 1rem 0;
+            padding: 3px;
+            border-radius: 10px;
+            background: var(--seg-track-bg);
+            box-shadow: inset 0 0 0 1px var(--seg-track-ring);
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 0.25rem;
+            gap: 2px;
             flex-shrink: 0;
             overflow: hidden;
         }
-        html.dark .modal-sidebar {
-            background: #161618;
-        }
-        @media (min-width: 768px) {
-            .modal-sidebar {
-                width: 16rem;
-                border-bottom: 0;
-                border-right: 1px solid var(--header-border);
-                padding: 1rem;
-                display: flex;
-                flex-direction: column;
-                gap: 0.35rem;
-                overflow-y: auto;
-            }
-        }
-        @media (min-width: 1024px) {
-            .modal-sidebar { width: 272px; }
-        }
         .sidebar-eyebrow {
             display: none;
-            font-size: 10.5px;
+            font-size: 11px;
             font-weight: 600;
+            line-height: 1.3;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.055em;
-            padding: 0.25rem 0.75rem;
+            padding: 0 0.75rem 0.375rem;
         }
-        @media (min-width: 768px) { .sidebar-eyebrow { display: block; } }
         .sidebar-divider {
             display: none;
             margin: 0.45rem 0;
             border-top: 1px solid var(--border-subtle);
         }
-        @media (min-width: 768px) { .sidebar-divider { display: block; } }
         .tab-nav-btn {
             width: 100%;
+            min-width: 0;
+            height: 32px;
             display: flex;
-            flex-direction: column;
+            flex-direction: row;
             align-items: center;
             justify-content: center;
-            gap: 0.25rem;
-            padding: 0.5rem 0.25rem;
-            border-radius: 9px;
+            gap: 5px;
+            padding: 0 8px;
+            border-radius: 7px;
             color: var(--text-secondary);
-            font-size: 10.5px;
-            font-weight: 500;
-            line-height: 1.25;
-            transition: background-color 180ms var(--smooth-easing), color 180ms var(--smooth-easing), transform 200ms var(--spring-easing);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            line-height: 1;
+            transition: background-color 180ms var(--smooth-easing), color 180ms var(--smooth-easing), box-shadow 180ms var(--smooth-easing), transform 180ms var(--hig-spring-snappy);
         }
-        @media (min-width: 768px) {
-            .tab-nav-btn {
-                flex-direction: row;
-                justify-content: flex-start;
-                gap: 0.75rem;
-                padding: 0.65rem 0.875rem;
-                font-size: 0.875rem;
-                font-weight: 500;
-                line-height: 1.4;
-                text-align: left;
-            }
-        }
-        .tab-nav-btn:hover:not(.is-active) { background: var(--btn-sec-bg); color: var(--text-primary); }
+        .modal-sidebar .tab-nav-btn:focus-visible { outline-offset: 0; }
+        .tab-nav-btn:hover:not(.is-active) { color: var(--text-primary); }
         .tab-nav-btn:active { transform: scale3d(0.96, 0.96, 1); }
         .tab-nav-btn.is-active {
-            background: var(--btn-tint-bg);
-            color: var(--btn-tint-fg);
+            background: var(--seg-active-bg);
+            color: var(--text-primary);
+            box-shadow: var(--seg-active-shadow);
             font-weight: 600;
         }
         .tab-nav-btn svg {
-            width: 20px;
-            height: 20px;
-            min-width: 20px;
-            min-height: 20px;
-            flex: 0 0 20px;
+            width: 15px;
+            height: 15px;
+            min-width: 15px;
+            min-height: 15px;
+            flex: 0 0 15px;
+            opacity: 0.84;
+        }
+        .tab-nav-btn.is-active svg {
+            color: var(--hig-blue);
+            opacity: 1;
+        }
+        @media (max-width: 399px) {
+            .tab-nav-btn svg { display: none; }
+            .tab-nav-btn { padding: 0 6px; font-size: 11.5px; }
         }
         .tab-nav-btn span {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 100%;
-            width: 100%;
+            min-width: 0;
             text-align: center;
-            padding-bottom: 1px;
         }
         @media (min-width: 768px) {
+            .modal-sidebar {
+                width: 16rem;
+                margin: 0;
+                border-radius: 0;
+                background: #F5F5F7;
+                box-shadow: none;
+                border-right: 1px solid var(--header-border);
+                padding: 1.5rem 1rem 1rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.35rem;
+                overflow-y: auto;
+            }
+            html.dark .modal-sidebar {
+                background: #161618;
+            }
+            .sidebar-eyebrow { display: block; }
+            .sidebar-divider { display: block; }
+            .tab-nav-btn {
+                height: auto;
+                justify-content: flex-start;
+                gap: 0.75rem;
+                padding: 0.65rem 0.875rem;
+                border-radius: 9px;
+                font-size: 0.875rem;
+                font-weight: 500;
+                letter-spacing: normal;
+                line-height: 1.4;
+                text-align: left;
+            }
+            .tab-nav-btn:hover:not(.is-active) { background: var(--btn-sec-bg); color: var(--text-primary); }
+            .tab-nav-btn.is-active {
+                background: var(--btn-tint-bg);
+                color: var(--btn-tint-fg);
+                box-shadow: none;
+                font-weight: 600;
+            }
+            .tab-nav-btn svg {
+                display: block;
+                width: 20px;
+                height: 20px;
+                min-width: 20px;
+                min-height: 20px;
+                flex: 0 0 20px;
+                opacity: 1;
+            }
+            .tab-nav-btn.is-active svg { color: currentColor; }
             .tab-nav-btn span {
                 flex: 1 1 0%;
-                width: auto;
                 text-align: left;
-                padding-bottom: 0;
             }
+        }
+        @media (min-width: 1024px) {
+            .modal-sidebar { width: 272px; }
         }
 
         .modal-content-pane {
@@ -2437,6 +2547,7 @@
             margin: 0 0 0.75rem;
             font-size: 11px;
             font-weight: 600;
+            line-height: 1.3;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.055em;
@@ -2474,6 +2585,26 @@
             color: var(--btn-tint-fg);
             font-weight: 600;
         }
+        .lang-btn-label {
+            flex: 1 1 0%;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .lang-btn-check {
+            width: 16px;
+            height: 16px;
+            color: var(--hig-blue);
+            flex-shrink: 0;
+            opacity: 0;
+            transform: scale3d(0.75, 0.75, 1);
+            transition: opacity 160ms var(--smooth-easing), transform 200ms var(--hig-spring-snappy);
+        }
+        .lang-btn.is-active .lang-btn-check {
+            opacity: 1;
+            transform: scale3d(1, 1, 1);
+        }
         .flag-svg {
             width: 24px;
             height: 18px;
@@ -2483,7 +2614,7 @@
             flex-shrink: 0;
         }
 
-        .theme-desc { margin: 0 0 1.25rem; font-size: 0.875rem; color: var(--text-secondary); }
+        .theme-desc { margin: -0.375rem 0 1rem; font-size: 0.8125rem; line-height: 1.45; color: var(--text-muted); }
         .theme-grid {
             display: grid;
             grid-template-columns: 1fr;
@@ -2491,6 +2622,7 @@
         }
         @media (min-width: 640px) { .theme-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         .theme-card {
+            position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -2515,6 +2647,22 @@
         }
         .theme-card svg { width: 28px; height: 28px; color: var(--text-muted); }
         .theme-card.is-active svg { color: var(--hig-blue); }
+        .theme-card svg.theme-card-check {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 16px;
+            height: 16px;
+            color: var(--hig-blue);
+            opacity: 0;
+            transform: scale3d(0.75, 0.75, 1);
+            transition: opacity 160ms var(--smooth-easing), transform 200ms var(--hig-spring-snappy);
+            pointer-events: none;
+        }
+        .theme-card.is-active svg.theme-card-check {
+            opacity: 1;
+            transform: scale3d(1, 1, 1);
+        }
 
         .theme-prefs-divider {
             margin-top: 1.75rem;
@@ -2529,7 +2677,7 @@
             overflow: hidden;
         }
         html.dark .clv-hig-group {
-            box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.07);
+            box-shadow: inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.07);
         }
         .clv-hig-cell {
             display: flex;
@@ -2569,9 +2717,9 @@
             gap: 2px;
         }
         .clv-hig-cell-title {
-            font-size: 0.845rem;
+            font-size: 0.875rem;
             font-weight: 600;
-            letter-spacing: -0.01em;
+            letter-spacing: -0.012em;
             color: var(--text-primary);
             line-height: 1.3;
         }
@@ -2580,9 +2728,9 @@
             display: flex;
             align-items: center;
             gap: 7px;
-            font-size: 0.75rem;
+            font-size: 0.78125rem;
             color: var(--text-muted);
-            line-height: 1.38;
+            line-height: 1.4;
         }
         .clv-status-dot {
             width: 7px;
@@ -2669,6 +2817,7 @@
             display: block;
             font-size: 11px;
             font-weight: 600;
+            line-height: 1.3;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.055em;
@@ -2701,18 +2850,18 @@
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            font-size: 0.9375rem;
+            font-size: 0.875rem;
             font-weight: 600;
-            letter-spacing: -0.015em;
+            letter-spacing: -0.012em;
             color: #9A4D00;
             user-select: none;
         }
         html.dark .disclaimer-title { color: #FFB340; }
-        .disclaimer-title svg { width: 19px; height: 19px; flex-shrink: 0; }
+        .disclaimer-title svg { width: 18px; height: 18px; flex-shrink: 0; }
         .disclaimer-text {
             margin: 0;
-            font-size: 0.875rem;
-            line-height: 1.6;
+            font-size: 0.8125rem;
+            line-height: 1.55;
             color: #7A3E00;
             cursor: text;
             user-select: text;
@@ -2742,18 +2891,26 @@
             .tab-nav-btn, .popover-fav-pill, .global-drop-overlay, .toast-item, #apple-hud-popover,
             .modal-root, .modal-backdrop, .modal-dialog, .hig-popover, .cat-more-chevron, .proto-chip-more-btn,
             .cat-overflow-item, .popover-chip-item, .popover-star-btn, .hig-btn, .hig-btn.copy-morph-btn,
-            .lang-btn, .theme-card, .copy-out > *, .copy-in > *, .copy-check, .copy-check path, .copy-check polyline {
+            .lang-btn, .lang-btn-check, .theme-card, .theme-card-check, .copy-out > *, .copy-in > *, .copy-check, .copy-check path, .copy-check polyline {
                 animation: none !important;
                 transition: none !important;
                 stroke-dashoffset: 0 !important;
             }
+            ::view-transition-group(*), ::view-transition-old(root), ::view-transition-new(root) {
+                animation: none !important;
+            }
             .tool-card:hover, .tool-card:active, .qa-card:hover, .qa-card:active,
-            .tool-card:hover .tool-icon-box {
+            .tool-card:hover .tool-icon-box,
+            .hig-btn:active:not(:disabled), .spotlight-clear-btn:active, .menu-trigger-btn:active,
+            .proto-chip-label:active, .proto-chip-more-btn:active, .cat-overflow-item:active,
+            .popover-star-btn:active, .popover-fav-pill:active, .view-toggle-btn:active,
+            .tool-pin-btn:hover, .tool-pin-btn:active, .qa-unpin-btn:active,
+            .hig-modal-close:active, .tab-nav-btn:active, .lang-btn:active, .theme-card:active {
                 transform: none !important;
             }
         }
 
-        /* Bookmark Prompt Modal (#bookmark-modal) & 3D GPU Scene */
+        /* === [HUB ONLY] Startup Bookmark Onboarding Modal (#bookmark-modal) === */
         .clv-bm-root {
             position: fixed;
             inset: 0;
@@ -2794,7 +2951,7 @@
             -webkit-backdrop-filter: saturate(180%) blur(28px);
             backdrop-filter: saturate(180%) blur(28px);
             border: 1px solid rgba(255, 255, 255, 0.85);
-            box-shadow: 0 28px 68px -14px rgba(0, 0, 0, 0.24), 0 8px 20px -6px rgba(0, 0, 0, 0.10), inset 0 0.5px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 28px 68px -14px rgba(0, 0, 0, 0.24), 0 8px 20px -6px rgba(0, 0, 0, 0.10), inset 0 var(--hairline) 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(0, 0, 0, 0.06);
             display: flex;
             flex-direction: column;
             opacity: 0;
@@ -2805,7 +2962,7 @@
         html.dark .clv-bm-card {
             background: linear-gradient(180deg, rgba(38, 38, 42, 0.92) 0%, rgba(24, 24, 26, 0.94) 100%);
             border-color: rgba(255, 255, 255, 0.14);
-            box-shadow: 0 32px 72px -12px rgba(0, 0, 0, 0.78), 0 8px 24px -6px rgba(0, 0, 0, 0.45), inset 0 0.5px 0 rgba(255, 255, 255, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.06);
+            box-shadow: 0 32px 72px -12px rgba(0, 0, 0, 0.78), 0 8px 24px -6px rgba(0, 0, 0, 0.45), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.06);
         }
         .clv-bm-root.is-open .clv-bm-card {
             opacity: 1;
@@ -2921,7 +3078,6 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
             animation: clvBmPillBounce 3.4s cubic-bezier(0.32, 0.72, 0, 1) infinite;
         }
         .clv-bm-pill-glow {
@@ -2998,7 +3154,7 @@
         }
         html.dark .clv-bm-cap {
             background: linear-gradient(180deg, #3A3A3C 0%, #2C2C2E 100%);
-            box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+            box-shadow: inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.10);
         }
         .clv-bm-cap-tint {
             position: absolute;
@@ -3064,7 +3220,6 @@
             box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.14), inset 0 0 0 1px var(--card-border);
             font-size: 12px;
             font-weight: 600;
-            transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
             animation: clvBmTouchPulse 2.8s var(--smooth-easing) infinite;
         }
         .clv-bm-touch-chip svg { width: 15px; height: 15px; color: var(--hig-blue); flex-shrink: 0; }
@@ -3302,7 +3457,7 @@
         <p id="ui-drop-sub" class="drop-sub">Supports .xml, .log, .csv, .txt, and diagnostic snapshots</p>
     </div>
 
-    <!-- ZONE 1: UNIFIED STICKY GLASS HEADER -->
+    <!-- === [SHARED SHELL] ZONE 1: UNIFIED STICKY GLASS HEADER (Hub Spotlight Variant) === -->
     <header id="global-header" class="site-header">
         <div class="header-inner">
             <!-- Left Cluster -->
@@ -3324,7 +3479,7 @@
                     <svg aria-hidden="true" class="spotlight-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.25">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"></path>
                     </svg>
-                    <input type="search" id="spotlight-input" class="spotlight-input" placeholder="Search tools, tokens (cat:flashers, ext:xml)..." aria-label="Search tools" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                    <input type="search" id="spotlight-input" class="spotlight-input" placeholder="Search tools or filters (cat:flashers, ext:xml)..." aria-label="Search tools or filters (cat:flashers, ext:xml)..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
                     <button id="btn-search-clear" type="button" class="hit-44 spotlight-clear-btn hidden" aria-label="Clear search">
                         <svg aria-hidden="true" width="15" height="15" fill="currentColor" viewBox="0 0 24 24">
                             <path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zm-1.72 6.97a.75.75 0 10-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 101.06 1.06L12 13.06l1.72 1.72a.75.75 0 101.06-1.06L13.06 12l1.72-1.72a.75.75 0 10-1.06-1.06L12 10.94l-1.72-1.72z" clip-rule="evenodd"></path>
@@ -3489,7 +3644,7 @@
         </section>
 
         <!-- CONTEXTUAL FILE HANDOFF BAR (Revealed on Drop) -->
-        <section id="handoff-bar" class="handoff-bar hidden js-only" aria-live="polite">
+        <section id="handoff-bar" class="handoff-bar hidden js-only" aria-live="polite" aria-labelledby="handoff-filename">
             <div class="handoff-file-info">
                 <div class="handoff-icon-box" aria-hidden="true">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
@@ -3527,7 +3682,7 @@
                     </svg>
                     <span id="ui-quick-access-title">Quick Access</span>
                 </h2>
-                <button id="btn-clear-recents" type="button" class="hig-btn hig-btn-secondary hig-btn-sm hidden">
+                <button id="btn-clear-recents" type="button" class="hit-44 hig-btn hig-btn-plain hidden">
                     <span id="ui-clear-recents">Clear recents</span>
                 </button>
             </div>
@@ -3665,7 +3820,7 @@
     <div id="cat-overflow-popover" class="hig-popover custom-scrollbar" role="menu" aria-labelledby="btn-cat-more" aria-hidden="true"></div>
     <div id="chips-popover" class="hig-popover chips-popover" role="dialog" aria-labelledby="ui-chips-popover-title" aria-hidden="true"></div>
 
-    <!-- BOOKMARK ONBOARDING MODAL -->
+    <!-- === [HUB ONLY] BOOKMARK ONBOARDING MODAL === -->
     <div id="bookmark-modal" class="clv-bm-root js-only" role="dialog" aria-modal="true" aria-labelledby="ui-bm-title" aria-describedby="ui-bm-desc" aria-hidden="true">
         <div id="bm-modal-bg" class="clv-bm-backdrop"></div>
         <div id="bm-modal-card" class="clv-bm-card custom-scrollbar">
@@ -3773,7 +3928,7 @@
         </div>
     </div>
 
-    <!-- MENU MODAL (Pre-laid out in DOM; 3 Tabs ONLY: Language | Appearance | About) -->
+    <!-- === [SHARED SHELL] MENU MODAL (3-Tab Core: Language | Appearance | About) === -->
     <div id="menu-modal" class="modal-root" aria-hidden="true">
         <div id="menu-modal-bg" class="modal-backdrop"></div>
 
@@ -3836,21 +3991,25 @@
 
                     <!-- Tab Appearance -->
                     <div id="tab-content-theme" class="settings-pane hidden" role="tabpanel" aria-labelledby="tab-btn-theme">
+                        <h3 id="ui-theme-section" class="pane-section-title">Appearance</h3>
                         <p id="ui-theme-desc" class="theme-desc">Choose the appearance of the application.</p>
                         <div class="theme-grid">
                             <button id="theme-card-light" type="button" class="theme-card" aria-pressed="false">
+                                <svg aria-hidden="true" class="theme-card-check" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 13 9.5 17.5 19 7"/></svg>
                                 <svg aria-hidden="true" width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
                                 </svg>
                                 <span id="ui-theme-light">Light</span>
                             </button>
                             <button id="theme-card-dark" type="button" class="theme-card" aria-pressed="false">
+                                <svg aria-hidden="true" class="theme-card-check" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 13 9.5 17.5 19 7"/></svg>
                                 <svg aria-hidden="true" width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
                                 </svg>
                                 <span id="ui-theme-dark">Dark</span>
                             </button>
                             <button id="theme-card-system" type="button" class="theme-card" aria-pressed="true">
+                                <svg aria-hidden="true" class="theme-card-check" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 13 9.5 17.5 19 7"/></svg>
                                 <svg aria-hidden="true" width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                                 </svg>
@@ -3858,7 +4017,8 @@
                             </button>
                         </div>
 
-                        <div class="theme-prefs-divider">
+                        <!-- === [HUB EXTENSION] Startup Bookmark Prompt Controls (omitted in standalone tools) === -->
+                        <div id="hub-bm-prefs" class="theme-prefs-divider">
                             <h3 id="ui-bm-prefs-section" class="pane-section-title">Quick Access Tip</h3>
                             <div class="clv-hig-group">
                                 <div class="clv-hig-cell">
@@ -4143,7 +4303,7 @@
                 appTitle: "Clivet Diagnostic Suite",
                 appSubtitle: "Field Service Hub",
                 navMenu: "Menu",
-                searchPlaceholder: "Search tools, tokens (cat:flashers, ext:xml)...",
+                searchPlaceholder: "Search tools or filters (cat:flashers, ext:xml)...",
                 searchClear: "Clear search",
                 fltAll: "All",
                 catAnalyzers: "Analyzers",
@@ -4161,6 +4321,7 @@
                 chipsPopoverTitle: "Quick Filters",
                 chipsReset: "Reset",
                 chipsFavSection: "Favorites",
+                chipsFavEmpty: "Star any filter above to pin it to the toolbar",
                 chipsAllSection: "All Filters",
                 pinChip: "Add to Quick Filters",
                 unpinChip: "Remove from Quick Filters",
@@ -4199,7 +4360,7 @@
                 toolEditorDesc: "Visually open, modify, and safely export structured parameter sets in XML format.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Directly upload parameter configurations to field units via RS-485 connection.",
-                launchTool: "Launch Tool",
+                launchTool: "Open",
                 modalTitle: "Menu",
                 settingsApp: "Appearance & Language",
                 langTitle: "Language",
@@ -4225,7 +4386,7 @@
                 bmBtnLater: "Not now",
                 bmBtnSaved: "Already bookmarked",
                 bmConfirmedToast: "Clivet Diagnostic Suite marked as bookmarked.",
-                bmPrefsSection: "Quick Access Tip",
+                bmPrefsSection: "Interface Tips",
                 bmPrefsTitle: "Startup Bookmark Prompt",
                 bmPrefsResetBtn: "Reset",
                 bmPrefsResetDone: "Cleared",
@@ -4246,7 +4407,7 @@
                 appTitle: "Clivet Diagnostic Suite",
                 appSubtitle: "Hub Assistenza Tecnica",
                 navMenu: "Menu",
-                searchPlaceholder: "Cerca strumenti, token (cat:flashers, ext:xml)...",
+                searchPlaceholder: "Cerca strumenti o filtri (cat:flashers, ext:xml)...",
                 searchClear: "Cancella ricerca",
                 fltAll: "Tutti",
                 catAnalyzers: "Analizzatori",
@@ -4264,6 +4425,7 @@
                 chipsPopoverTitle: "Filtri Rapidi",
                 chipsReset: "Ripristina",
                 chipsFavSection: "Preferiti",
+                chipsFavEmpty: "Tocca la stella su un filtro sopra per fissarlo nella barra",
                 chipsAllSection: "Tutti i Filtri",
                 pinChip: "Aggiungi ai Filtri Rapidi",
                 unpinChip: "Rimuovi dai Filtri Rapidi",
@@ -4297,12 +4459,12 @@
                 emptyDesc: "Prova a cancellare la ricerca o a selezionare una categoria o un filtro protocollo diverso.",
                 emptyReset: "Ripristina Filtri",
                 toolAnalyzerTitle: "Analizzatore AlarmSnapshot",
-                toolAnalyzerDesc: "Analizza i log crudi degli allarmi ed estrai diagnosi per vari sistemi di controllo.",
+                toolAnalyzerDesc: "Analizza i log grezzi degli allarmi ed estrai dati diagnostici per vari sistemi di controllo.",
                 toolEditorTitle: "Editor XML Lista Parametri",
                 toolEditorDesc: "Apri, modifica visivamente ed esporta in sicurezza file parametri in formato XML.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Carica le configurazioni dei parametri direttamente sull'unità via RS-485.",
-                launchTool: "Apri Strumento",
+                launchTool: "Apri",
                 modalTitle: "Menu",
                 settingsApp: "Aspetto e Lingua",
                 langTitle: "Lingua",
@@ -4313,14 +4475,14 @@
                 themeSys: "Sistema",
                 aboutTitle: "Informazioni",
                 favTitle: "Preferiti",
-                allLangsTitle: "Tutte le Lingue",
+                allLangsTitle: "Tutte le lingue",
                 versionLabel: "Versione",
-                releaseLabel: "Data di Rilascio",
-                copySysInfo: "Copia Info per il Supporto",
+                releaseLabel: "Data di rilascio",
+                copySysInfo: "Copia info per il supporto",
                 copied: "Copiato",
                 closePanel: "Chiudi pannello",
-                bmBadge: "Accesso Rapido",
-                bmTitle: "Salva Clivet Diagnostic Suite nei Preferiti",
+                bmBadge: "Accesso rapido",
+                bmTitle: "Salva Clivet Diagnostic Suite nei preferiti",
                 bmDescDesktop: "Premi {shortcut} per aggiungere questo Field Service Hub ai preferiti del browser e accedervi subito anche offline.",
                 bmDescTouch: "Tocca il menu del browser o Condividi e seleziona Aggiungi ai preferiti o Aggiungi a schermata Home.",
                 bmRemindLbl: "Ricordamelo più avanti",
@@ -4328,8 +4490,8 @@
                 bmBtnLater: "Non ora",
                 bmBtnSaved: "Già nei preferiti",
                 bmConfirmedToast: "Clivet Diagnostic Suite salvato nei preferiti.",
-                bmPrefsSection: "Suggerimenti Iniziali",
-                bmPrefsTitle: "Promemoria Preferiti",
+                bmPrefsSection: "Suggerimenti interfaccia",
+                bmPrefsTitle: "Promemoria preferiti",
                 bmPrefsResetBtn: "Ripristina",
                 bmPrefsResetDone: "Azzerato",
                 bmPrefsTestBtn: "Mostra subito il promemoria",
@@ -4349,7 +4511,7 @@ de: {
                 appTitle: "Clivet Diagnostic Suite",
                 appSubtitle: "Technischer Service Hub",
                 navMenu: "Menü",
-                searchPlaceholder: "Werkzeuge, Tokens (cat:flashers, ext:xml) suchen...",
+                searchPlaceholder: "Werkzeuge oder Filter (cat:flashers, ext:xml) suchen...",
                 searchClear: "Suche löschen",
                 fltAll: "Alle",
                 catAnalyzers: "Analysatoren",
@@ -4386,12 +4548,12 @@ de: {
                 emptyDesc: "Löschen Sie Ihre Suchanfrage oder wählen Sie eine andere Kategorie bzw. einen anderen Protokollfilter.",
                 emptyReset: "Filter zurücksetzen",
                 toolAnalyzerTitle: "AlarmSnapshot Analysator",
-                toolAnalyzerDesc: "Analysieren Sie rohe Alarmprotokolle und gewinnen Sie Diagnosedaten für verschiedene Steuerungssysteme.",
+                toolAnalyzerDesc: "Analysieren Sie Alarm-Rohprotokolle und gewinnen Sie Diagnosedaten für verschiedene Steuerungssysteme.",
                 toolEditorTitle: "Parameter List XML Editor",
                 toolEditorDesc: "Öffnen, bearbeiten und exportieren Sie visuell strukturierte Parametersätze im XML-Format.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
-                toolFlasherDesc: "Übertragen Sie Parameterkonfigurationen direkt über eine RS-485-Verbindung auf Feldeinheiten.",
-                launchTool: "Werkzeug starten",
+                toolFlasherDesc: "Übertragen Sie Parameterkonfigurationen direkt über eine RS-485-Verbindung auf Feldgeräte.",
+                launchTool: "Öffnen",
                 modalTitle: "Menü",
                 settingsApp: "Darstellung und Sprache",
                 langTitle: "Sprache",
@@ -4415,7 +4577,7 @@ de: {
                 appTitle: "Clivet Diagnostic Suite",
                 appSubtitle: "Hub d'Assistance Technique",
                 navMenu: "Menu",
-                searchPlaceholder: "Rechercher outils, jetons (cat:flashers, ext:xml)...",
+                searchPlaceholder: "Rechercher outils ou filtres (cat:flashers, ext:xml)...",
                 searchClear: "Effacer la recherche",
                 fltAll: "Tous",
                 catAnalyzers: "Analyseurs",
@@ -4452,12 +4614,12 @@ de: {
                 emptyDesc: "Essayez d'effacer votre recherche ou de sélectionner une autre catégorie ou un autre filtre de protocole.",
                 emptyReset: "Réinitialiser les filtres",
                 toolAnalyzerTitle: "Analyseur AlarmSnapshot",
-                toolAnalyzerDesc: "Analysez les journaux d'alarmes bruts et extrayez des diagnostics pour divers systèmes de contrôle.",
+                toolAnalyzerDesc: "Analysez les journaux d'alarmes bruts et extrayez des diagnostics pour divers systèmes de régulation.",
                 toolEditorTitle: "Parameter List XML Editor",
                 toolEditorDesc: "Ouvrez, modifiez visuellement et exportez en toute sécurité des ensembles de paramètres structurés au format XML.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
-                toolFlasherDesc: "Téléversez directement les configurations de paramètres vers les unités terrain via liaison RS-485.",
-                launchTool: "Ouvrir l'Outil",
+                toolFlasherDesc: "Transférez directement les configurations de paramètres vers les unités sur site via liaison RS-485.",
+                launchTool: "Ouvrir",
                 modalTitle: "Menu",
                 settingsApp: "Apparence et Langue",
                 langTitle: "Langue",
@@ -4481,12 +4643,12 @@ de: {
                 appTitle: "Clivet Diagnostic Suite",
                 appSubtitle: "Hub de Asistencia Técnica",
                 navMenu: "Menú",
-                searchPlaceholder: "Buscar herramientas, tokens (cat:flashers, ext:xml)...",
+                searchPlaceholder: "Buscar herramientas o filtros (cat:flashers, ext:xml)...",
                 searchClear: "Borrar búsqueda",
                 fltAll: "Todas",
                 catAnalyzers: "Analizadores",
                 catEditors: "Editores",
-                catFlashers: "Flasheadores",
+                catFlashers: "Programadores",
                 catMonitors: "Monitores",
                 catConverters: "Conversores",
                 catUtilities: "Utilidades",
@@ -4522,8 +4684,8 @@ de: {
                 toolEditorTitle: "Parameter List XML Editor",
                 toolEditorDesc: "Abra, modifique visualmente y exporte de forma segura conjuntos de parámetros estructurados en formato XML.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
-                toolFlasherDesc: "Cargue configuraciones de parámetros directamente a las unidades de campo mediante conexión RS-485.",
-                launchTool: "Iniciar Herramienta",
+                toolFlasherDesc: "Cargue configuraciones de parámetros directamente en las unidades de campo mediante conexión RS-485.",
+                launchTool: "Abrir",
                 modalTitle: "Menú",
                 settingsApp: "Apariencia e Idioma",
                 langTitle: "Idioma",
@@ -4547,7 +4709,7 @@ de: {
                 appTitle: "Clivet Diagnostic Suite",
                 appSubtitle: "现场技术服务中心",
                 navMenu: "菜单",
-                searchPlaceholder: "搜索工具、令牌 (cat:flashers, ext:xml)...",
+                searchPlaceholder: "搜索工具或筛选条件 (cat:flashers, ext:xml)...",
                 searchClear: "清除搜索",
                 fltAll: "全部",
                 catAnalyzers: "分析工具",
@@ -4589,7 +4751,7 @@ de: {
                 toolEditorDesc: "可视化打开、修改并安全导出 XML 格式的结构化参数集。",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "通过 RS-485 连接直接将参数配置写入现场机组。",
-                launchTool: "启动工具",
+                launchTool: "打开",
                 modalTitle: "菜单",
                 settingsApp: "外观与语言",
                 langTitle: "语言",
@@ -4613,7 +4775,7 @@ de: {
                 appTitle: "Clivet Diagnostic Suite",
                 appSubtitle: "Hub de Assistência Técnica",
                 navMenu: "Menu",
-                searchPlaceholder: "Procurar ferramentas, tokens (cat:flashers, ext:xml)...",
+                searchPlaceholder: "Procurar ferramentas ou filtros (cat:flashers, ext:xml)...",
                 searchClear: "Limpar pesquisa",
                 fltAll: "Todas",
                 catAnalyzers: "Analisadores",
@@ -4654,8 +4816,8 @@ de: {
                 toolEditorTitle: "Parameter List XML Editor",
                 toolEditorDesc: "Abra, modifique visualmente e exporte em segurança conjuntos de parâmetros estruturados em formato XML.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
-                toolFlasherDesc: "Envie configurações de parâmetros diretamente para unidades de campo via ligação RS-485.",
-                launchTool: "Iniciar Ferramenta",
+                toolFlasherDesc: "Envie configurações de parâmetros diretamente para unidades em campo via ligação RS-485.",
+                launchTool: "Abrir",
                 modalTitle: "Menu",
                 settingsApp: "Aparência e Idioma",
                 langTitle: "Idioma",
@@ -4679,12 +4841,12 @@ de: {
                 appTitle: "Clivet Diagnostic Suite",
                 appSubtitle: "Центр Технической Поддержки",
                 navMenu: "Меню",
-                searchPlaceholder: "Поиск инструментов, токенов (cat:flashers, ext:xml)...",
+                searchPlaceholder: "Поиск инструментов и фильтров (cat:flashers, ext:xml)...",
                 searchClear: "Очистить поиск",
                 fltAll: "Все",
                 catAnalyzers: "Анализаторы",
                 catEditors: "Редакторы",
-                catFlashers: "Прошивка",
+                catFlashers: "Программаторы",
                 catMonitors: "Мониторы",
                 catConverters: "Конвертеры",
                 catUtilities: "Утилиты",
@@ -4720,8 +4882,8 @@ de: {
                 toolEditorTitle: "Parameter List XML Editor",
                 toolEditorDesc: "Визуально открывайте, изменяйте и безопасно экспортируйте структурированные наборы параметров в формате XML.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
-                toolFlasherDesc: "Прямая загрузка конфигураций параметров в полевые устройства по линии RS-485.",
-                launchTool: "Запустить инструмент",
+                toolFlasherDesc: "Прямая загрузка конфигураций параметров в оборудование на объекте по линии RS-485.",
+                launchTool: "Открыть",
                 modalTitle: "Меню",
                 settingsApp: "Оформление и язык",
                 langTitle: "Язык",
@@ -4745,7 +4907,7 @@ de: {
                 appTitle: "Clivet Diagnostic Suite",
                 appSubtitle: "フィールドサービスハブ",
                 navMenu: "メニュー",
-                searchPlaceholder: "ツール名、トークン (cat:flashers, ext:xml) を検索...",
+                searchPlaceholder: "ツール名やフィルター (cat:flashers, ext:xml) を検索...",
                 searchClear: "検索をクリア",
                 fltAll: "すべて",
                 catAnalyzers: "アナライザー",
@@ -4782,12 +4944,12 @@ de: {
                 emptyDesc: "検索語句をクリアするか、別のカテゴリまたはプロトコルフィルターを選択してください。",
                 emptyReset: "フィルターをリセット",
                 toolAnalyzerTitle: "AlarmSnapshot アナライザー",
-                toolAnalyzerDesc: "生のアラームログを解析し、各種制御システム向けの診断情報を抽出します。",
+                toolAnalyzerDesc: "アラーム生ログを解析し、各種制御システム向けの診断情報を抽出します。",
                 toolEditorTitle: "Parameter List XML Editor",
                 toolEditorDesc: "XML形式の構造化パラメータセットを視覚的に開き、編集して安全にエクスポートします。",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "RS-485接続を介して現場ユニットへパラメータ設定を直接アップロードします。",
-                launchTool: "ツールを起動",
+                launchTool: "開く",
                 modalTitle: "メニュー",
                 settingsApp: "外観と言語",
                 langTitle: "言語",
@@ -4811,7 +4973,7 @@ de: {
                 appTitle: "Clivet Diagnostic Suite",
                 appSubtitle: "현장 서비스 허브",
                 navMenu: "메뉴",
-                searchPlaceholder: "도구, 토큰 (cat:flashers, ext:xml) 검색...",
+                searchPlaceholder: "도구 또는 필터 (cat:flashers, ext:xml) 검색...",
                 searchClear: "검색 지우기",
                 fltAll: "전체",
                 catAnalyzers: "분석기",
@@ -4853,12 +5015,12 @@ de: {
                 toolEditorDesc: "XML 형식의 구조화된 매개변수 세트를 시각적으로 열고 수정하며 안전하게 내보냅니다.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "RS-485 연결을 통해 현장 장치에 매개변수 구성을 직접 업로드합니다.",
-                launchTool: "도구 실행",
+                launchTool: "열기",
                 modalTitle: "메뉴",
                 settingsApp: "화면 및 언어",
                 langTitle: "언어",
                 themeTitle: "외관",
-                themeDesc: "응용 프로그램 테마 선택.",
+                themeDesc: "애플리케이션 테마를 선택하세요.",
                 themeLight: "라이트",
                 themeDark: "다크",
                 themeSys: "시스템",
@@ -4877,12 +5039,12 @@ de: {
                 appTitle: "Clivet Diagnostic Suite",
                 appSubtitle: "Saha Servis Merkezi",
                 navMenu: "Menü",
-                searchPlaceholder: "Araçları, belirteçleri (cat:flashers, ext:xml) ara...",
+                searchPlaceholder: "Araçları veya filtreleri (cat:flashers, ext:xml) ara...",
                 searchClear: "Aramayı temizle",
                 fltAll: "Tümü",
                 catAnalyzers: "Analizörler",
                 catEditors: "Editörler",
-                catFlashers: "Yazıcılar",
+                catFlashers: "Programlayıcılar",
                 catMonitors: "Monitörler",
                 catConverters: "Dönüştürücüler",
                 catUtilities: "Yardımcı Araçlar",
@@ -4919,7 +5081,7 @@ de: {
                 toolEditorDesc: "XML biçimindeki yapılandırılmış parametre setlerini görsel olarak açın, düzenleyin ve güvenle dışa aktarın.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Parametre yapılandırmalarını RS-485 bağlantısı üzerinden doğrudan saha ünitelerine yükleyin.",
-                launchTool: "Aracı Başlat",
+                launchTool: "Aç",
                 modalTitle: "Menü",
                 settingsApp: "Görünüm ve Dil",
                 langTitle: "Dil",
@@ -4943,7 +5105,7 @@ de: {
                 appTitle: "Clivet Diagnostic Suite",
                 appSubtitle: "Centrum Serwisu Terenowego",
                 navMenu: "Menu",
-                searchPlaceholder: "Szukaj narzędzi, tokenów (cat:flashers, ext:xml)...",
+                searchPlaceholder: "Szukaj narzędzi lub filtrów (cat:flashers, ext:xml)...",
                 searchClear: "Wyczyść wyszukiwanie",
                 fltAll: "Wszystkie",
                 catAnalyzers: "Analizatory",
@@ -4980,12 +5142,12 @@ de: {
                 emptyDesc: "Spróbuj wyczyścić zapytanie lub wybrać inną kategorię bądź filtr protokołu.",
                 emptyReset: "Resetuj Filtry",
                 toolAnalyzerTitle: "Analizator AlarmSnapshot",
-                toolAnalyzerDesc: "Analizuj surowe dzienniki alarmów i wyodrębniaj dane diagnostyczne dla różnych systemów sterowania.",
+                toolAnalyzerDesc: "Analizuj nieprzetworzone dzienniki alarmów i wyodrębniaj dane diagnostyczne dla różnych systemów sterowania.",
                 toolEditorTitle: "Parameter List XML Editor",
                 toolEditorDesc: "Wizualnie otwieraj, modyfikuj i bezpiecznie eksportuj ustrukturyzowane zestawy parametrów w formacie XML.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Przesyłaj konfiguracje parametrów bezpośrednio do urządzeń obiektowych przez połączenie RS-485.",
-                launchTool: "Uruchom Narzędzie",
+                launchTool: "Otwórz",
                 modalTitle: "Menu",
                 settingsApp: "Wygląd i Język",
                 langTitle: "Język",
@@ -5009,7 +5171,7 @@ de: {
                 appTitle: "Clivet Diagnostic Suite",
                 appSubtitle: "Veldservice Hub",
                 navMenu: "Menu",
-                searchPlaceholder: "Zoek tools, tokens (cat:flashers, ext:xml)...",
+                searchPlaceholder: "Zoek tools of filters (cat:flashers, ext:xml)...",
                 searchClear: "Zoekopdracht wissen",
                 fltAll: "Alle",
                 catAnalyzers: "Analysatoren",
@@ -5046,12 +5208,12 @@ de: {
                 emptyDesc: "Wis uw zoekopdracht of selecteer een andere categorie of protocolfilter.",
                 emptyReset: "Filters Resetten",
                 toolAnalyzerTitle: "AlarmSnapshot Analysator",
-                toolAnalyzerDesc: "Analyseer ruwe alarmlogboeken en extraheer inzichten voor diverse besturingssystemen.",
+                toolAnalyzerDesc: "Analyseer ruwe alarmlogs en extraheer diagnosegegevens voor diverse besturingssystemen.",
                 toolEditorTitle: "Parameter List XML Editor",
                 toolEditorDesc: "Open, bewerk visueel en exporteer veilig gestructureerde parametersets in XML-formaat.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Upload parameterconfiguraties rechtstreeks naar veldunits via een RS-485-verbinding.",
-                launchTool: "Start Tool",
+                launchTool: "Open",
                 modalTitle: "Menu",
                 settingsApp: "Weergave en Taal",
                 langTitle: "Taal",
@@ -5075,12 +5237,12 @@ de: {
                 appTitle: "Clivet Diagnostic Suite",
                 appSubtitle: "Fältservicehubb",
                 navMenu: "Meny",
-                searchPlaceholder: "Sök verktyg, token (cat:flashers, ext:xml)...",
+                searchPlaceholder: "Sök verktyg eller filter (cat:flashers, ext:xml)...",
                 searchClear: "Rensa sökning",
                 fltAll: "Alla",
                 catAnalyzers: "Analysatorer",
                 catEditors: "Redigerare",
-                catFlashers: "Flashers",
+                catFlashers: "Programmerare",
                 catMonitors: "Monitorer",
                 catConverters: "Konverterare",
                 catUtilities: "Verktyg",
@@ -5117,7 +5279,7 @@ de: {
                 toolEditorDesc: "Öppna, ändra visuellt och exportera strukturerade parameteruppsättningar säkert i XML-format.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Ladda upp parameterkonfigurationer direkt till fältenheter via RS-485-anslutning.",
-                launchTool: "Starta Verktyg",
+                launchTool: "Öppna",
                 modalTitle: "Meny",
                 settingsApp: "Utseende och Språk",
                 langTitle: "Språk",
@@ -5141,7 +5303,7 @@ de: {
                 appTitle: "Clivet Diagnostic Suite",
                 appSubtitle: "Teknisk Service Hub",
                 navMenu: "Menu",
-                searchPlaceholder: "Søg værktøjer, tokens (cat:flashers, ext:xml)...",
+                searchPlaceholder: "Søg værktøjer eller filtre (cat:flashers, ext:xml)...",
                 searchClear: "Ryd søgning",
                 fltAll: "Alle",
                 catAnalyzers: "Analysatorer",
@@ -5183,7 +5345,7 @@ de: {
                 toolEditorDesc: "Åbn, rediger visuelt og eksporter strukturerede parametersæt sikkert i XML-format.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Upload parameterkonfigurationer direkte til feltenheder via RS-485-forbindelse.",
-                launchTool: "Start Værktøj",
+                launchTool: "Åbn",
                 modalTitle: "Menu",
                 settingsApp: "Udseende og Sprog",
                 langTitle: "Sprog",
@@ -5207,7 +5369,7 @@ de: {
                 appTitle: "Clivet Diagnostic Suite",
                 appSubtitle: "Kenttähuollon Keskus",
                 navMenu: "Valikko",
-                searchPlaceholder: "Etsi työkaluja, tunnisteita (cat:flashers, ext:xml)...",
+                searchPlaceholder: "Etsi työkaluja tai suodattimia (cat:flashers, ext:xml)...",
                 searchClear: "Tyhjennä haku",
                 fltAll: "Kaikki",
                 catAnalyzers: "Analysaattorit",
@@ -5244,12 +5406,12 @@ de: {
                 emptyDesc: "Tyhjennä hakuehto tai valitse toinen luokka tai protokollasuodatin.",
                 emptyReset: "Nollaa Suodattimet",
                 toolAnalyzerTitle: "AlarmSnapshot Analysaattori",
-                toolAnalyzerDesc: "Analysoi raakahälytyslokeja ja poimi diagnostiikkatietoja eri ohjausjärjestelmille.",
+                toolAnalyzerDesc: "Analysoi hälytyslokeja ja poimi diagnostiikkatietoja eri ohjausjärjestelmille.",
                 toolEditorTitle: "Parameter List XML Editor",
                 toolEditorDesc: "Avaa, muokkaa visuaalisesti ja vie rakenteisia XML-parametrijoukkoja turvallisesti.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Lataa parametriasetukset suoraan kenttälaitteisiin RS-485-yhteyden kautta.",
-                launchTool: "Käynnistä Työkalu",
+                launchTool: "Avaa",
                 modalTitle: "Valikko",
                 settingsApp: "Ulkoasu ja Kieli",
                 langTitle: "Kieli",
@@ -5615,34 +5777,25 @@ de: {
                 if (uiDict[lc]) Object.assign(uiDict[lc], extraLocalePacks[lc]);
             });
             var ariaLabelsPack = {
-                en: { ariaCats: "Categories", ariaView: "Layout view" },
-                it: { ariaCats: "Categorie", ariaView: "Modalità di vista" },
-                de: { ariaCats: "Kategorien", ariaView: "Ansichtsmodus" },
-                fr: { ariaCats: "Catégories", ariaView: "Mode d'affichage" },
-                es: { ariaCats: "Categorías", ariaView: "Vista de diseño" },
-                zh: { ariaCats: "类别", ariaView: "布局视图" },
-                pt: { ariaCats: "Categorias", ariaView: "Modo de visualização" },
-                ru: { ariaCats: "Категории", ariaView: "Режим отображения" },
-                ja: { ariaCats: "カテゴリ", ariaView: "表示レイアウト" },
-                ko: { ariaCats: "카테고리", ariaView: "보기 레이아웃" },
-                tr: { ariaCats: "Kategoriler", ariaView: "Görünüm düzeni" },
-                pl: { ariaCats: "Kategorie", ariaView: "Układ widoku" },
-                nl: { ariaCats: "Categorieën", ariaView: "Weergave" },
-                sv: { ariaCats: "Kategorier", ariaView: "Visningsläge" },
-                da: { ariaCats: "Kategorier", ariaView: "Visningslayout" },
-                fi: { ariaCats: "Luokat", ariaView: "Näkymäasettelu" }
+                en: { ariaCats: "Categories", ariaView: "Layout view", ariaFilterBar: "Filter tools", ariaCatalog: "Tools catalog" },
+                it: { ariaCats: "Categorie", ariaView: "Modalità di vista", ariaFilterBar: "Filtra strumenti", ariaCatalog: "Catalogo strumenti" },
+                de: { ariaCats: "Kategorien", ariaView: "Ansichtsmodus", ariaFilterBar: "Werkzeuge filtern", ariaCatalog: "Werkzeugkatalog", chipsFavEmpty: "Filter oben mit Stern markieren, um ihn an die Leiste anzuheften" },
+                fr: { ariaCats: "Catégories", ariaView: "Mode d'affichage", ariaFilterBar: "Filtrer les outils", ariaCatalog: "Catalogue d'outils", chipsFavEmpty: "Ajoutez une étoile à un filtre ci-dessus pour l'épingler à la barre" },
+                es: { ariaCats: "Categorías", ariaView: "Vista de diseño", ariaFilterBar: "Filtrar herramientas", ariaCatalog: "Catálogo de herramientas", chipsFavEmpty: "Marca un filtro arriba con estrella para fijarlo en la barra" },
+                zh: { ariaCats: "类别", ariaView: "布局视图", ariaFilterBar: "筛选工具", ariaCatalog: "工具目录", chipsFavEmpty: "点击上方筛选器的星标即可固定到工具栏" },
+                pt: { ariaCats: "Categorias", ariaView: "Modo de visualização", ariaFilterBar: "Filtrar ferramentas", ariaCatalog: "Catálogo de ferramentas", chipsFavEmpty: "Marque um filtro acima com estrela para o fixar na barra" },
+                ru: { ariaCats: "Категории", ariaView: "Режим отображения", ariaFilterBar: "Фильтр инструментов", ariaCatalog: "Каталог инструментов", chipsFavEmpty: "Отметьте фильтр звёздочкой выше, чтобы закрепить его на панели" },
+                ja: { ariaCats: "カテゴリ", ariaView: "表示レイアウト", ariaFilterBar: "ツールを絞り込む", ariaCatalog: "ツールカタログ", chipsFavEmpty: "上のフィルターに星を付けるとツールバーに固定されます" },
+                ko: { ariaCats: "카테고리", ariaView: "보기 레이아웃", ariaFilterBar: "도구 필터", ariaCatalog: "도구 카탈로그", chipsFavEmpty: "위 필터에 별표를 눌러 도구 모음에 고정하세요" },
+                tr: { ariaCats: "Kategoriler", ariaView: "Görünüm düzeni", ariaFilterBar: "Araçları filtrele", ariaCatalog: "Araç kataloğu", chipsFavEmpty: "Araç çubuğuna sabitlemek için yukarıdaki bir filtreye yıldız ekleyin" },
+                pl: { ariaCats: "Kategorie", ariaView: "Układ widoku", ariaFilterBar: "Filtruj narzędzia", ariaCatalog: "Katalog narzędzi", chipsFavEmpty: "Oznacz filtr powyżej gwiazdką, aby przypiąć go do paska" },
+                nl: { ariaCats: "Categorieën", ariaView: "Weergave", ariaFilterBar: "Tools filteren", ariaCatalog: "Toolcatalogus", chipsFavEmpty: "Markeer een filter hierboven met een ster om het vast te zetten" },
+                sv: { ariaCats: "Kategorier", ariaView: "Visningsläge", ariaFilterBar: "Filtrera verktyg", ariaCatalog: "Verktygskatalog", chipsFavEmpty: "Stjärnmarkera ett filter ovan för att fästa det i verktygsfältet" },
+                da: { ariaCats: "Kategorier", ariaView: "Visningslayout", ariaFilterBar: "Filtrer værktøjer", ariaCatalog: "Værktøjskatalog", chipsFavEmpty: "Stjernemarker et filter ovenfor for at fastgøre det til værktøjslinjen" },
+                fi: { ariaCats: "Luokat", ariaView: "Näkymäasettelu", ariaFilterBar: "Suodata työkaluja", ariaCatalog: "Työkaluluettelo", chipsFavEmpty: "Kiinnitä suodatin työkalupalkkiin merkitsemällä se tähdellä yllä" }
             };
             Object.keys(ariaLabelsPack).forEach(function (lc) {
                 if (uiDict[lc]) Object.assign(uiDict[lc], ariaLabelsPack[lc]);
-            });
-            var launchCtaPack = {
-                en: "Open", it: "Apri", de: "Öffnen", fr: "Ouvrir",
-                es: "Abrir", zh: "打开", pt: "Abrir", ru: "Открыть",
-                ja: "開く", ko: "열기", tr: "Aç", pl: "Otwórz",
-                nl: "Open", sv: "Öppna", da: "Åbn", fi: "Avaa"
-            };
-            Object.keys(launchCtaPack).forEach(function (lc) {
-                if (uiDict[lc]) uiDict[lc].launchTool = launchCtaPack[lc];
             });
         })();
 
@@ -5730,7 +5883,7 @@ de: {
         }
 
         function syncBookmarkCacheStatusUI() {
-            var prefsDivider = document.querySelector("#tab-content-theme .theme-prefs-divider");
+            var prefsDivider = document.getElementById("hub-bm-prefs");
             if (prefsDivider) prefsDivider.classList.toggle("hidden", !BM_CFG.enabled);
             var info = getBookmarkCacheState();
             var dotEl = document.getElementById("bm-prefs-dot");
@@ -6535,7 +6688,8 @@ de: {
             var isAct = Boolean(activeChipSet[cid]);
             var starLbl = escapeHtml(isFav ? (t("unpinChip") || "Remove from Quick Filters") : (t("pinChip") || "Add to Quick Filters"));
             var countVal = chipCompatibleCounts[chip.id] !== undefined ? chipCompatibleCounts[chip.id] : 0;
-            return '<div class="popover-chip-item' + (isAct ? " is-active" : "") + '">' +
+            var itemCls = "popover-chip-item" + (isAct ? " is-active" : "") + (countVal === 0 ? " is-zero-match" : "");
+            return '<div class="' + itemCls + '">' +
                 '<button type="button" class="popover-chip-toggle" data-popover-chip-toggle="' + escapeHtml(cid) + '" aria-pressed="' + String(isAct) + '">' +
                     '<span class="popover-chip-label">' + escapeHtml(getProtocolChipLabel(chip)) + "</span>" +
                     '<span class="popover-chip-count">' + String(countVal) + "</span>" +
@@ -6668,7 +6822,7 @@ de: {
                 count++;
             }
             if (count === 0) {
-                out = '<span class="popover-fav-empty">—</span>';
+                out = '<span class="popover-fav-empty">' + escapeHtml(t("chipsFavEmpty")) + "</span>";
             }
             return { html: out, count: count };
         }
@@ -7300,16 +7454,56 @@ de: {
             track.classList.toggle("has-overflow-right", track.scrollLeft < maxScroll - 4);
         }
 
-        function syncToolbarDivider() {
+        function syncToolbarDivider(allowUnlock) {
+            var toolbar = document.getElementById("hub-toolbar");
             var track = document.getElementById("cat-segmented-track");
             var chips = document.getElementById("quick-chips-row");
             var divider = document.querySelector(".toolbar-divider");
-            if (!track || !chips || !divider) return;
-            var isWrapped = chips.getBoundingClientRect().top > track.getBoundingClientRect().top + 8;
-            divider.classList.toggle("is-wrapped-hidden", isWrapped);
+            var rightGroup = document.querySelector(".toolbar-right-group");
+            if (!toolbar || !track || !chips) return;
+
+            var toolbarW = toolbar.clientWidth;
+            if (toolbarW > 0) {
+                var catW = track.scrollWidth;
+                var chipsW = 0;
+                var chipKids = chips.children;
+                for (var i = 0; i < chipKids.length; i++) {
+                    chipsW += chipKids[i].offsetWidth;
+                }
+                if (chipKids.length > 1) chipsW += (chipKids.length - 1) * 5;
+
+                var rightW = 0;
+                if (rightGroup && rightGroup.offsetParent !== null) {
+                    var rk = rightGroup.children;
+                    for (var r = 0; r < rk.length; r++) {
+                        rightW += rk[r].offsetWidth;
+                    }
+                    if (rk.length > 1) rightW += (rk.length - 1) * 10;
+                }
+
+                var singleNeed = catW + 25 + chipsW + (rightW > 0 ? (16 + rightW) : 0);
+                var twoRowNeed = catW + (rightW > 0 ? (16 + rightW) : 0);
+                var lockInTwoRow = !allowUnlock && openPopoverId === "chips-popover" &&
+                    (toolbar.classList.contains("toolbar-mode-2row") || chips.classList.contains("is-popover-row-locked"));
+
+                var useMode3 = toolbarW < twoRowNeed;
+                var useMode2 = !useMode3 && (toolbarW < singleNeed || lockInTwoRow);
+
+                toolbar.classList.toggle("toolbar-mode-2row", useMode2);
+                toolbar.classList.toggle("toolbar-mode-stacked", useMode3);
+
+                if (divider) {
+                    var isWrapped = useMode2 || useMode3 || (chips.getBoundingClientRect().top > track.getBoundingClientRect().top + 8);
+                    divider.classList.toggle("is-wrapped-hidden", isWrapped);
+                }
+                return;
+            }
+            if (divider) {
+                divider.classList.toggle("is-wrapped-hidden", chips.getBoundingClientRect().top > track.getBoundingClientRect().top + 8);
+            }
         }
 
-        function positionCatIndicator() {
+        function positionCatIndicator(instant) {
             var track = document.getElementById("cat-segmented-track");
             var indicator = document.getElementById("cat-pill-indicator");
             if (!track || !indicator) return;
@@ -7338,16 +7532,25 @@ de: {
                 return;
             }
             var leftOffset = (labelRect.left - trackRect.left) + track.scrollLeft;
-            if (!didInitIndicator) {
+            if (!didInitIndicator || instant === true) {
+                clearTimeout(indicator._snapTimer);
                 indicator.style.transition = "none";
                 indicator.style.width = Math.round(labelRect.width) + "px";
                 indicator.style.transform = "translate3d(" + Math.round(leftOffset) + "px, 0, 0)";
                 indicator.style.opacity = "1";
-                void indicator.offsetWidth;
-                indicator.style.transition = "";
-                didInitIndicator = true;
+                if (!didInitIndicator) {
+                    void indicator.offsetWidth;
+                    indicator.style.transition = "";
+                    didInitIndicator = true;
+                } else {
+                    indicator._snapTimer = setTimeout(function () {
+                        indicator.style.transition = "";
+                    }, 90);
+                }
                 return;
             }
+            clearTimeout(indicator._snapTimer);
+            indicator.style.transition = "";
             indicator.style.width = Math.round(labelRect.width) + "px";
             indicator.style.transform = "translate3d(" + Math.round(leftOffset) + "px, 0, 0)";
             indicator.style.opacity = "1";
@@ -7871,6 +8074,7 @@ de: {
         function setViewMode(mode) {
             var nextMode = (mode === "list" || mode === "grouped") ? mode : "grid";
             if (activeViewMode === nextMode) return;
+            AppleHUD.hide(true);
             activeViewMode = nextMode;
             safeStorageSet("clivet_hub_view", nextMode);
             runWithViewTransition(function () {
@@ -8316,11 +8520,13 @@ de: {
                     hoveredCardLinkRect = null;
                     if (isVisible || activeTarget) hide(true);
                 }, { passive: true, capture: true });
-                window.addEventListener("resize", function () {
+                function onHudViewportChange() {
                     lastMeasuredKey = "";
                     hoveredCardLinkRect = null;
                     if (isVisible || activeTarget) hide(true);
-                }, { passive: true });
+                }
+                window.addEventListener("resize", onHudViewportChange, { passive: true });
+                window.addEventListener("orientationchange", onHudViewportChange, { passive: true });
             }
 
             return { init: init, hide: hide };
@@ -8354,6 +8560,8 @@ de: {
             });
         }
 
+        var LANG_CHECK_SVG = '<svg aria-hidden="true" class="lang-btn-check" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 13 9.5 17.5 19 7"/></svg>';
+
         function renderFavoritesGridOnly() {
             var favGrid = document.getElementById("fav-lang-grid");
             if (!favGrid) return;
@@ -8362,7 +8570,7 @@ de: {
             for (var i = 0; i < currentFavs.length; i++) {
                 var k = currentFavs[i];
                 if (!langNames[k]) continue;
-                favHtml += '<button type="button" data-lang-select="' + k + '" data-lang-btn="' + k + '" class="lang-btn">' + flags[k] + "<span>" + escapeHtml(langNames[k]) + "</span></button>";
+                favHtml += '<button type="button" data-lang-select="' + k + '" data-lang-btn="' + k + '" class="lang-btn">' + flags[k] + '<span class="lang-btn-label">' + escapeHtml(langNames[k]) + "</span>" + LANG_CHECK_SVG + "</button>";
             }
             favGrid.innerHTML = favHtml;
             syncLanguageGridSelection(ClivetI18n.getCurrentLang());
@@ -8380,10 +8588,10 @@ de: {
             for (var f = 0; f < currentFavs.length; f++) {
                 var fk = currentFavs[f];
                 if (!langNames[fk]) continue;
-                favHtml += '<button type="button" data-lang-select="' + fk + '" data-lang-btn="' + fk + '" class="lang-btn">' + flags[fk] + "<span>" + escapeHtml(langNames[fk]) + "</span></button>";
+                favHtml += '<button type="button" data-lang-select="' + fk + '" data-lang-btn="' + fk + '" class="lang-btn">' + flags[fk] + '<span class="lang-btn-label">' + escapeHtml(langNames[fk]) + "</span>" + LANG_CHECK_SVG + "</button>";
             }
             Object.keys(langNames).forEach(function (k) {
-                allHtml += '<button type="button" data-lang-select="' + k + '" data-lang-btn="' + k + '" class="lang-btn">' + flags[k] + "<span>" + escapeHtml(langNames[k]) + "</span></button>";
+                allHtml += '<button type="button" data-lang-select="' + k + '" data-lang-btn="' + k + '" class="lang-btn">' + flags[k] + '<span class="lang-btn-label">' + escapeHtml(langNames[k]) + "</span>" + LANG_CHECK_SVG + "</button>";
             });
             favGrid.innerHTML = favHtml;
             allGrid.innerHTML = allHtml;
@@ -8674,6 +8882,7 @@ de: {
             if (wasActive) {
                 bmReset.innerHTML = '<svg aria-hidden="true" width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 8.9"/><polyline points="4.5 4.5 4.5 8.9 8.9 8.9"/></svg><span id="ui-bm-prefs-reset"></span>';
                 delete bmReset.dataset.morphActive;
+                delete bmReset.dataset.morphLang;
                 syncBookmarkCacheStatusUI();
             }
             bmReset.style.width = "";
@@ -8939,6 +9148,7 @@ de: {
                     if (bmResetBtn.dataset.morphActive === "1") return;
                     resetBookmarkPromptCache();
                     bmResetBtn.dataset.morphActive = "1";
+                    bmResetBtn.dataset.morphLang = currentActiveLang;
                     syncBookmarkCacheStatusUI();
                     showToastSuccess(t("bmPrefsResetToast"));
 
@@ -8991,6 +9201,7 @@ de: {
                                 bmResetBtn.classList.remove("copy-out", "copy-success");
                                 bmResetBtn.innerHTML = origHtml;
                                 delete bmResetBtn.dataset.morphActive;
+                                delete bmResetBtn.dataset.morphLang;
                                 syncBookmarkCacheStatusUI();
                                 if (hadFocus && bmResetBtn.disabled) {
                                     var testNextBtn = document.getElementById("btn-bm-test-now");
@@ -9073,6 +9284,10 @@ de: {
             if (copySysBtn && copySysBtn.dataset.copyLang && copySysBtn.dataset.copyLang !== currentActiveLang) {
                 cancelCopyFeedback("btn-copy-sysinfo");
             }
+            var bmResetBtn = document.getElementById("btn-bm-cache-reset");
+            if (bmResetBtn && bmResetBtn.dataset.morphLang && bmResetBtn.dataset.morphLang !== currentActiveLang) {
+                cancelBmResetMorph();
+            }
 
             document.documentElement.lang = currentActiveLang;
 
@@ -9106,7 +9321,7 @@ de: {
             if (openPopoverId === "chips-popover") renderChipsPopover();
 
             var toolbarSec = document.getElementById("hub-toolbar");
-            if (toolbarSec) toolbarSec.setAttribute("aria-label", t("chipsMoreBtn"));
+            if (toolbarSec) toolbarSec.setAttribute("aria-label", t("ariaFilterBar"));
             var catTrack = document.getElementById("cat-segmented-track");
             if (catTrack) catTrack.setAttribute("aria-label", t("ariaCats"));
             var chipsRowEl = document.getElementById("quick-chips-row");
@@ -9114,7 +9329,7 @@ de: {
             var viewGroupEl = document.getElementById("view-toggle-group");
             if (viewGroupEl) viewGroupEl.setAttribute("aria-label", t("ariaView"));
             var catalogSec = document.getElementById("catalog-section");
-            if (catalogSec) catalogSec.setAttribute("aria-label", t("appTitle"));
+            if (catalogSec) catalogSec.setAttribute("aria-label", t("ariaCatalog"));
 
             var btnGrid = document.getElementById("btn-view-grid");
             if (btnGrid) btnGrid.setAttribute("aria-label", t("viewGrid"));
@@ -9135,6 +9350,7 @@ de: {
             setText("ui-settings-app", t("settingsApp"));
             setText("ui-lang-title", t("langTitle"));
             setText("ui-theme-title", t("themeTitle"));
+            setText("ui-theme-section", t("themeTitle"));
             setText("ui-theme-desc", t("themeDesc"));
             setText("ui-theme-light", t("themeLight"));
             setText("ui-theme-dark", t("themeDark"));
@@ -10054,11 +10270,48 @@ de: {
                 if (openPopoverId && Date.now() >= ignorePopoverScrollUntil) closePopovers(false);
             }, { passive: true });
 
-            window.addEventListener("resize", function () {
+            var viewportResizeRaf = 0;
+            function syncOpenPopoverPosition() {
+                if (!openPopoverId) return;
+                var popEl = document.getElementById(openPopoverId);
+                if (openPopoverId === "chips-popover") {
+                    var chipsRowEl = document.getElementById("quick-chips-row");
+                    if (chipsRowEl) chipsRowEl.classList.remove("is-popover-row-locked");
+                    var liveMore = document.getElementById("btn-more-chips");
+                    if (liveMore) popoverAnchorEl = liveMore;
+                }
+                if (popEl && popoverAnchorEl && document.contains(popoverAnchorEl)) {
+                    var anchorRect = popoverAnchorEl.getBoundingClientRect();
+                    if (anchorRect.width > 0 && anchorRect.height > 0) {
+                        positionPopoverEl(popEl, popoverAnchorEl);
+                        if (openPopoverId === "chips-popover") {
+                            var trackEl = document.getElementById("cat-segmented-track");
+                            var chipsEl = document.getElementById("quick-chips-row");
+                            if (trackEl && chipsEl && chipsEl.getBoundingClientRect().top > trackEl.getBoundingClientRect().top + 8) {
+                                chipsEl.classList.add("is-popover-row-locked");
+                            }
+                        }
+                        return;
+                    }
+                }
+                closePopovers(false);
+            }
+            function handleViewportResize() {
                 spotlightState.rect = null;
-                if (openPopoverId) closePopovers(false);
-                requestAnimationFrame(positionCatIndicator);
-            }, { passive: true });
+                if (viewportResizeRaf) return;
+                viewportResizeRaf = requestAnimationFrame(function () {
+                    viewportResizeRaf = 0;
+                    if (openPopoverId === "chips-popover") {
+                        var chipsRowEl = document.getElementById("quick-chips-row");
+                        if (chipsRowEl) chipsRowEl.classList.remove("is-popover-row-locked");
+                    }
+                    syncToolbarDivider(true);
+                    positionCatIndicator(true);
+                    syncOpenPopoverPosition();
+                });
+            }
+            window.addEventListener("resize", handleViewportResize, { passive: true });
+            window.addEventListener("orientationchange", handleViewportResize, { passive: true });
 
             ["dragenter", "dragover", "dragleave", "drop"].forEach(function (evtName) {
                 document.body.addEventListener(evtName, function (e) {
@@ -10226,7 +10479,13 @@ de: {
                     toolbarResizeRaf = requestAnimationFrame(function () {
                         toolbarResizeRaf = 0;
                         spotlightState.rect = null;
-                        positionCatIndicator();
+                        positionCatIndicator(true);
+                        if (openPopoverId) {
+                            var popEl = document.getElementById(openPopoverId);
+                            if (popEl && popoverAnchorEl && document.contains(popoverAnchorEl)) {
+                                positionPopoverEl(popEl, popoverAnchorEl);
+                            }
+                        }
                     });
                 });
                 toolbarObserver.observe(toolbarEl);
