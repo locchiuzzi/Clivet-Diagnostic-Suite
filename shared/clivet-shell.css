@@ -1036,6 +1036,8 @@ html.dark .hig-modal-close:hover { background: rgba(118, 118, 128, 0.38); color:
 @media (min-width: 768px) { .modal-body-split { flex-direction: row; } }
 
 .modal-sidebar {
+    position: relative;
+    isolation: isolate;
     user-select: none;
     width: auto;
     margin: 0.625rem 1rem 0;
@@ -1048,6 +1050,31 @@ html.dark .hig-modal-close:hover { background: rgba(118, 118, 128, 0.38); color:
     gap: 2px;
     flex-shrink: 0;
     overflow: hidden;
+}
+.modal-sidebar[data-active-tab]::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc((100% - 10px) / 3);
+    height: 32px;
+    border-radius: 7px;
+    background: var(--seg-active-bg);
+    box-shadow: var(--seg-active-shadow);
+    pointer-events: none;
+    z-index: 0;
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    transition: none;
+}
+.modal-root.is-open .modal-sidebar[data-active-tab]::before {
+    transition: transform 340ms var(--hig-spring-snappy);
+}
+.modal-sidebar[data-active-tab="theme"]::before {
+    transform: translate3d(calc(100% + 2px), 0, 0);
+}
+.modal-sidebar[data-active-tab="about"]::before {
+    transform: translate3d(calc(200% + 4px), 0, 0);
 }
 .sidebar-eyebrow {
     display: none;
@@ -1065,6 +1092,8 @@ html.dark .hig-modal-close:hover { background: rgba(118, 118, 128, 0.38); color:
     border-top: 1px solid var(--border-subtle);
 }
 .tab-nav-btn {
+    position: relative;
+    z-index: 1;
     width: 100%;
     min-width: 0;
     height: 32px;
@@ -1091,6 +1120,10 @@ html.dark .hig-modal-close:hover { background: rgba(118, 118, 128, 0.38); color:
     box-shadow: var(--seg-active-shadow);
     font-weight: 600;
 }
+:where(.modal-sidebar[data-active-tab]) .tab-nav-btn.is-active {
+    background: transparent;
+    box-shadow: none;
+}
 .tab-nav-btn svg {
     width: 15px;
     height: 15px;
@@ -1115,6 +1148,10 @@ html.dark .hig-modal-close:hover { background: rgba(118, 118, 128, 0.38); color:
     text-align: center;
 }
 @media (min-width: 768px) {
+    .modal-sidebar[data-active-tab]::before {
+        content: none;
+        display: none;
+    }
     .modal-sidebar {
         width: 16rem;
         margin: 0;
@@ -1460,6 +1497,7 @@ html.dark .disclaimer-text { color: rgba(255, 214, 153, 0.92); }
     .modal-dialog,
     .modal-header,
     .hig-modal-close,
+    .modal-sidebar::before,
     .tab-nav-btn,
     .lang-btn,
     .lang-btn-check,

@@ -2073,6 +2073,9 @@ var CORE_DICT = {
 
             var sidebar = m.querySelector(".modal-sidebar");
             if (sidebar) {
+                if (!sidebar.hasAttribute("data-active-tab")) {
+                    sidebar.setAttribute("data-active-tab", "lang");
+                }
                 var tabOrder = ["lang", "theme", "about"];
                 sidebar.addEventListener("keydown", function (e) {
                     var currBtn = e.target && e.target.closest ? e.target.closest('[role="tab"]') : null;
@@ -2306,6 +2309,8 @@ var CORE_DICT = {
 
             var m = document.getElementById("menu-modal");
             if (m) {
+                var sidebar = m.querySelector(".modal-sidebar");
+                if (sidebar) sidebar.setAttribute("data-active-tab", validTab);
                 m.querySelectorAll(".settings-pane").forEach(function (el) { el.classList.add("hidden"); });
             }
             var pane = document.getElementById("tab-content-" + validTab);
@@ -2410,7 +2415,13 @@ var CORE_DICT = {
             } else {
                 rememberFocus(menuTrigger);
             }
+            var wasOpen = isOpen();
             switchTab(defaultTab || "lang");
+            if (!wasOpen) {
+                var mEl = document.getElementById("menu-modal");
+                var sb = mEl ? mEl.querySelector(".modal-sidebar") : null;
+                if (sb) void sb.offsetWidth;
+            }
             setModalState(true);
             requestAnimationFrame(function () {
                 var closeBtn = document.getElementById("btn-close-menu");
