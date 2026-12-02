@@ -236,38 +236,6 @@
             gap: 10px 12px;
             min-height: 34px;
         }
-        .segmented-track {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            gap: 2px;
-            height: 34px;
-            padding: 3px;
-            border-radius: 10px;
-            background: var(--seg-track-bg);
-            box-shadow: inset 0 0 0 1px var(--seg-track-ring);
-            max-width: 100%;
-            overflow-x: auto;
-            scrollbar-width: none;
-            user-select: none;
-        }
-        .segmented-track::-webkit-scrollbar { display: none; }
-        .cat-pill-indicator {
-            position: absolute;
-            top: 3px;
-            left: 0;
-            height: 28px;
-            border-radius: 7px;
-            background: var(--seg-active-bg);
-            box-shadow: var(--seg-active-shadow);
-            pointer-events: none;
-            opacity: 0;
-            z-index: 0;
-            contain: layout style;
-            transform: translate3d(0, 0, 0);
-            transition: transform 340ms var(--hig-spring-snappy), width 340ms var(--hig-spring-snappy), opacity 140ms var(--smooth-easing);
-        }
-        .cat-pill-indicator.no-anim { transition: none !important; }
         .cat-pill-label {
             position: relative;
             z-index: 1;
@@ -453,14 +421,7 @@
             color: inherit;
             cursor: pointer;
             contain: layout style;
-            transition: transform 220ms var(--hig-spring-snappy), border-color 160ms var(--smooth-easing), box-shadow 160ms var(--smooth-easing);
         }
-        .qa-card:hover {
-            transform: translate3d(0, -1px, 0);
-            border-color: var(--card-hover-border);
-            box-shadow: var(--card-hover-shadow);
-        }
-        .qa-card:active:not(:has(.qa-unpin-btn:active)) { transform: scale3d(0.985, 0.985, 1); transition-duration: 90ms; }
         .qa-card:has(.qa-card-link:focus-visible) {
             outline: 2px solid var(--hig-blue);
             outline-offset: 2px;
@@ -619,7 +580,7 @@
             .cat-group-grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
         }
 
-        /* Concentric Tool Card (GPU Pointer Sheen + Stretched Link) */
+        /* Concentric Tool Card (Layout & States; 3D Spatial Physics in shared/clivet-shell.css) */
         .tool-card {
             position: relative;
             display: flex;
@@ -631,38 +592,7 @@
             box-shadow: var(--card-shadow);
             color: inherit;
             cursor: pointer;
-            overflow: hidden;
-            overflow: clip;
             contain: layout style;
-            transition: transform 240ms var(--hig-spring-snappy), box-shadow 200ms var(--smooth-easing), border-color 180ms var(--smooth-easing), background-color 160ms var(--smooth-easing);
-        }
-        .tool-card::before {
-            content: '';
-            position: absolute;
-            top: -160px;
-            left: -160px;
-            width: 320px;
-            height: 320px;
-            border-radius: 50%;
-            pointer-events: none;
-            opacity: 0;
-            background: radial-gradient(circle, var(--card-sheen) 0%, transparent 70%);
-            transform: translate3d(var(--mx, -999px), var(--my, -999px), 0);
-            transition: opacity 200ms var(--smooth-easing);
-            z-index: 0;
-        }
-        .tool-card:hover {
-            transform: translate3d(0, -2px, 0);
-            border-color: var(--card-hover-border);
-            box-shadow: var(--card-hover-shadow);
-        }
-        .tool-card:hover::before {
-            opacity: 1;
-            will-change: transform;
-        }
-        .tool-card:active:not(:has(.tool-pin-btn:active, .units-info-btn:active)) {
-            transform: scale3d(0.988, 0.988, 1);
-            transition-duration: 90ms;
         }
         .tool-card:has(.tool-card-link:focus-visible) {
             outline: 2px solid var(--hig-blue);
@@ -675,7 +605,6 @@
         }
         .tool-card.is-first-match:hover {
             border-color: var(--hig-blue);
-            box-shadow: 0 0 0 1px var(--btn-tint-ring), var(--card-hover-shadow);
         }
         .first-match-kbd {
             display: none;
@@ -729,13 +658,11 @@
             justify-content: center;
             flex-shrink: 0;
             pointer-events: none;
-            transition: transform 220ms var(--hig-spring-snappy);
         }
         html.dark .tool-icon-box {
             box-shadow: inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.09);
         }
         .tool-icon-box svg { width: 20px; height: 20px; }
-        .tool-card:hover .tool-icon-box { transform: scale3d(1.05, 1.05, 1); }
 
         .tool-top-right {
             display: flex;
@@ -782,7 +709,6 @@
         .tool-pin-btn:hover {
             background: var(--btn-sec-bg);
             color: var(--text-primary);
-            transform: scale3d(1.06, 1.06, 1);
         }
         .tool-pin-btn:active { transform: scale3d(0.9, 0.9, 1); }
         .tool-pin-btn svg { width: 15px; height: 15px; pointer-events: none; }
@@ -967,16 +893,7 @@
         html.dark .tools-grid.view-list .tool-card {
             box-shadow: inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.06);
         }
-        .tools-grid.view-list .tool-card:hover {
-            transform: none;
-            border-color: var(--card-hover-border);
-            box-shadow: 0 2px 10px -3px rgba(0, 0, 0, 0.07);
-        }
-        .tools-grid.view-list .tool-card:hover .tool-icon-box { transform: none; }
-        html.dark .tools-grid.view-list .tool-card:hover {
-            background: #232326;
-            box-shadow: inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.10);
-        }
+        /* 3D hover & sheen physics for .view-list inherited from shared/clivet-shell.css */
         @media (min-width: 900px) {
             .tools-grid.view-list .tool-card {
                 grid-template-columns: 34px minmax(0, 1.7fr) auto auto;
@@ -1224,7 +1141,7 @@
         }
         #info-modal.is-open .info-dialog {
             opacity: 1;
-            transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+            transform: none;
         }
         .info-header {
             display: flex;
@@ -1364,8 +1281,8 @@
 
         /* === 12. REDUCED MOTION === */
         @media (prefers-reduced-motion: reduce) {
-            .tool-card, .tool-card::before, .tool-icon-box,
-            .tool-launch, .units-info-btn, .tool-pin-btn, .qa-card, .qa-unpin-btn, .cat-pill-indicator,
+            .tool-card, .tool-card::after, .tool-sheen::before, .tool-icon-box,
+            .tool-launch, .units-info-btn, .tool-pin-btn, .qa-card, .qa-card::before, .qa-unpin-btn, .cat-pill-indicator,
             .cat-pill-label, .cat-count, .spotlight-box, .spotlight-icon, .spotlight-clear-btn,
             .global-drop-overlay, #btn-scroll-top, #info-modal, .info-backdrop, .info-dialog {
                 animation: none !important;
@@ -3258,10 +3175,8 @@
             }
 
             /* ================================================================
-             * SEGMENTED CATEGORY BAR & 120HZ SPRING INDICATOR (1:1 index.html)
+             * SEGMENTED CATEGORY BAR & 120HZ SPRING INDICATOR (ClivetShell.segmented)
              * ================================================================ */
-            var didInitIndicator = false;
-
             function syncCategoryButtonsUI() {
                 if (!els.catSegmented) return;
                 els.catSegmented.querySelectorAll(".cat-pill-label[data-cat]").forEach(function (btn) {
@@ -3273,46 +3188,12 @@
 
             function positionCategoryPill(animate) {
                 if (!els.catSegmented || !els.catPill) return;
-                els.catSegmented.classList.add("seg-js-ready");
-
                 var activeBtn = els.catSegmented.querySelector('.cat-pill-label[aria-pressed="true"]');
-                if (!activeBtn) {
-                    els.catPill.style.opacity = "0";
-                    return;
+                if (global.ClivetShell && global.ClivetShell.segmented) {
+                    global.ClivetShell.segmented.moveIndicator(els.catSegmented, els.catPill, activeBtn, {
+                        instant: animate === false
+                    });
                 }
-
-                var btnRect = activeBtn.getBoundingClientRect();
-                var trackRect = els.catSegmented.getBoundingClientRect();
-                if (!btnRect || btnRect.width === 0) {
-                    els.catPill.style.opacity = "0";
-                    return;
-                }
-
-                var leftOffset = Math.round((btnRect.left - trackRect.left) + els.catSegmented.scrollLeft);
-                var width = Math.round(btnRect.width);
-                var snap = !didInitIndicator || animate === false || prefersReducedMotion();
-
-                if (snap) {
-                    clearTimeout(els.catPill._snapTimer);
-                    els.catPill.classList.add("no-anim");
-                    els.catPill.style.width = width + "px";
-                    els.catPill.style.transform = "translate3d(" + leftOffset + "px, 0, 0)";
-                    els.catPill.style.opacity = "1";
-                    void els.catPill.offsetWidth;
-                    if (!didInitIndicator) {
-                        didInitIndicator = true;
-                    }
-                    els.catPill._snapTimer = setTimeout(function () {
-                        if (els.catPill) els.catPill.classList.remove("no-anim");
-                    }, 60);
-                    return;
-                }
-
-                clearTimeout(els.catPill._snapTimer);
-                els.catPill.classList.remove("no-anim");
-                els.catPill.style.width = width + "px";
-                els.catPill.style.transform = "translate3d(" + leftOffset + "px, 0, 0)";
-                els.catPill.style.opacity = "1";
             }
 
             function updateCategoryCounts(parsed) {
@@ -3358,7 +3239,7 @@
                         idAttr: "data-sys-id",
                         maxCards: 24,
                         onSettled: function () {
-                            spotlightState.rect = null;
+                            if (global.ClivetShell.cardFX) global.ClivetShell.cardFX.invalidate();
                             positionCategoryPill(false);
                         }
                     });
@@ -3481,6 +3362,7 @@
                 }
 
                 return '<article class="tool-card' + (isFirstMatch ? " is-first-match" : "") + '" style="--stagger-i:' + index + '" data-cat-tone="' + esc(sys.tone || catMeta.tone) + '" data-category="' + esc(sys.category) + '" data-sys-id="' + esc(sys.id) + '">' +
+                    '<span class="tool-sheen" aria-hidden="true"></span>' +
                     '<div class="tool-card-top">' +
                         '<div class="tool-icon-box" aria-hidden="true">' + getCategoryIconSvg(catMeta.icon || sys.category) + "</div>" +
                         '<div class="tool-top-right">' +
@@ -3517,8 +3399,9 @@
                     els.resultsCounter.textContent = t(fmtKey, { shown: entries.length, total: totalCount });
                 }
 
-                spotlightState.card = null;
-                spotlightState.rect = null;
+                if (global.ClivetShell && global.ClivetShell.cardFX) {
+                    global.ClivetShell.cardFX.reset();
+                }
 
                 if (entries.length === 0) {
                     els.toolsGrid.innerHTML = "";
@@ -3617,29 +3500,7 @@
                 }
             }
 
-            /* ================================================================
-             * GPU POINTER SHEEN TRACKING (1:1 index.html)
-             * ================================================================ */
-            var spotlightState = { card: null, rect: null, x: 0, y: 0, raf: 0 };
-
-            function scheduleSpotlightUpdate(card, clientX, clientY) {
-                if (spotlightState.card !== card || !spotlightState.rect) {
-                    spotlightState.card = card;
-                    spotlightState.rect = card.getBoundingClientRect();
-                }
-                spotlightState.x = clientX;
-                spotlightState.y = clientY;
-                if (!spotlightState.raf) {
-                    spotlightState.raf = requestAnimationFrame(function () {
-                        spotlightState.raf = 0;
-                        var c = spotlightState.card;
-                        var rect = spotlightState.rect;
-                        if (!c || !rect || !c.isConnected) return;
-                        c.style.setProperty("--mx", Math.round(spotlightState.x - rect.left) + "px");
-                        c.style.setProperty("--my", Math.round(spotlightState.y - rect.top) + "px");
-                    });
-                }
-            }
+            /* 120Hz Pointer Sheen & 3D Row Tilt delegated to ClivetShell.cardFX */
 
             /* ================================================================
              * APPLE HIG SUPPORTED UNITS SHEET (#info-modal)
@@ -3977,6 +3838,12 @@
                 }
 
                 if (els.catSegmented) {
+                    els.catSegmented.addEventListener("scroll", function () {
+                        if (global.ClivetShell && global.ClivetShell.segmented) {
+                            global.ClivetShell.segmented.updateOverflowMasks(els.catSegmented);
+                        }
+                    }, { passive: true });
+
                     els.catSegmented.addEventListener("click", function (e) {
                         var btn = e.target && e.target.closest ? e.target.closest(".cat-pill-label[data-cat]") : null;
                         if (btn) {
@@ -4022,6 +3889,9 @@
                 }
 
                 if (els.qaGrid) {
+                    if (global.ClivetShell && global.ClivetShell.cardFX) {
+                        global.ClivetShell.cardFX.bind(els.qaGrid, { cardSelector: ".qa-card" });
+                    }
                     els.qaGrid.addEventListener("click", function (e) {
                         var unpinBtn = e.target && e.target.closest ? e.target.closest("[data-qa-unpin]") : null;
                         if (unpinBtn) {
@@ -4065,25 +3935,9 @@
                 }
 
                 if (els.toolsGrid) {
-                    els.toolsGrid.addEventListener("pointerover", function (e) {
-                        if (e.pointerType === "touch") return;
-                        var card = e.target && e.target.closest ? e.target.closest(".tool-card") : null;
-                        if (card && card !== spotlightState.card) {
-                            spotlightState.card = card;
-                            spotlightState.rect = card.getBoundingClientRect();
-                        }
-                    });
-                    els.toolsGrid.addEventListener("pointerout", function (e) {
-                        if (spotlightState.card && (!e.relatedTarget || !spotlightState.card.contains(e.relatedTarget))) {
-                            spotlightState.card = null;
-                            spotlightState.rect = null;
-                        }
-                    });
-                    els.toolsGrid.addEventListener("pointermove", function (e) {
-                        if (e.pointerType === "touch") return;
-                        var card = e.target && e.target.closest ? e.target.closest(".tool-card") : null;
-                        if (card) scheduleSpotlightUpdate(card, e.clientX, e.clientY);
-                    }, { passive: true });
+                    if (global.ClivetShell && global.ClivetShell.cardFX) {
+                        global.ClivetShell.cardFX.bind(els.toolsGrid);
+                    }
 
                     els.toolsGrid.addEventListener("click", function (e) {
                         var pinBtn = e.target && e.target.closest ? e.target.closest("[data-pin-sys]") : null;
@@ -4143,7 +3997,6 @@
                 if (els.mainScroll && els.btnScrollTop) {
                     var scrollRaf = 0;
                     els.mainScroll.addEventListener("scroll", function () {
-                        spotlightState.rect = null;
                         if (scrollRaf) return;
                         scrollRaf = requestAnimationFrame(function () {
                             scrollRaf = 0;
@@ -4158,7 +4011,6 @@
 
                 var resizeRaf = 0;
                 function handleViewportChange() {
-                    spotlightState.rect = null;
                     if (resizeRaf) return;
                     resizeRaf = requestAnimationFrame(function () {
                         resizeRaf = 0;
@@ -4167,9 +4019,6 @@
                 }
                 global.addEventListener("resize", handleViewportChange, { passive: true });
                 global.addEventListener("orientationchange", handleViewportChange, { passive: true });
-                global.addEventListener("scroll", function () {
-                    spotlightState.rect = null;
-                }, { passive: true, capture: true });
 
                 /* Global Drag-and-Drop File Stager with full safety guards */
                 ["dragenter", "dragover", "dragleave", "drop"].forEach(function (evtName) {
@@ -4209,11 +4058,7 @@
                 });
                 document.addEventListener("dragend", hideGlobalDragOverlay);
                 global.addEventListener("blur", hideGlobalDragOverlay);
-                global.addEventListener("pagehide", function () {
-                    hideGlobalDragOverlay();
-                    spotlightState.card = null;
-                    spotlightState.rect = null;
-                });
+                global.addEventListener("pagehide", hideGlobalDragOverlay);
 
                 document.addEventListener("keydown", function (e) {
                     if (state.infoSystemId) {
@@ -4331,8 +4176,9 @@
                     },
                     onBfcacheRestore: function () {
                         hideGlobalDragOverlay();
-                        spotlightState.card = null;
-                        spotlightState.rect = null;
+                        if (global.ClivetShell && global.ClivetShell.cardFX) {
+                            global.ClivetShell.cardFX.reset();
+                        }
                         syncStateFromStorage();
                         renderAll();
                         refreshHandoffStatus();

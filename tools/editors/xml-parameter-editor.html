@@ -11,7 +11,8 @@
         (function () {
             var theme = 'system';
             try { theme = localStorage.getItem('clivet_theme') || 'system'; } catch (e) {}
-            var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            var prefersDark = false;
+            try { prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
             document.documentElement.classList.toggle('dark', theme === 'dark' || (theme === 'system' && prefersDark));
             try {
                 var lang = localStorage.getItem('clivet_lang');
@@ -195,25 +196,37 @@
             min-height: 0;
             width: 100%;
             position: relative;
+            overflow: hidden;
         }
         .view-layer {
             width: 100%;
             height: 100%;
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 0%;
+            min-height: 0;
+            overflow: hidden;
+            transition: opacity 220ms var(--smooth-easing), transform 280ms var(--spring-easing);
         }
         .view-hidden {
             display: none !important;
         }
         .view-active {
-            opacity: 1 !important;
-            position: relative !important;
-            z-index: 10 !important;
-            visibility: visible !important;
-            display: flex !important;
-            flex-direction: column !important;
-            flex: 1 1 0% !important;
-            min-height: 0 !important;
-            height: 100% !important;
-            overflow: hidden !important;
+            opacity: 1;
+            position: relative;
+            z-index: 10;
+            visibility: visible;
+            transform: none;
+        }
+        .view-pre-next { opacity: 0; transform: translate3d(20px, 0, 0); }
+        .view-pre-prev { opacity: 0; transform: translate3d(-20px, 0, 0); }
+        .view-leaving {
+            position: absolute !important;
+            inset: 0;
+            z-index: 5;
+            pointer-events: none;
+            opacity: 0;
+            transform: scale3d(0.985, 0.985, 1);
         }
 
         #searchInput:focus-visible,
@@ -250,9 +263,8 @@
             pointer-events: auto;
             opacity: 0;
             contain: layout style;
-            transform: translate3d(var(--tip-x, 0px), var(--tip-y, 0px), 0) scale3d(0.95, 0.95, 1);
-            transition: transform 280ms var(--hig-spring-snappy), opacity 180ms ease-out;
-            backface-visibility: hidden;
+            transform: translate3d(0, var(--tip-dy, -4px), 0) scale3d(0.96, 0.96, 1);
+            transition: transform 160ms var(--hig-exit-easing), opacity 140ms var(--hig-exit-easing);
         }
         html.dark .info-popover {
             box-shadow: 0 22px 60px -12px rgba(0, 0, 0, 0.78), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.12);
@@ -260,7 +272,8 @@
         .info-popover:focus { outline: none; }
         .info-popover.tip-open {
             opacity: 1;
-            transform: translate3d(var(--tip-x, 0px), var(--tip-y, 0px), 0) scale3d(1, 1, 1);
+            transform: none;
+            transition: transform 220ms var(--hig-spring-soft), opacity 160ms var(--smooth-easing);
         }
         .info-pop-stack {
             display: flex;
@@ -383,14 +396,14 @@
 
         .dz-card {
             position: relative;
+            isolation: isolate;
+            contain: layout style;
             width: 100%;
             min-width: 0;
             height: 300px;
             padding: 2rem 1.5rem;
-            border-radius: 24px;
-            background: var(--dz-bg);
-            -webkit-backdrop-filter: saturate(160%) blur(20px);
-            backdrop-filter: saturate(160%) blur(20px);
+            border-radius: 22px;
+            background: var(--card-bg);
             box-shadow: var(--card-shadow);
             display: flex;
             flex-direction: column;
@@ -398,39 +411,72 @@
             justify-content: center;
             cursor: pointer;
             user-select: none;
-            transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
-                        border-color 200ms var(--smooth-easing),
-                        box-shadow 260ms var(--spring-easing),
-                        background-color 200ms var(--smooth-easing);
+            transform: none;
+            transition: transform 260ms var(--hig-lift-out),
+                        background-color 200ms var(--smooth-easing),
+                        box-shadow 220ms var(--smooth-easing);
         }
         @media (min-width: 640px) {
             .dz-card { height: 325px; padding: 2.25rem 2rem; }
         }
-        .dz-card:hover {
-            transform: translate3d(0, -3px, 0);
-            box-shadow: var(--card-hover-shadow);
+        .dz-card > .tool-sheen { z-index: 0; }
+        .dz-card > .tool-sheen::after { display: none; }
+        .dz-card::before,
+        .dz-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 2;
         }
-        .dz-card:active {
-            transform: translate3d(0, 1px, 0) scale3d(0.99, 0.99, 1);
-            transition-duration: 90ms;
-        }
-        .dz-state-empty {
+        .dz-card::before {
             border: 1.5px dashed var(--dz-empty-border);
+            opacity: 1;
+            transition: opacity 220ms var(--smooth-easing), border-color 180ms var(--smooth-easing);
         }
-        .dz-state-empty:hover {
-            border-color: var(--hig-blue);
+        .dz-card::after {
+            border: 1.5px dashed var(--hig-blue);
+            box-shadow: var(--card-hover-shadow);
+            opacity: 0;
+            transition: opacity 240ms var(--smooth-easing);
         }
         .dz-state-loaded {
-            border: 1.5px solid var(--dz-loaded-border) !important;
-            background-color: var(--dz-loaded-bg) !important;
-            box-shadow: var(--dz-loaded-shadow) !important;
+            background-color: var(--dz-loaded-bg);
+            box-shadow: var(--dz-loaded-shadow);
+        }
+        .dz-state-loaded::before {
+            border: 1.5px solid var(--dz-loaded-border);
+        }
+        .dz-state-loaded::after {
+            border: 1.5px solid var(--hig-blue);
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .dz-card:hover {
+                transform: translateY(var(--card-lift-y, -2px));
+                transition: transform 340ms var(--hig-lift-in),
+                            background-color 200ms var(--smooth-easing),
+                            box-shadow 220ms var(--smooth-easing);
+            }
+            .dz-card:hover::before { opacity: 0; }
+            .dz-card:hover::after { opacity: 1; transition-duration: 300ms; }
+        }
+        .dz-card:active:not(:has(.dz-browse-btn:active, .dz-remove-btn:active)) {
+            transform: translateY(0);
+            transition-duration: 85ms;
         }
         .dz-card.drag-over {
-            transform: scale3d(1.02, 1.02, 1);
-            border-color: var(--hig-blue) !important;
-            background-color: var(--dz-drag-bg) !important;
-            box-shadow: var(--dz-drag-shadow) !important;
+            transform: translateY(var(--card-lift-y, -2px));
+            background-color: var(--dz-drag-bg);
             z-index: 30;
+            transition: transform 320ms var(--hig-lift-in), background-color 180ms var(--smooth-easing);
+        }
+        .dz-card.drag-over::before { opacity: 0; }
+        .dz-card.drag-over::after {
+            border-style: dashed;
+            border-color: var(--hig-blue);
+            box-shadow: var(--dz-drag-shadow);
+            opacity: 1;
         }
 
         .dz-remove-btn {
@@ -456,6 +502,8 @@
         .dz-remove-btn svg { width: 14px; height: 14px; }
 
         .dz-inner {
+            position: relative;
+            z-index: 1;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -475,7 +523,8 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform: none;
+            transition: transform 280ms var(--hig-lift-out), background-color 200ms var(--smooth-easing);
         }
         .dz-icon-box svg { width: 34px; height: 34px; }
         .dz-icon-box.is-loaded {
@@ -483,11 +532,18 @@
             color: var(--hig-green);
             box-shadow: inset 0 0 0 1px var(--hig-green-ring);
         }
-        .dz-card:hover .dz-icon-box {
-            transform: translate3d(0, -2px, 0) scale3d(1.07, 1.07, 1);
+        @media (hover: hover) and (pointer: fine) {
+            .dz-card:hover .dz-icon-box {
+                transform: translateY(var(--qa-lift-y, -2px));
+                background: var(--btn-tint-bg-hover);
+                transition: transform 360ms var(--hig-lift-in), background-color 200ms var(--smooth-easing);
+            }
+            .dz-card:hover .dz-icon-box.is-loaded {
+                background: var(--hig-green-tint);
+            }
         }
-        .dz-card:active .dz-icon-box {
-            transform: translate3d(0, 0, 0) scale3d(0.94, 0.94, 1);
+        .dz-card.drag-over .dz-icon-box {
+            transform: translateY(var(--qa-lift-y, -2px));
         }
 
         .dz-title-slot {
@@ -495,15 +551,15 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 44px;
+            height: 54px;
             margin-bottom: 0.375rem;
+            width: 100%;
             max-width: 100%;
             padding: 0 0.75rem;
             text-align: center;
         }
         .dz-title-slot.is-loaded {
-            min-height: 60px;
-            padding: 0 1.25rem;
+            padding: 0 1rem;
         }
         .dz-title-text {
             font-size: 1.0625rem;
@@ -518,29 +574,67 @@
             letter-spacing: 0.06em;
             text-transform: uppercase;
             color: var(--text-muted);
-            margin-bottom: 0.375rem;
+            margin-bottom: 0.25rem;
         }
         .dz-loaded-filename {
+            display: block;
+            max-width: 100%;
             font-family: var(--mono-font);
             font-size: 0.9375rem;
             font-weight: 700;
             color: var(--hig-blue);
             line-height: 1.35;
-            word-break: break-all;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            line-clamp: 2;
-            -webkit-box-orient: vertical;
+            white-space: nowrap;
             overflow: hidden;
+            text-overflow: ellipsis;
+            pointer-events: auto;
         }
 
+        .dz-lower-slot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 104px;
+        }
         .dz-or-block {
             display: flex;
             flex-direction: column;
             align-items: center;
             width: 100%;
             max-width: 240px;
-            margin-bottom: 1.125rem;
+            margin-bottom: 0.875rem;
+        }
+        .dz-meta-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            max-width: 100%;
+            padding: 0.45rem 0.85rem;
+            border-radius: 10px;
+            background: var(--inset-bg);
+            box-shadow: inset 0 0 0 1px var(--inset-ring);
+            font-family: var(--mono-font);
+            font-size: 11.5px;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-muted);
+            pointer-events: auto;
+        }
+        .dz-meta-item {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 170px;
+        }
+        .dz-meta-val {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .dz-meta-dot {
+            opacity: 0.35;
+            flex-shrink: 0;
         }
         .dz-format-note {
             margin: 0 0 0.625rem;
@@ -570,15 +664,10 @@
         .dz-browse-btn {
             pointer-events: auto;
         }
-        #ui-btn-0::before,
-        #ui-btn-1::before {
-            content: '';
-            width: 17px;
-            height: 17px;
+        .dz-browse-btn svg {
+            width: 18px;
+            height: 18px;
             flex-shrink: 0;
-            background-color: currentColor;
-            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.95' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z'/%3E%3C/svg%3E") center / contain no-repeat;
-            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.95' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z'/%3E%3C/svg%3E") center / contain no-repeat;
         }
 
         .upload-footnote {
@@ -638,39 +727,36 @@
             opacity: 0;
             pointer-events: none;
             transform: translate3d(0, 14px, 0);
-            backface-visibility: hidden;
-            transition: background-color 160ms var(--smooth-easing), box-shadow 180ms var(--smooth-easing), transform 340ms var(--hig-spring-snappy), opacity 240ms var(--smooth-easing);
+            transition: background-color 160ms var(--smooth-easing), box-shadow 180ms var(--smooth-easing), transform 280ms var(--hig-spring-soft), opacity 200ms var(--smooth-easing);
         }
         .proceed-pill.is-visible {
             opacity: 1;
             pointer-events: auto;
-            transform: translate3d(0, 0, 0);
+            transform: none;
         }
         .proceed-pill:hover:not(:disabled) {
             background-color: var(--hig-blue-hover);
             box-shadow: 0 14px 34px -4px rgba(0, 122, 255, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06);
         }
         .proceed-pill:active:not(:disabled) {
-            transform: translate3d(0, 0, 0) scale3d(0.96, 0.96, 1);
-            transition-duration: 90ms;
+            transform: scale3d(0.97, 0.97, 1);
+            transition-duration: 85ms;
         }
         .proceed-pill svg { width: 16px; height: 16px; flex-shrink: 0; }
 
         .dz-spring-pop {
-            animation: appleSpringPop 0.44s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+            animation: appleSpringPop 220ms var(--hig-spring-soft);
             transform-origin: center;
         }
         .dz-spring-slide {
-            animation: appleSpringSlide 0.32s cubic-bezier(0.25, 1, 0.5, 1) both;
+            animation: appleSpringSlide 200ms var(--hig-spring-soft);
         }
         @keyframes appleSpringPop {
-            0% { opacity: 0; transform: scale3d(0.48, 0.48, 1); }
-            65% { opacity: 1; transform: scale3d(1.12, 1.12, 1); }
-            85% { transform: scale3d(0.97, 0.97, 1); }
+            0% { opacity: 0; transform: scale3d(0.88, 0.88, 1); }
             100% { opacity: 1; transform: scale3d(1, 1, 1); }
         }
         @keyframes appleSpringSlide {
-            0% { opacity: 0; transform: translate3d(0, 8px, 0); }
+            0% { opacity: 0; transform: translate3d(0, 5px, 0); }
             100% { opacity: 1; transform: translate3d(0, 0, 0); }
         }
 
@@ -875,15 +961,16 @@
             box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.22), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.7);
             transform-origin: top right;
             opacity: 0;
-            transform: scale3d(0.94, 0.94, 1);
-            transition: transform 260ms var(--hig-spring-snappy), opacity 160ms var(--smooth-easing);
+            transform: translate3d(0, -4px, 0) scale3d(0.96, 0.96, 1);
+            transition: transform 170ms var(--hig-exit-easing), opacity 140ms var(--hig-exit-easing);
         }
         html.dark .search-dropdown {
             box-shadow: 0 20px 48px -10px rgba(0, 0, 0, 0.74), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.10);
         }
         .search-dropdown.is-open {
             opacity: 1;
-            transform: scale3d(1, 1, 1);
+            transform: none;
+            transition: transform 220ms var(--hig-spring-snappy), opacity 160ms var(--smooth-easing);
         }
         .search-dropdown-title {
             padding: 0.375rem 0.625rem 0.25rem;
@@ -967,9 +1054,7 @@
             border-radius: 8px;
             background-color: var(--seg-active-bg);
             box-shadow: var(--seg-active-shadow);
-            transition: transform 360ms var(--hig-spring-snappy);
-            will-change: transform;
-            backface-visibility: hidden;
+            transition: transform 300ms var(--hig-spring-snappy);
             pointer-events: none;
         }
         .hig-segment-btn {
@@ -1264,6 +1349,8 @@
             overflow-x: auto;
             overscroll-behavior: contain;
             -webkit-overflow-scrolling: touch;
+            scroll-padding-top: 34px;
+            scroll-padding-bottom: 12px;
             background-color: var(--table-header-bg);
         }
         .sync-table-container.is-empty { background-color: var(--table-body-bg); }
@@ -1278,6 +1365,27 @@
             border-spacing: 0;
             text-align: left;
             font-size: 0.75rem;
+        }
+        .param-table.is-measuring-cols .search-hidden {
+            display: table-row !important;
+        }
+        .param-table.is-measuring-cols .empty-state-row {
+            display: none !important;
+        }
+        .param-table.is-cols-locked {
+            table-layout: fixed;
+        }
+        .param-table.is-cols-locked th,
+        .param-table.is-cols-locked td {
+            width: auto;
+            min-width: 0;
+        }
+        .param-table.is-cols-locked .col-cell-desc,
+        .param-table.is-cols-locked .col-cell-missing {
+            max-width: none;
+        }
+        .param-table.is-cols-locked .param-grid::after {
+            display: none;
         }
         .param-table tbody { background-color: var(--table-body-bg); }
         .param-table th {
@@ -1387,7 +1495,7 @@
             grid-row: 1;
             width: 100%;
             min-width: 0;
-            height: 1.75rem;
+            height: 28px;
             padding: 0 8px;
             border-radius: 7px;
             border: 1px solid transparent;
@@ -1432,9 +1540,10 @@
         .param-err-icon {
             pointer-events: none;
             position: absolute;
-            top: 50%;
+            top: 0;
+            bottom: 0;
             right: -7px;
-            transform: translateY(-50%);
+            margin: auto 0;
             width: 14px;
             height: 14px;
             border-radius: 9999px;
@@ -1472,7 +1581,7 @@
 
         .col-cell-missing { padding: 0.25rem 0.5rem !important; max-width: 0; }
         .param-missing-box {
-            height: 1.75rem;
+            height: 28px;
             padding: 0 0.625rem;
             border-radius: 7px;
             border: 1.5px dashed var(--table-missing-border);
@@ -1600,29 +1709,28 @@
             user-select: none;
             opacity: 0;
             visibility: hidden;
-            transform: translate3d(0, 0, 0) scale3d(0.97, 0.97, 1);
-            backface-visibility: hidden;
-            transition: opacity 180ms var(--smooth-easing),
-                        transform 240ms var(--spring-easing),
+            transform: scale3d(0.98, 0.98, 1);
+            transition: opacity 160ms var(--hig-exit-easing),
+                        transform 190ms var(--hig-exit-easing),
                         background-color 180ms var(--smooth-easing),
                         border-color 180ms var(--smooth-easing),
+                        box-shadow 180ms var(--smooth-easing),
                         visibility 0s linear 180ms;
         }
         .col-drop-overlay.is-visible {
             opacity: 1;
             visibility: visible;
-            will-change: transform, opacity;
-            transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+            transform: none;
             transition: opacity 200ms var(--smooth-easing),
-                        transform 280ms var(--spring-easing),
+                        transform 240ms var(--hig-spring-soft),
                         background-color 180ms var(--smooth-easing),
                         border-color 180ms var(--smooth-easing),
+                        box-shadow 180ms var(--smooth-easing),
                         visibility 0s linear 0s;
         }
         .col-drop-overlay.is-target {
             border-color: var(--hig-blue);
             background-color: var(--col-drop-target-bg);
-            transform: translate3d(0, 0, 0) scale3d(1.006, 1.006, 1);
             box-shadow: var(--col-drop-target-shadow);
         }
         .col-drop-icon {
@@ -1637,12 +1745,13 @@
             align-items: center;
             justify-content: center;
             pointer-events: none;
-            transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
-            transition: transform 260ms var(--spring-easing);
+            transform: none;
+            transition: transform 240ms var(--hig-lift-out);
         }
         .col-drop-icon svg { width: 24px; height: 24px; }
         .col-drop-overlay.is-target .col-drop-icon {
-            transform: translate3d(0, -3px, 0) scale3d(1.08, 1.08, 1);
+            transform: translateY(-2px);
+            transition: transform 280ms var(--hig-lift-in);
         }
         .col-drop-title {
             font-size: 0.9375rem;
@@ -1676,16 +1785,15 @@
             background: rgba(0, 0, 0, 0.34);
             -webkit-backdrop-filter: blur(6px);
             backdrop-filter: blur(6px);
-            backface-visibility: hidden;
             contain: layout style paint;
-            transition: opacity 260ms var(--hig-drawer-spring-out), visibility 0s linear 260ms;
+            transition: opacity 220ms var(--hig-exit-easing), visibility 0s linear 220ms;
         }
         html.dark .side-panel-overlay { background: rgba(0, 0, 0, 0.56); }
         .side-panel-overlay.overlay-open {
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
-            transition: opacity 360ms var(--hig-drawer-spring-in), visibility 0s linear 0s;
+            transition: opacity 280ms var(--smooth-easing), visibility 0s linear 0s;
         }
         .side-panel-overlay.overlay-closed {
             opacity: 0;
@@ -1700,29 +1808,29 @@
             right: 0;
             z-index: 110;
             width: 100%;
-            background: var(--side-panel-bg);
-            -webkit-backdrop-filter: saturate(180%) blur(24px);
-            backdrop-filter: saturate(180%) blur(24px);
+            background: var(--modal-bg);
             border-left: 1px solid var(--header-border);
             box-shadow: -16px 0 48px rgba(0, 0, 0, 0.18);
             display: flex;
             flex-direction: column;
             overscroll-behavior: contain;
-            backface-visibility: hidden;
             contain: layout style;
             transform: translate3d(100%, 0, 0);
-            transition: transform 300ms var(--hig-drawer-spring-out), visibility 0s linear 300ms;
+            transition: transform 240ms var(--hig-exit-easing), visibility 0s linear 240ms;
         }
         html.dark .side-panel { box-shadow: -18px 0 56px rgba(0, 0, 0, 0.72); }
         @media (min-width: 640px) {
-            .side-panel { width: clamp(27rem, 40vw, 48rem); }
+            .side-panel { width: clamp(432px, 40vw, 768px); }
+            @supports (width: round(1px, 1px)) {
+                .side-panel { width: round(nearest, clamp(432px, 40vw, 768px), 2px); }
+            }
         }
         .side-panel:focus { outline: none; }
         .side-panel.panel-open {
-            transform: translate3d(0, 0, 0);
+            transform: none;
             visibility: visible;
             pointer-events: auto;
-            transition: transform 440ms var(--hig-drawer-spring-in), visibility 0s linear 0s;
+            transition: transform 380ms var(--hig-drawer-spring-in), visibility 0s linear 0s;
         }
         .side-panel.panel-closed {
             transform: translate3d(100%, 0, 0);
@@ -2042,39 +2150,44 @@
             -webkit-backdrop-filter: blur(12px);
             backdrop-filter: blur(12px);
             opacity: 0;
-            transition: opacity 260ms var(--smooth-easing);
+            transition: opacity 180ms var(--hig-exit-easing);
         }
         html.dark .ed-modal-bg { background: rgba(0, 0, 0, 0.64); }
-        .ed-modal.is-open .ed-modal-bg { opacity: 1; }
+        .ed-modal.is-open .ed-modal-bg {
+            opacity: 1;
+            transition: opacity 220ms var(--smooth-easing);
+        }
 
         .ed-modal-dialog {
             position: relative;
             z-index: 10;
             width: 100%;
             max-height: calc(100dvh - 2rem);
-            background: var(--ed-modal-surface);
-            -webkit-backdrop-filter: saturate(180%) blur(24px);
-            backdrop-filter: saturate(180%) blur(24px);
+            background: var(--modal-bg);
             border-radius: 20px;
-            border: 1px solid var(--card-border);
+            border: 1px solid var(--header-border);
             box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.28), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.85);
             overflow: hidden;
+            contain: layout paint style;
             display: flex;
             flex-direction: column;
             opacity: 0;
-            transform: translate3d(0, 20px, 0) scale3d(0.96, 0.96, 1);
-            backface-visibility: hidden;
-            transition: transform 340ms var(--hig-spring-snappy), opacity 200ms var(--smooth-easing);
+            transform: translate3d(0, 10px, 0);
+            transition: transform 190ms var(--hig-exit-easing), opacity 165ms var(--hig-exit-easing);
         }
         html.dark .ed-modal-dialog {
-            box-shadow: 0 28px 68px -12px rgba(0, 0, 0, 0.80), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.12);
+            box-shadow: 0 28px 68px -12px rgba(0, 0, 0, 0.80), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.10);
+        }
+        .ed-modal.is-closing .ed-modal-dialog {
+            transform: translate3d(0, 8px, 0) scale3d(0.985, 0.985, 1);
         }
         .ed-modal.is-open .ed-modal-dialog {
             opacity: 1;
-            transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+            transform: none;
+            transition: transform 260ms var(--hig-spring-soft), opacity 180ms var(--smooth-easing);
         }
         .ed-modal-dialog.is-batch { max-width: min(94vw, 680px); }
-        .ed-modal-dialog.is-export { max-width: min(94vw, 620px); max-height: min(90vh, 720px); }
+        .ed-modal-dialog.is-export { max-width: min(94vw, 620px); max-height: min(90dvh, 720px); }
         .ed-modal-dialog.is-alert { max-width: min(94vw, 480px); }
 
         .ed-modal-header {
@@ -2093,6 +2206,11 @@
             align-items: center;
             gap: 0.625rem;
             min-width: 0;
+        }
+        .ed-modal-icon-tint {
+            background: var(--btn-tint-bg);
+            color: var(--hig-blue);
+            box-shadow: inset 0 0 0 1px var(--btn-tint-ring);
         }
         .ed-modal-title {
             margin: 0;
@@ -2118,9 +2236,17 @@
             background: var(--ed-modal-header-bg);
             border-top: 1px solid var(--header-border);
             display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 0.625rem;
+            flex-direction: column-reverse;
+            align-items: stretch;
+            gap: 0.5rem;
+        }
+        @media (min-width: 440px) {
+            .ed-modal-footer {
+                flex-direction: row;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 0.625rem;
+            }
         }
         .ed-modal-footer .hig-btn { height: 38px; padding: 0 1.125rem; border-radius: 10px; }
 
@@ -2344,36 +2470,35 @@
             color: var(--text-muted);
             opacity: 0;
             pointer-events: none;
-            transform: translate3d(0, 0, 0) scale3d(0.62, 0.62, 1);
+            transform: scale3d(0.68, 0.68, 1);
             transform-origin: center;
-            backface-visibility: hidden;
-            transition: opacity 130ms var(--smooth-easing), transform 150ms var(--smooth-easing), color 140ms ease, background-color 140ms ease;
+            transition: opacity 130ms var(--hig-exit-easing), transform 150ms var(--hig-exit-easing), color 140ms ease, background-color 140ms ease;
         }
         .hig-swap-action.is-restore { color: var(--hig-blue); }
         .hig-swap-action svg {
             width: 15px;
             height: 15px;
-            transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
-            transition: transform 340ms 50ms var(--hig-spring-snappy);
+            transform: none;
+            transition: transform 280ms 40ms var(--hig-spring-snappy);
             transform-origin: center;
         }
         #export-filename-restore:not(.is-visible) svg {
-            transform: translate3d(0, 0, 0) rotate(36deg) scale3d(0.85, 0.85, 1);
-            transition: transform 150ms var(--smooth-easing);
+            transform: rotate(36deg) scale3d(0.85, 0.85, 1);
+            transition: transform 140ms var(--hig-exit-easing);
         }
         #export-filename-restore.is-visible svg {
-            transform: translate3d(0, 0, 0) rotate(0deg) scale3d(1, 1, 1);
+            transform: none;
         }
         .hig-swap-action.is-visible {
             opacity: 1;
             pointer-events: auto;
-            transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
-            transition: opacity 180ms 50ms var(--smooth-easing), transform 340ms 50ms var(--hig-spring-snappy), color 140ms ease, background-color 140ms ease;
+            transform: none;
+            transition: opacity 180ms 40ms var(--smooth-easing), transform 280ms 40ms var(--hig-spring-snappy), color 140ms ease, background-color 140ms ease;
         }
         .hig-swap-action.is-visible:hover { background-color: var(--btn-sec-bg); color: var(--text-primary); }
         .hig-swap-action.is-restore.is-visible:hover { background-color: var(--btn-tint-bg); color: var(--hig-blue); }
         .hig-swap-action.is-visible:active {
-            transform: translate3d(0, 0, 0) scale3d(0.84, 0.84, 1);
+            transform: scale3d(0.88, 0.88, 1);
             transition-duration: 80ms;
             transition-delay: 0ms;
         }
@@ -2537,7 +2662,7 @@
         }
         .ed-alert-actions {
             display: flex;
-            flex-direction: column;
+            flex-direction: column-reverse;
             justify-content: center;
             gap: 0.625rem;
         }
@@ -2551,12 +2676,19 @@
             font-size: 0.875rem;
         }
         .ed-btn-danger-solid {
-            background-color: var(--hig-red);
+            background-color: #D70015;
             color: #FFFFFF;
-            box-shadow: 0 1px 2px rgba(255, 59, 48, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            box-shadow: 0 1px 2px rgba(215, 0, 21, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.20);
         }
         .ed-btn-danger-solid:hover:not(:disabled) {
-            filter: brightness(0.94);
+            background-color: #B80012;
+        }
+        html.dark .ed-btn-danger-solid {
+            background-color: #D93025;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+        html.dark .ed-btn-danger-solid:hover:not(:disabled) {
+            background-color: #E53930;
         }
         .ed-btn-danger-solid svg { width: 16px; height: 16px; }
 
@@ -2573,6 +2705,20 @@
         }
 
         /* === 9. EMERGENCY LANDSCAPE REFLOW & REDUCED MOTION === */
+        @media (max-height: 500px) {
+            .upload-canvas { padding-top: 0.875rem; padding-bottom: 6rem; }
+            .upload-hero { margin-bottom: 0.875rem; }
+            .dz-card { height: 248px; padding: 1.25rem; }
+            .dz-icon-box { width: 52px; height: 52px; border-radius: 14px; margin-bottom: 0.625rem; }
+            .dz-icon-box svg { width: 28px; height: 28px; }
+            .dz-title-slot { height: 46px; margin-bottom: 0.25rem; }
+            .dz-lower-slot { height: 88px; }
+            .dz-or-block { margin-bottom: 0.5rem; }
+            .dz-browse-btn { height: 36px; font-size: 0.875rem; }
+            .ed-modal { padding: 0.5rem; }
+            .ed-modal-dialog,
+            .ed-modal-dialog.is-export { max-height: calc(100dvh - 1rem); border-radius: 16px; }
+        }
         @media (max-height: 420px) {
             html, body {
                 height: auto;
@@ -2593,8 +2739,11 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
+            .view-layer,
             .info-popover,
             .dz-card,
+            .dz-card::before,
+            .dz-card::after,
             .dz-icon-box,
             .dz-remove-btn,
             .dz-spring-pop,
@@ -2631,6 +2780,7 @@
             .term-undo-btn,
             .ed-modal-bg,
             .ed-modal-dialog,
+            .ed-modal.is-closing .ed-modal-dialog,
             .batch-file-list,
             .batch-row,
             .batch-checkbox,
@@ -2650,11 +2800,12 @@
                 transition: none !important;
                 stroke-dashoffset: 0 !important;
             }
+            .view-layer:not(.view-leaving),
             .dz-card:hover,
             .dz-card:active,
             .dz-card:hover .dz-icon-box,
-            .dz-card:active .dz-icon-box,
             .dz-card.drag-over,
+            .dz-card.drag-over .dz-icon-box,
             .proceed-pill:active:not(:disabled),
             .hig-segment-btn:active:not(:disabled),
             .hig-sync-btn:active,
@@ -2662,13 +2813,15 @@
             .col-icon-btn:active:not(:disabled),
             .col-export-btn:active:not(:disabled),
             .col-drop-overlay.is-target,
-            .col-drop-overlay.is-target .col-drop-icon {
+            .col-drop-overlay.is-target .col-drop-icon,
+            .ed-modal-dialog,
+            .ed-modal.is-closing .ed-modal-dialog {
                 transform: none !important;
             }
             .side-panel,
             .side-panel.panel-open,
             .side-panel.panel-closed {
-                transform: translate3d(0, 0, 0) !important;
+                transform: none !important;
             }
             .side-panel.panel-open { opacity: 1 !important; }
             .side-panel.panel-closed { opacity: 0 !important; }
@@ -2684,12 +2837,12 @@
         <div class="header-inner">
             <div class="header-left">
                 <a id="btn-nav-tools" href="../../index.html" aria-label="Back to Tools" data-apple-hud="navBackToTools" class="hit-44 tool-back-btn">
-                    <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.25"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"></path></svg>
+                    <svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.25"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"></path></svg>
                     <span class="tool-back-label" data-i18n="navTools">Tools</span>
                 </a>
                 <span class="header-back-divider" aria-hidden="true"></span>
                 <div class="brand-wrap">
-                    <svg id="app-logo" aria-hidden="true" class="brand-logo" viewBox="0 0 37 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg id="app-logo" aria-hidden="true" width="32" height="32" class="brand-logo" viewBox="0 0 37 36" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M18.3028 36.0022C25.1405 36.0022 31.0882 32.1882 34.1369 26.5732H2.46875C5.51744 32.1882 11.4609 36.0022 18.3028 36.0022Z" fill="#949494"/><path d="M18.3001 0C11.296 0 5.23189 3.997 2.25391 9.83653H34.3462C31.3683 3.997 25.3 0 18.3001 0Z" fill="#949494"/><path d="M0.350692 16.6577C0.317418 17.1028 0.300781 17.5478 0.300781 18.0011C0.300781 18.6001 0.329896 19.1948 0.388124 19.7813H15.59C15.016 18.7955 14.4005 17.7308 13.7766 16.6619H0.350692V16.6577Z" fill="#007CB1"/><path d="M36.217 19.7813C36.2752 19.1948 36.3043 18.6042 36.3043 18.0011C36.3043 17.5478 36.2877 17.1028 36.2544 16.6577H22.8327L21.0234 19.7771H36.2128L36.217 19.7813Z" fill="#007CB1"/><path d="M17.351 22.8092C17.1389 22.4432 16.8976 22.0315 16.6398 21.5823H0.660156C0.876434 22.6595 1.19253 23.7035 1.59182 24.7017H35.0151C35.4144 23.7035 35.7305 22.6595 35.9468 21.5823H19.9838L19.2725 22.8092C18.8442 23.5454 17.7794 23.5496 17.351 22.8092Z" fill="#007CB1"/><path d="M9.53728 11.7373H1.41854C1.04837 12.7397 0.761382 13.7836 0.574219 14.8567H12.7357C12.3489 14.1912 11.9746 13.5424 11.6169 12.931C11.1843 12.1907 10.3941 11.7332 9.53728 11.7332V11.7373Z" fill="#007CB1"/><path d="M35.1799 11.7373H27.0695C26.2127 11.7373 25.4183 12.1948 24.9858 12.9393L23.8711 14.8609H36.0243C35.8329 13.7836 35.5501 12.7397 35.1799 11.7415V11.7373Z" fill="#007CB1"/>
                     </svg>
                     <div class="brand-titles">
@@ -2700,8 +2853,8 @@
             </div>
 
             <div class="header-actions">
-                <button id="btn-open-menu" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" class="hit-44 menu-trigger-btn">
-                    <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+                <button id="btn-open-menu" type="button" aria-label="Menu" aria-haspopup="dialog" aria-controls="menu-modal" aria-expanded="false" class="hit-44 menu-trigger-btn">
+                    <svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6">
                         <rect x="3" y="4.5" width="18" height="6.5" rx="3.25"/>
                         <circle cx="17.75" cy="7.75" r="1.75" fill="currentColor" stroke="none"/>
                         <rect x="3" y="13" width="18" height="6.5" rx="3.25"/>
@@ -2738,22 +2891,26 @@
                             </button>
 
                             <div id="dz-idle-0" class="dz-inner">
-                                <div id="dz-icon-0" class="dz-icon-box dz-spring-pop" aria-hidden="true">
+                                <div id="dz-icon-0" class="dz-icon-box" aria-hidden="true">
                                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"></path></svg>
                                 </div>
                                 <div id="ui-drop1-container" class="dz-title-slot">
                                     <span data-i18n="drop_1" class="dz-title-text">Drop XML File 1 here</span>
                                 </div>
-                                <div id="ui-or-0" class="dz-or-block">
-                                    <p data-i18n="ui_supportedFormat" class="dz-format-note">Supported format: .xml</p>
-                                    <div class="dz-or-row">
-                                        <div class="dz-or-line"></div>
-                                        <span data-i18n="drop_or" class="dz-or-text">or</span>
-                                        <div class="dz-or-line"></div>
+                                <div class="dz-lower-slot">
+                                    <div id="ui-or-0" class="dz-or-block">
+                                        <p data-i18n="ui_supportedFormat" class="dz-format-note">Supported format: .xml</p>
+                                        <div class="dz-or-row">
+                                            <div class="dz-or-line"></div>
+                                            <span data-i18n="drop_or" class="dz-or-text">or</span>
+                                            <div class="dz-or-line"></div>
+                                        </div>
                                     </div>
-                                </div>
-                                <div id="ui-btn-0" class="hit-44 hig-btn hig-btn-tinted hig-btn-lg dz-browse-btn">
-                                    <span data-i18n="drop_browse">Choose File</span>
+                                    <div id="ui-btn-0" class="hit-44 hig-btn hig-btn-tinted hig-btn-lg dz-browse-btn">
+                                        <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"></path></svg>
+                                        <span data-i18n="drop_browse">Choose File</span>
+                                    </div>
+                                    <div id="ui-meta-0" class="dz-meta-pill hidden"></div>
                                 </div>
                             </div>
                             <input type="file" id="file-0" accept=".xml" class="hidden" tabindex="-1">
@@ -2766,22 +2923,26 @@
                             </button>
 
                             <div id="dz-idle-1" class="dz-inner">
-                                <div id="dz-icon-1" class="dz-icon-box dz-spring-pop" aria-hidden="true">
+                                <div id="dz-icon-1" class="dz-icon-box" aria-hidden="true">
                                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"></path></svg>
                                 </div>
                                 <div id="ui-drop2-container" class="dz-title-slot">
                                     <span data-i18n="drop_2" class="dz-title-text">Drop XML File 2 here</span>
                                 </div>
-                                <div id="ui-or-1" class="dz-or-block">
-                                    <p data-i18n="ui_supportedFormat" class="dz-format-note">Supported format: .xml</p>
-                                    <div class="dz-or-row">
-                                        <div class="dz-or-line"></div>
-                                        <span data-i18n="drop_or" class="dz-or-text">or</span>
-                                        <div class="dz-or-line"></div>
+                                <div class="dz-lower-slot">
+                                    <div id="ui-or-1" class="dz-or-block">
+                                        <p data-i18n="ui_supportedFormat" class="dz-format-note">Supported format: .xml</p>
+                                        <div class="dz-or-row">
+                                            <div class="dz-or-line"></div>
+                                            <span data-i18n="drop_or" class="dz-or-text">or</span>
+                                            <div class="dz-or-line"></div>
+                                        </div>
                                     </div>
-                                </div>
-                                <div id="ui-btn-1" class="hit-44 hig-btn hig-btn-tinted hig-btn-lg dz-browse-btn">
-                                    <span data-i18n="drop_browse">Choose File</span>
+                                    <div id="ui-btn-1" class="hit-44 hig-btn hig-btn-tinted hig-btn-lg dz-browse-btn">
+                                        <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"></path></svg>
+                                        <span data-i18n="drop_browse">Choose File</span>
+                                    </div>
+                                    <div id="ui-meta-1" class="dz-meta-pill hidden"></div>
                                 </div>
                             </div>
                             <input type="file" id="file-1" accept=".xml" class="hidden" tabindex="-1">
@@ -2812,7 +2973,7 @@
         <!-- ========================================== -->
         <!-- VIEW 2: EDITOR & COMPARATOR WORKSPACE      -->
         <!-- ========================================== -->
-        <div id="view-editor" class="view-layer view-hidden editor-view">
+        <div id="view-editor" class="view-layer view-hidden editor-view" inert>
 
             <!-- TOOLBAR TOP (Apple HIG High-Density Vibrancy) -->
             <div class="editor-toolbar">
@@ -2841,7 +3002,7 @@
                             </div>
 
                             <div class="search-gear-wrap">
-                                <button id="searchSettingsBtn" type="button" aria-label="Search Options" data-i18n-aria="search_options" data-apple-hud="search_options" aria-haspopup="true" aria-expanded="false" class="hit-44 search-gear-btn">
+                                <button id="searchSettingsBtn" type="button" aria-label="Search Options" data-i18n-aria="search_options" data-apple-hud="search_options" aria-haspopup="true" aria-controls="searchSettingsDropdown" aria-expanded="false" class="hit-44 search-gear-btn">
                                     <svg aria-hidden="true" class="search-gear-icon" id="gearIconSvg" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                                     <span id="searchSettingsBadge" class="search-gear-dot hidden"></span>
                                 </button>
@@ -2939,6 +3100,14 @@
 
                     <div id="scroll-0" class="sync-table-container custom-scrollbar">
                         <table class="param-table">
+                            <colgroup>
+                                <col class="col-w-idx">
+                                <col class="col-w-desc">
+                                <col class="col-w-val">
+                                <col class="col-w-um">
+                                <col class="col-w-range">
+                                <col class="col-w-addr">
+                            </colgroup>
                             <thead>
                                 <tr>
                                     <th scope="col" data-i18n="col_idx" class="th-idx">Index</th>
@@ -2949,7 +3118,7 @@
                                     <th scope="col" class="th-addr">
                                         <div class="th-addr-inner">
                                             <span data-i18n="col_addr">Addr</span>
-                                            <button type="button" aria-label="Modbus Address" data-i18n-aria="ui_addrInfoTitle" aria-haspopup="dialog" data-info-key="infoAddr" class="hit-44 addr-info-btn">
+                                            <button type="button" aria-label="Modbus Address" data-i18n-aria="ui_addrInfoTitle" aria-haspopup="dialog" aria-expanded="false" data-info-key="infoAddr" class="hit-44 addr-info-btn">
                                                 <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                                 </svg>
@@ -3006,6 +3175,14 @@
 
                     <div id="scroll-1" class="sync-table-container custom-scrollbar">
                         <table class="param-table">
+                            <colgroup>
+                                <col class="col-w-idx">
+                                <col class="col-w-desc">
+                                <col class="col-w-val">
+                                <col class="col-w-um">
+                                <col class="col-w-range">
+                                <col class="col-w-addr">
+                            </colgroup>
                             <thead>
                                 <tr>
                                     <th scope="col" data-i18n="col_idx" class="th-idx">Index</th>
@@ -3016,7 +3193,7 @@
                                     <th scope="col" class="th-addr">
                                         <div class="th-addr-inner">
                                             <span data-i18n="col_addr">Addr</span>
-                                            <button type="button" aria-label="Modbus Address" data-i18n-aria="ui_addrInfoTitle" aria-haspopup="dialog" data-info-key="infoAddr" class="hit-44 addr-info-btn">
+                                            <button type="button" aria-label="Modbus Address" data-i18n-aria="ui_addrInfoTitle" aria-haspopup="dialog" aria-expanded="false" data-info-key="infoAddr" class="hit-44 addr-info-btn">
                                                 <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                                 </svg>
@@ -3042,7 +3219,7 @@
 
             <!-- SIDE PANEL (LOG DRAWER — Apple HIG Docked Inspector) -->
             <div id="side-panel-overlay" aria-hidden="true" class="side-panel-overlay overlay-closed"></div>
-            <div id="side-panel" role="dialog" aria-modal="false" aria-hidden="true" aria-label="Session Modifications Log" data-i18n-aria="term_title" tabindex="-1" class="side-panel panel-closed">
+            <div id="side-panel" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Session Modifications Log" data-i18n-aria="term_title" tabindex="-1" class="side-panel panel-closed" inert>
 
                 <div class="side-panel-header">
                     <div class="side-panel-head-left">
@@ -3095,6 +3272,9 @@
         <div class="ed-modal-dialog is-batch" id="batch-modal-content">
             <div class="ed-modal-header">
                 <div class="ed-modal-head-left">
+                    <div class="modal-header-icon ed-modal-icon-tint" aria-hidden="true">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.85"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"></path></svg>
+                    </div>
                     <h2 id="batch-modal-title" data-i18n="upload_title" class="ed-modal-title">Load Configuration Files</h2>
                     <span id="batch-counter-pill" data-apple-hud="batch_counter_tip" tabindex="0" class="batch-counter-pill">0 / 2</span>
                 </div>
@@ -3121,7 +3301,12 @@
         <div class="ed-modal-bg" id="export-modal-bg"></div>
         <div class="ed-modal-dialog is-export" id="export-modal-content">
             <div class="ed-modal-header">
-                <h2 id="export-modal-title" data-i18n="exp_title" class="ed-modal-title">Export Options</h2>
+                <div class="ed-modal-head-left">
+                    <div class="modal-header-icon ed-modal-icon-tint" aria-hidden="true">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    </div>
+                    <h2 id="export-modal-title" data-i18n="exp_title" class="ed-modal-title">Export Options</h2>
+                </div>
                 <button id="btn-export-close" type="button" aria-label="Close panel" data-i18n-aria="closePanel" data-apple-hud="closePanel" class="hit-44 hig-modal-close">
                     <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.1"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
@@ -3256,8 +3441,13 @@
         let showDiffOnly = false;
         let showErrOnly = false;
         let isSyncScrollActive = true;
+        let claimSyncDriver = () => {};
         let bootHandoffPending = false;
         let bootHandoffTimer = 0;
+        const dirtyParamInputs = new Set();
+        let isPointerDownInEditor = false;
+        let pendingPostPointerSearch = false;
+        let deferredFilterSearchRaf = 0;
         window.activeDiffs = new Set();
 
         function updateDiffUI(deferFilterExit = false, skipSearch = false) {
@@ -4557,16 +4747,24 @@
         function handleEditorLanguageRefresh() {
             closeInfoPopover();
             updateProceedButton();
+            [0, 1].forEach(idx => {
+                if (filesData[idx]) updateDzUI(idx, filesData[idx].filename, false);
+            });
             if (batchPickerState) {
                 renderBatchModalRows(batchPickerState.items);
                 syncBatchPickerUI();
+            }
+            if (activeAffinityState) {
+                renderAffinityDescription(activeAffinityState);
             }
             if (unifiedKeys.length > 0 && isEditorViewActive()) {
                 if (filesData[0]) renderColumn(0);
                 if (filesData[1]) renderColumn(1);
                 runSearch(false, false, true);
+                lockTableColumnWidths([0, 1], true);
                 updateTerminal();
             }
+            ClivetShell.hud.refresh();
         }
 
         function resetSlotQuietly(slotIdx) {
@@ -4576,7 +4774,7 @@
             for (const key of Array.from(liveLogMap.keys())) {
                 if (key.startsWith(`${slotIdx}-`)) liveLogMap.delete(key);
             }
-            resetDropzoneVisual(slotIdx);
+            resetDropzoneVisual(slotIdx, false);
         }
 
         async function handleIncomingHandoff(record) {
@@ -4597,7 +4795,23 @@
                 });
 
             if (!isInitialBoot) {
-                handleFilesBatch(0, [file]);
+                closeInfoPopover();
+                closeSearchSettingsIfOpen();
+                if (ClivetShell.modal.isOpen()) ClivetShell.modal.close();
+                const panel = document.getElementById('side-panel');
+                if (panel && panel.classList.contains('panel-open')) closeSidePanel();
+                const expModal = document.getElementById('export-modal');
+                if (expModal && !expModal.classList.contains('hidden')) setModalOpen('export-modal', false);
+                const idModal = document.getElementById('identical-modal');
+                if (idModal && !idModal.classList.contains('hidden')) closeIdentical(false);
+                const affModal = document.getElementById('affinity-modal');
+                if (affModal && !affModal.classList.contains('hidden')) closeAffinity(false);
+
+                if (batchPickerState) {
+                    mergeFilesIntoBatchModal([file]);
+                } else {
+                    handleFilesBatch(0, [file]);
+                }
                 return;
             }
 
@@ -4622,10 +4836,10 @@
             showErrOnly = false;
             syncFilterButtonsUI();
 
-            applyParsedFileToSlot(0, res.data);
+            applyParsedFileToSlot(0, res.data, true);
             updateProceedButton();
             buildTables();
-            switchView('view-editor');
+            switchView('view-editor', { instant: true });
             saveSessionState();
             ClivetShell.toast.success(t('msg_xml_loaded'));
         }
@@ -4678,6 +4892,16 @@
 
             const sSettings = document.getElementById('searchSettingsBtn');
             if (sSettings) sSettings.addEventListener('click', toggleSearchSettings);
+            const sDropdown = document.getElementById('searchSettingsDropdown');
+            if (sDropdown) {
+                sDropdown.addEventListener('focusout', (e) => {
+                    const next = e.relatedTarget;
+                    if (next && (sDropdown.contains(next) || (sSettings && sSettings.contains(next)))) return;
+                    if (!sDropdown.classList.contains('hidden') && sDropdown.classList.contains('is-open')) {
+                        toggleSearchSettings();
+                    }
+                });
+            }
 
             const mCase = document.getElementById('matchCase');
             if (mCase) mCase.addEventListener('change', toggleSearchOpt);
@@ -4749,7 +4973,11 @@
                 batchModal.addEventListener('dragleave', (e) => {
                     if (batchDragCounter === 0) return;
                     e.stopPropagation();
-                    batchDragCounter = Math.max(0, batchDragCounter - 1);
+                    const leftViewport = e.relatedTarget === null && (
+                        e.clientX <= 0 || e.clientY <= 0 ||
+                        e.clientX >= window.innerWidth || e.clientY >= window.innerHeight
+                    );
+                    batchDragCounter = leftViewport ? 0 : Math.max(0, batchDragCounter - 1);
                     if (batchDragCounter === 0 && batchList) {
                         batchList.classList.remove('batch-drop-active');
                     }
@@ -4771,8 +4999,23 @@
                     if (row) toggleBatchItem(parseInt(row.getAttribute('data-batch-idx'), 10));
                 });
                 batchList.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        const row = e.target.closest('[data-batch-idx]');
+                    const rows = Array.from(batchList.querySelectorAll('[data-batch-idx]'));
+                    const row = e.target.closest('[data-batch-idx]');
+                    if (e.key === 'ArrowDown' && rows.length > 0) {
+                        e.preventDefault();
+                        const pos = row ? rows.indexOf(row) : -1;
+                        rows[(pos + 1) % rows.length].focus({ preventScroll: true });
+                    } else if (e.key === 'ArrowUp' && rows.length > 0) {
+                        e.preventDefault();
+                        const pos = row ? rows.indexOf(row) : 0;
+                        rows[(pos - 1 + rows.length) % rows.length].focus({ preventScroll: true });
+                    } else if (e.key === 'Home' && rows.length > 0) {
+                        e.preventDefault();
+                        rows[0].focus({ preventScroll: true });
+                    } else if (e.key === 'End' && rows.length > 0) {
+                        e.preventDefault();
+                        rows[rows.length - 1].focus({ preventScroll: true });
+                    } else if (e.key === 'Enter' || e.key === ' ') {
                         if (row) {
                             e.preventDefault();
                             toggleBatchItem(parseInt(row.getAttribute('data-batch-idx'), 10));
@@ -4871,6 +5114,33 @@
                 }
             });
 
+            document.addEventListener('pointerdown', (e) => {
+                const active = document.activeElement;
+                if (active && active.classList && active.classList.contains('param-input') && e.target !== active) {
+                    isPointerDownInEditor = true;
+                }
+            }, { capture: true, passive: true });
+
+            const releaseEditorPointer = () => {
+                if (!isPointerDownInEditor) return;
+                isPointerDownInEditor = false;
+                if (pendingPostPointerSearch && !deferredFilterSearchRaf) {
+                    deferredFilterSearchRaf = requestAnimationFrame(() => {
+                        deferredFilterSearchRaf = 0;
+                        if (!pendingPostPointerSearch) return;
+                        pendingPostPointerSearch = false;
+                        const errExited = updateErrorUI(false);
+                        const diffExited = updateDiffUI(false, true);
+                        if (showDiffOnly || showErrOnly || errExited || diffExited) {
+                            runSearch(false);
+                        }
+                    });
+                }
+            };
+            document.addEventListener('pointerup', releaseEditorPointer, { capture: true, passive: true });
+            document.addEventListener('pointercancel', releaseEditorPointer, { capture: true, passive: true });
+            window.addEventListener('blur', releaseEditorPointer);
+
             // Delegation per Input Tabella e Azioni Empty State
             [0, 1].forEach(idx => {
                 const tbody = document.getElementById(`tbody-${idx}`);
@@ -4880,6 +5150,7 @@
                         if (target && target.classList.contains('param-input')) {
                             const k = target.getAttribute('data-param-key');
                             target.dataset.editDirty = '1';
+                            dirtyParamInputs.add(target);
                             if (target._rafValidate) cancelAnimationFrame(target._rafValidate);
                             target._rafValidate = requestAnimationFrame(() => {
                                 target._rafValidate = 0;
@@ -4890,14 +5161,30 @@
                     tbody.addEventListener('focusout', (e) => {
                         const target = e.target;
                         if (target && target.classList.contains('param-input')) {
-                            commitParamInput(idx, target);
+                            commitParamInput(idx, target, { deferReflow: isPointerDownInEditor });
                         }
                     });
                     tbody.addEventListener('keydown', (e) => {
                         const target = e.target;
-                        if (e.key === 'Enter' && target && target.classList.contains('param-input')) {
+                        if (!target || !target.classList.contains('param-input')) return;
+                        if (e.key === 'Enter') {
                             e.preventDefault();
                             commitParamInput(idx, target);
+                        } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                            e.preventDefault();
+                            commitParamInput(idx, target);
+                            const step = e.key === 'ArrowDown' ? 1 : -1;
+                            let row = target.closest('tr');
+                            while (row) {
+                                row = step > 0 ? row.nextElementSibling : row.previousElementSibling;
+                                if (!row || row.classList.contains('search-hidden') || row.classList.contains('empty-state-row')) continue;
+                                const nextInput = row.querySelector('.param-input');
+                                if (nextInput) {
+                                    nextInput.focus();
+                                    nextInput.select();
+                                    break;
+                                }
+                            }
                         }
                     });
                     tbody.addEventListener('click', (e) => {
@@ -4922,25 +5209,25 @@
 
                 let hasSessionData = false;
 
-                if (storedFile0) { filesData[0] = deserializeState(storedFile0); updateDzUI(0, filesData[0].filename); hasSessionData = true; }
-                if (storedFile1) { filesData[1] = deserializeState(storedFile1); updateDzUI(1, filesData[1].filename); hasSessionData = true; }
+                if (storedFile0) { filesData[0] = deserializeState(storedFile0); updateDzUI(0, filesData[0].filename, false); hasSessionData = true; }
+                if (storedFile1) { filesData[1] = deserializeState(storedFile1); updateDzUI(1, filesData[1].filename, false); hasSessionData = true; }
                 if (storedLog) { liveLogMap = new Map(JSON.parse(storedLog)); }
 
                 if (hasSessionData) {
                     updateProceedButton();
                     if (activeView === 'view-editor') {
                         buildTables();
-                        switchView('view-editor');
+                        switchView('view-editor', { instant: true });
                     } else {
-                        switchView('view-upload');
+                        switchView('view-upload', { instant: true });
                     }
                 } else {
-                    switchView('view-upload');
+                    switchView('view-upload', { instant: true });
                 }
             } catch (e) {
                 console.error("Session restore failed, cleaning memory.", e);
                 keys.forEach(k => ClivetShell.storage.sessionRemove(k));
-                switchView('view-upload');
+                switchView('view-upload', { instant: true });
             }
         }
 
@@ -4976,17 +5263,22 @@
                 autoReveal: false
             });
 
+            if (ClivetShell.cardFX) {
+                ClivetShell.cardFX.bind('upload-content-wrapper', { cardSelector: '.dz-card', tilt: false });
+            }
+
             const s0 = document.getElementById('scroll-0');
             const s1 = document.getElementById('scroll-1');
             if (s0 && s1) {
                 let activeDriver = null;
                 let driverReleaseTimer = 0;
 
-                const claimDriver = (pane) => {
+                const claimDriver = (pane, ttl = 90) => {
                     activeDriver = pane;
                     clearTimeout(driverReleaseTimer);
-                    driverReleaseTimer = setTimeout(() => { activeDriver = null; }, 90);
+                    driverReleaseTimer = setTimeout(() => { activeDriver = null; }, ttl);
                 };
+                claimSyncDriver = claimDriver;
 
                 ['wheel', 'touchstart', 'pointerdown', 'keydown', 'focusin'].forEach(evt => {
                     s0.addEventListener(evt, () => claimDriver(s0), { passive: true });
@@ -4994,12 +5286,17 @@
                 });
 
                 const handleSyncScroll = (source, target) => {
+                    closeInfoPopover();
+                    const top = source.scrollTop;
+                    const prevTop = typeof source._lastSyncTop === 'number' ? source._lastSyncTop : top;
+                    source._lastSyncTop = top;
                     if (!isSyncScrollActive) return;
+                    if (Math.abs(top - prevTop) < 0.5) return;
                     if (activeDriver && activeDriver !== source) return;
                     claimDriver(source);
 
-                    const top = source.scrollTop;
                     if (Math.abs(target.scrollTop - top) >= 0.5) {
+                        target._lastSyncTop = top;
                         target.scrollTop = top;
                     }
                 };
@@ -5028,6 +5325,7 @@
         window.addEventListener('pagehide', saveSessionState);
 
         function saveSessionState() {
+            flushActiveParamInput();
             const keys = ['clivet_file0', 'clivet_file1', 'clivet_liveLog', 'clivet_activeView'];
             try {
                 const snap = window._pendingEditorSnapshot;
@@ -5036,8 +5334,7 @@
                 const s0 = persistFiles[0] ? serializeState(persistFiles[0]) : null;
                 const s1 = persistFiles[1] ? serializeState(persistFiles[1]) : null;
                 const sLog = JSON.stringify(persistLogEntries);
-                const viewEd = document.getElementById('view-editor');
-                const currentView = (viewEd && viewEd.classList.contains('view-active')) ? 'view-editor' : 'view-upload';
+                const currentView = activeViewId === 'view-editor' ? 'view-editor' : 'view-upload';
 
                 let ok = true;
                 if (s0 !== null) ok = ClivetShell.storage.sessionSet('clivet_file0', s0) && ok;
@@ -5078,10 +5375,38 @@
 
         // --- MODALS FOCUS HELPERS ---
         let lastFocusedTrigger = null;
-        function rememberFocus() { lastFocusedTrigger = document.activeElement; }
+        function isUsableFocusTarget(el) {
+            return Boolean(
+                el &&
+                el !== document.body &&
+                el !== document.documentElement &&
+                typeof el.focus === 'function' &&
+                document.contains(el) &&
+                !el.disabled &&
+                el.getClientRects().length > 0 &&
+                !el.closest('[inert], .hidden, .is-closing')
+            );
+        }
+        function getActiveViewFallbackFocus() {
+            const ids = isEditorViewActive() ? ['searchInput', 'btn-back-upload'] : ['btn-proceed', 'dz-0'];
+            for (let i = 0; i < ids.length; i++) {
+                const el = document.getElementById(ids[i]);
+                if (isUsableFocusTarget(el)) return el;
+            }
+            return document.getElementById('btn-open-menu');
+        }
+        function rememberFocus() {
+            const active = document.activeElement;
+            if (isUsableFocusTarget(active)) {
+                lastFocusedTrigger = active;
+            } else if (!isUsableFocusTarget(lastFocusedTrigger)) {
+                lastFocusedTrigger = getActiveViewFallbackFocus();
+            }
+        }
         function restoreFocus() {
-            if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function' && document.contains(lastFocusedTrigger)) {
-                lastFocusedTrigger.focus({ preventScroll: true });
+            const target = isUsableFocusTarget(lastFocusedTrigger) ? lastFocusedTrigger : getActiveViewFallbackFocus();
+            if (isUsableFocusTarget(target)) {
+                target.focus({ preventScroll: true });
             }
             lastFocusedTrigger = null;
         }
@@ -5138,6 +5463,10 @@
 
                 requestAnimationFrame(() => {
                     tooltip.classList.add('tip-open');
+                    if (!e || e.detail === 0) {
+                        const closeBtn = tooltip.querySelector('[data-close-info]');
+                        if (closeBtn) closeBtn.focus({ preventScroll: true });
+                    }
                 });
             } else {
                 closeInfoPopover();
@@ -5153,13 +5482,16 @@
             let leftPos = rect.left + rect.width / 2 - tooltipWidth / 2;
             leftPos = Math.max(margin, Math.min(leftPos, window.innerWidth - tooltipWidth - margin));
 
+            let placedAbove = false;
             let topPos = rect.bottom + gap;
             if (topPos + tooltipHeight > window.innerHeight - margin) {
                 topPos = Math.max(margin, rect.top - tooltipHeight - gap);
+                placedAbove = true;
             }
 
-            tooltip.style.setProperty('--tip-x', `${Math.round(leftPos)}px`);
-            tooltip.style.setProperty('--tip-y', `${Math.round(topPos)}px`);
+            tooltip.style.left = `${Math.round(leftPos)}px`;
+            tooltip.style.top = `${Math.round(topPos)}px`;
+            tooltip.style.setProperty('--tip-dy', placedAbove ? '4px' : '-4px');
         }
 
         function closeInfoPopover(restoreFocusToTrigger = false) {
@@ -5204,6 +5536,7 @@
         window.addEventListener('resize', () => {
             closeInfoPopover();
             closeSearchSettingsIfOpen();
+            snapSidePanelWidth(document.getElementById('side-panel'));
         }, { passive: true });
 
         document.addEventListener('keydown', (e) => {
@@ -5215,6 +5548,13 @@
                 if (activeModal) {
                     ClivetShell.util.trapFocusInContainer(activeModal, e);
                     return;
+                }
+                if (!ClivetShell.modal.isOpen()) {
+                    const sidePanel = document.getElementById('side-panel');
+                    if (sidePanel && sidePanel.classList.contains('panel-open')) {
+                        ClivetShell.util.trapFocusInContainer(sidePanel, e);
+                        return;
+                    }
                 }
             }
             if (e.key !== 'Escape') return;
@@ -5250,36 +5590,47 @@
 
         function setModalOpen(modalId, isOpen, onClosed) {
             const m = document.getElementById(modalId);
-            const bg = document.getElementById(`${modalId}-bg`);
             const c = document.getElementById(`${modalId}-content`);
             if (!m) return;
 
             clearTimeout(m._closeTimer);
+            if (m._openRaf) {
+                cancelAnimationFrame(m._openRaf);
+                m._openRaf = 0;
+            }
             if (m._onTransitionEnd && c) {
                 c.removeEventListener('transitionend', m._onTransitionEnd);
                 m._onTransitionEnd = null;
             }
 
+            const reduced = ClivetShell.util.prefersReducedMotion();
+
             if (isOpen) {
+                ClivetShell.hud.hide(true);
                 delete m.dataset.closing;
                 m.classList.remove('hidden', 'is-closing');
-                if (c) c.style.willChange = 'transform, opacity';
-                if (bg) bg.style.willChange = 'opacity';
-                requestAnimationFrame(() => {
-                    requestAnimationFrame(() => {
-                        m.classList.add('is-open');
-                    });
+                if (reduced) {
+                    m.classList.add('is-open');
+                    return;
+                }
+                void m.offsetWidth;
+                m._openRaf = requestAnimationFrame(() => {
+                    m._openRaf = 0;
+                    if (m.classList.contains('hidden') || m.dataset.closing === '1') return;
+                    m.classList.add('is-open');
                 });
-                m._closeTimer = setTimeout(() => {
-                    if (!m.classList.contains('hidden') && m.dataset.closing !== '1') {
-                        if (c) c.style.willChange = 'auto';
-                        if (bg) bg.style.willChange = 'auto';
-                    }
-                }, 360);
                 return;
             }
 
             if (m.classList.contains('hidden') || m.dataset.closing === '1') return;
+            if (reduced || !m.classList.contains('is-open')) {
+                delete m.dataset.closing;
+                m.classList.remove('is-open', 'is-closing');
+                m.classList.add('hidden');
+                if (typeof onClosed === 'function') onClosed();
+                return;
+            }
+
             m.dataset.closing = '1';
             m.classList.add('is-closing');
             m.classList.remove('is-open');
@@ -5292,18 +5643,11 @@
                 delete m.dataset.closing;
                 m.classList.add('hidden');
                 m.classList.remove('is-closing');
-                if (c) c.style.willChange = 'auto';
-                if (bg) bg.style.willChange = 'auto';
                 if (typeof onClosed === 'function') onClosed();
             };
 
-            if (ClivetShell.util.prefersReducedMotion()) {
-                completeClose();
-                return;
-            }
-
             const finalizeClose = (e) => {
-                if (e && c && (e.target !== c || (e.propertyName !== 'transform' && e.propertyName !== 'opacity'))) return;
+                if (e && c && (e.target !== c || e.propertyName !== 'transform')) return;
                 completeClose();
             };
 
@@ -5311,7 +5655,7 @@
                 m._onTransitionEnd = finalizeClose;
                 c.addEventListener('transitionend', finalizeClose);
             }
-            m._closeTimer = setTimeout(() => finalizeClose(null), 360);
+            m._closeTimer = setTimeout(() => finalizeClose(null), 240);
         }
 
         function getSuggestedExportBaseName(filename) {
@@ -5508,8 +5852,12 @@
         }
 
         function promptExport(idx) {
+            flushActiveParamInput();
             const fd = filesData[idx];
-            if (!fd) return;
+            if (!fd || fd.modified.size === 0) return;
+            for (const modKey of fd.modified.keys()) {
+                if (fd.errors.has(modKey)) return;
+            }
             rememberFocus();
             currentExportIdx = idx;
 
@@ -5519,15 +5867,12 @@
                 input.value = suggested;
                 input.dataset.defaultName = suggested;
             }
-            syncExportSheetUI(false);
             setModalOpen('export-modal', true);
+            syncExportSheetUI(false);
             if (input) {
                 requestAnimationFrame(() => {
-                    resizeExportFilenameInput(input, false);
-                    requestAnimationFrame(() => {
-                        input.focus({ preventScroll: true });
-                        input.select();
-                    });
+                    input.focus({ preventScroll: true });
+                    input.select();
                 });
             }
         }
@@ -5548,8 +5893,7 @@
         }
 
         function isEditorViewActive() {
-            const viewUp = document.getElementById('view-upload');
-            return Boolean(viewUp && viewUp.classList.contains('view-hidden'));
+            return activeViewId === 'view-editor';
         }
 
         function hasBlockingOverlayOpen() {
@@ -5620,9 +5964,13 @@
             }
         });
 
-        document.body.addEventListener('dragleave', function () {
+        document.body.addEventListener('dragleave', function (e) {
             if (dragCounter === 0) return;
-            dragCounter = Math.max(0, dragCounter - 1);
+            const leftViewport = e.relatedTarget === null && (
+                e.clientX <= 0 || e.clientY <= 0 ||
+                e.clientX >= window.innerWidth || e.clientY >= window.innerHeight
+            );
+            dragCounter = leftViewport ? 0 : Math.max(0, dragCounter - 1);
             if (dragCounter === 0) {
                 hideEditorDropOverlays();
             }
@@ -5634,6 +5982,12 @@
 
         document.addEventListener('dragend', function () {
             hideEditorDropOverlays();
+        });
+
+        window.addEventListener('blur', function () {
+            hideEditorDropOverlays();
+            const bm = document.getElementById('batch-modal');
+            if (bm && bm._resetDrag) bm._resetDrag();
         });
 
         function isMultiFileDrag(e) {
@@ -5728,7 +6082,21 @@
             document.getElementById(`file-${idx}`).click();
         }
 
-        function updateDzUI(idx, fname) {
+        function playOneShotAnim(el, cls, timeoutMs = 260) {
+            if (!el || ClivetShell.util.prefersReducedMotion()) return;
+            clearTimeout(el._oneShotTimer);
+            el.classList.remove(cls);
+            void el.offsetWidth;
+            el.classList.add(cls);
+            const cleanup = () => {
+                clearTimeout(el._oneShotTimer);
+                el.classList.remove(cls);
+            };
+            el.addEventListener('animationend', cleanup, { once: true });
+            el._oneShotTimer = setTimeout(cleanup, timeoutMs);
+        }
+
+        function updateDzUI(idx, fname, animate = true) {
             const dz = document.getElementById(`dz-${idx}`);
             if (dz) {
                 dz.classList.remove('dz-state-empty');
@@ -5737,22 +6105,40 @@
 
             const dzIcon = document.getElementById(`dz-icon-${idx}`);
             if (dzIcon) {
-                dzIcon.className = "dz-icon-box is-loaded dz-spring-pop";
+                dzIcon.className = "dz-icon-box is-loaded";
                 dzIcon.innerHTML = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+                if (animate) playOneShotAnim(dzIcon, 'dz-spring-pop', 260);
             }
 
             const container = document.getElementById(`ui-drop${idx + 1}-container`);
             const loadedTxt = t('drop_loaded') || "Loaded:";
             if (container) {
                 const safeFname = escapeHtml(fname);
-                container.className = "dz-title-slot is-loaded dz-spring-slide";
+                container.className = "dz-title-slot is-loaded";
                 container.innerHTML = `<span data-i18n="drop_loaded" class="dz-loaded-label">${escapeHtml(loadedTxt)}</span><span class="dz-loaded-filename" data-hud-if-truncated="1" data-tip-title="${safeFname}">${safeFname}</span>`;
+                if (animate) playOneShotAnim(container, 'dz-spring-slide', 240);
             }
 
             const orEl = document.getElementById(`ui-or-${idx}`);
             if (orEl) orEl.classList.add('hidden');
             const btnEl = document.getElementById(`ui-btn-${idx}`);
             if (btnEl) btnEl.classList.add('hidden');
+
+            const metaEl = document.getElementById(`ui-meta-${idx}`);
+            if (metaEl) {
+                const fd = filesData[idx];
+                if (fd) {
+                    const swLbl = t('lbl_sw') || 'SW';
+                    const qtyLbl = t('lbl_qty') || 'Qty';
+                    const safeSw = escapeHtml(fd.sw || 'N/A');
+                    const safeQty = escapeHtml(String(fd.params ? fd.params.size : 0));
+                    metaEl.innerHTML = `<span class="dz-meta-item" data-hud-if-truncated="1" data-tip-title="${escapeHtml(`${swLbl}: ${fd.sw || 'N/A'}`)}"><span data-i18n="lbl_sw">${escapeHtml(swLbl)}</span>: <span class="dz-meta-val">${safeSw}</span></span><span class="dz-meta-dot" aria-hidden="true">&bull;</span><span class="dz-meta-item"><span data-i18n="lbl_qty">${escapeHtml(qtyLbl)}</span>: <span class="dz-meta-val">${safeQty}</span></span>`;
+                    metaEl.classList.remove('hidden');
+                    if (animate) playOneShotAnim(metaEl, 'dz-spring-slide', 240);
+                } else {
+                    metaEl.classList.add('hidden');
+                }
+            }
 
             const dzBtnRemove = document.getElementById(`btn-remove-${idx}`);
             if (dzBtnRemove) {
@@ -5761,7 +6147,7 @@
             }
         }
 
-        function resetDropzoneVisual(index) {
+        function resetDropzoneVisual(index, animate = true) {
             const dz = document.getElementById(`dz-${index}`);
             if (dz) {
                 dz.classList.remove('dz-state-loaded');
@@ -5770,17 +6156,21 @@
 
             const icon = document.getElementById(`dz-icon-${index}`);
             if (icon) {
-                icon.className = "dz-icon-box dz-spring-pop";
+                icon.className = "dz-icon-box";
                 icon.innerHTML = '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"></path></svg>';
+                if (animate) playOneShotAnim(icon, 'dz-spring-pop', 260);
             }
 
             const container = document.getElementById(`ui-drop${index + 1}-container`);
             if (container) {
                 const dropText = t(`drop_${index + 1}`) || `Drop XML File ${index + 1} here`;
-                container.className = "dz-title-slot dz-spring-slide";
+                container.className = "dz-title-slot";
                 container.innerHTML = `<span data-i18n="drop_${index + 1}" class="dz-title-text">${escapeHtml(dropText)}</span>`;
+                if (animate) playOneShotAnim(container, 'dz-spring-slide', 240);
             }
 
+            const metaEl = document.getElementById(`ui-meta-${index}`);
+            if (metaEl) metaEl.classList.add('hidden');
             const orEl = document.getElementById(`ui-or-${index}`);
             if (orEl) orEl.classList.remove('hidden');
             const btnEl = document.getElementById(`ui-btn-${index}`);
@@ -5793,12 +6183,12 @@
             }
         }
 
-        function removeFile(index, event) {
+        function removeFile(index, event, skipSave = false, animate = true) {
             if (event) { event.preventDefault(); event.stopPropagation(); }
             filesData[index] = null;
             const fileIn = document.getElementById(`file-${index}`);
             if (fileIn) fileIn.value = '';
-            resetDropzoneVisual(index);
+            resetDropzoneVisual(index, animate);
 
             for (const key of Array.from(liveLogMap.keys())) {
                 if (key.startsWith(`${index}-`)) {
@@ -5806,18 +6196,30 @@
                 }
             }
             updateProceedButton();
+            if (!skipSave) saveSessionState();
+        }
+
+        function getXmlElements(xmlDoc, localName) {
+            if (xmlDoc && typeof xmlDoc.getElementsByTagNameNS === 'function') {
+                const nsNodes = xmlDoc.getElementsByTagNameNS('*', localName);
+                if (nsNodes && nsNodes.length > 0) return nsNodes;
+            }
+            return xmlDoc ? xmlDoc.getElementsByTagName(localName) : [];
         }
 
         async function parseXmlFile(file) {
             if (!file || !file.name.toLowerCase().endsWith('.xml')) {
                 return { ok: false, reason: 'type', filename: file ? file.name : '' };
             }
+            if (file.size === 0) {
+                return { ok: false, reason: 'parse', filename: file.name };
+            }
             try {
                 const rawText = await file.text();
                 const parser = new DOMParser();
                 const xmlDoc = parser.parseFromString(rawText, "text/xml");
 
-                if (xmlDoc.getElementsByTagName("parsererror").length > 0) {
+                if (xmlDoc.getElementsByTagName("parsererror").length > 0 || getXmlElements(xmlDoc, 'parsererror').length > 0) {
                     return { ok: false, reason: 'parse', filename: file.name };
                 }
 
@@ -5832,12 +6234,12 @@
                     errors: new Set()
                 };
 
-                const datiFileNode = xmlDoc.getElementsByTagName('DATI_FILE')[0];
+                const datiFileNode = getXmlElements(xmlDoc, 'DATI_FILE')[0];
                 if (datiFileNode) parsedData.sn = datiFileNode.getAttribute('matricola') || "N/A";
-                const tipoMacchinaNode = xmlDoc.getElementsByTagName('TIPO_MACCHINA')[0];
+                const tipoMacchinaNode = getXmlElements(xmlDoc, 'TIPO_MACCHINA')[0];
                 if (tipoMacchinaNode) parsedData.sw = tipoMacchinaNode.getAttribute('nome') || "N/A";
 
-                const varsNodes = xmlDoc.getElementsByTagName('VARIABILE');
+                const varsNodes = getXmlElements(xmlDoc, 'VARIABILE');
                 const seenDisplayIndices = new Map();
                 let valSep = null;
                 let rangeSep = null;
@@ -5896,7 +6298,7 @@
             }
         }
 
-        function applyParsedFileToSlot(slotIdx, parsedData) {
+        function applyParsedFileToSlot(slotIdx, parsedData, skipSave = false) {
             for (const key of Array.from(liveLogMap.keys())) {
                 if (key.startsWith(`${slotIdx}-`)) {
                     liveLogMap.delete(key);
@@ -5904,6 +6306,7 @@
             }
             filesData[slotIdx] = parsedData;
             updateDzUI(slotIdx, parsedData.filename);
+            if (!skipSave) saveSessionState();
         }
 
         let batchPickerState = null;
@@ -5983,10 +6386,12 @@
 
         async function mergeFilesIntoBatchModal(fileList) {
             if (!batchPickerState) return;
+            const targetState = batchPickerState;
             const newFiles = Array.from(fileList || []);
             if (newFiles.length === 0) return;
 
             const newResults = await Promise.all(newFiles.map(parseXmlFile));
+            if (batchPickerState !== targetState) return;
             const getName = (r) => r.ok ? (r.data && r.data.filename) : r.filename;
             const existingNames = new Set(batchPickerState.items.map(getName));
             const selectedNames = batchPickerState.selectedIndices.map(i => getName(batchPickerState.items[i]));
@@ -6176,21 +6581,26 @@
                 const prev = snap.filesData[slot];
                 if (prev) {
                     filesData[slot] = prev;
-                    updateDzUI(slot, prev.filename);
+                    updateDzUI(slot, prev.filename, false);
                 } else {
-                    removeFile(slot);
+                    removeFile(slot, null, true, false);
                 }
             });
             liveLogMap = new Map(snap.liveLogEntries);
             updateProceedButton();
+            saveSessionState();
             return true;
         }
+
+        let fileBatchSeq = 0;
 
         async function handleFilesBatch(targetIdx, fileList) {
             const files = Array.from(fileList || []);
             if (files.length === 0) return;
+            const mySeq = ++fileBatchSeq;
 
             const results = await Promise.all(files.map(parseXmlFile));
+            if (mySeq !== fileBatchSeq) return;
             const validResults = results.filter(r => r.ok);
             const inEditor = isEditorViewActive();
 
@@ -6281,7 +6691,9 @@
                     const p2 = filesData[1].params.get(k);
                     if (p2 && p1.desc === p2.desc) {
                         matchCount++;
-                        if (p1.value === p2.value && p1.min === p2.min && p1.max === p2.max && p1.addr_write === p2.addr_write) {
+                        const effVal1 = filesData[0].modified.has(k) ? filesData[0].modified.get(k) : p1.value;
+                        const effVal2 = filesData[1].modified.has(k) ? filesData[1].modified.get(k) : p2.value;
+                        if (effVal1 === effVal2 && p1.u_m === p2.u_m && p1.min === p2.min && p1.max === p2.max && p1.addr_write === p2.addr_write) {
                             exactMatchCount++;
                         }
                     }
@@ -6301,24 +6713,14 @@
                 const commonRatio = maxLen > 0 ? matchCount / maxLen : 1;
 
                 if (commonRatio < 0.1 || paramDiffRatio >= 0.10) {
-                    const descEl = document.getElementById('ui-aff-desc');
-                    if (descEl) {
-                        descEl.textContent = '';
-                        if (paramDiffRatio >= 0.10) {
-                            descEl.appendChild(document.createTextNode(t('warn_swDesc')));
-                            const metaLine = document.createElement('span');
-                            metaLine.className = 'aff-meta-line';
-                            metaLine.textContent = `(${t('warn_swCounts', {
-                                f1: filesData[0].filename,
-                                n1: keys1.length,
-                                f2: filesData[1].filename,
-                                n2: keys2.length
-                            })})`;
-                            descEl.appendChild(metaLine);
-                        } else {
-                            descEl.textContent = t('warn_affDesc');
-                        }
-                    }
+                    activeAffinityState = {
+                        isSwDiff: paramDiffRatio >= 0.10,
+                        f1: filesData[0].filename,
+                        n1: keys1.length,
+                        f2: filesData[1].filename,
+                        n2: keys2.length
+                    };
+                    renderAffinityDescription(activeAffinityState);
                     rememberFocus();
                     setModalOpen('affinity-modal', true);
                     requestAnimationFrame(() => {
@@ -6370,7 +6772,30 @@
             }
         }
 
+        let activeAffinityState = null;
+
+        function renderAffinityDescription(state) {
+            const descEl = document.getElementById('ui-aff-desc');
+            if (!descEl || !state) return;
+            descEl.textContent = '';
+            if (state.isSwDiff) {
+                descEl.appendChild(document.createTextNode(t('warn_swDesc')));
+                const metaLine = document.createElement('span');
+                metaLine.className = 'aff-meta-line';
+                metaLine.textContent = `(${t('warn_swCounts', {
+                    f1: state.f1,
+                    n1: state.n1,
+                    f2: state.f2,
+                    n2: state.n2
+                })})`;
+                descEl.appendChild(metaLine);
+            } else {
+                descEl.textContent = t('warn_affDesc');
+            }
+        }
+
         function closeAffinity(force) {
+            activeAffinityState = null;
             setModalOpen('affinity-modal', false, () => {
                 handleComparisonModalResult(force);
                 if (!force) restoreFocus();
@@ -6468,6 +6893,10 @@
                 dropdown.classList.add('is-open');
                 if (gearSvg) gearSvg.classList.add('is-rotated');
                 if (gearBtn) gearBtn.setAttribute('aria-expanded', 'true');
+                if (!e || e.detail === 0) {
+                    const firstOpt = document.getElementById('matchCase');
+                    if (firstOpt) firstOpt.focus({ preventScroll: true });
+                }
             } else {
                 dropdown.classList.remove('is-open');
                 if (gearSvg) gearSvg.classList.remove('is-rotated');
@@ -6553,6 +6982,7 @@
         }
 
         function backToUpload() {
+            flushActiveParamInput();
             ClivetShell.hud.hide(true);
             closeInfoPopover();
             closeSearchSettingsIfOpen();
@@ -6597,6 +7027,11 @@
             const btnDiff = document.getElementById('btn-filter-diff');
             const btnSync = document.getElementById('toggleSyncBtn');
 
+            const isEnteringEditor = !isEditorViewActive();
+            const thumb = document.getElementById('filter-thumb');
+            const instantEls = isEnteringEditor ? [diffWrapper, syncWrapper, thumb].filter(Boolean) : [];
+            instantEls.forEach(el => { el.style.transition = 'none'; });
+
             if (workspace) workspace.classList.toggle('is-single-file', !hasDual);
             if (diffWrapper) {
                 diffWrapper.classList.toggle('is-expanded', hasDual);
@@ -6617,25 +7052,99 @@
                 showDiffOnly = false;
                 syncFilterButtonsUI();
             }
+            if (instantEls.length > 0) {
+                void (workspace && workspace.offsetWidth);
+                instantEls.forEach(el => { el.style.transition = ''; });
+            }
 
             updateErrorUI();
             runSearch(false, false, true);
+            if (isEditorViewActive()) {
+                lockTableColumnWidths([0, 1], true);
+            }
             updateTerminal();
+        }
+
+        function resetTableColumnWidths(idx) {
+            const scrollEl = document.getElementById(`scroll-${idx}`);
+            const table = scrollEl ? scrollEl.querySelector('.param-table') : null;
+            if (!table) return;
+            table.dataset.colsMeasured = '0';
+            table.classList.remove('is-cols-locked', 'is-measuring-cols');
+            table.style.minWidth = '';
+            const cols = table.querySelectorAll('colgroup col');
+            for (let c = 0; c < cols.length; c++) {
+                cols[c].style.width = '';
+            }
+        }
+
+        function lockTableColumnWidths(indices = [0, 1], force = false) {
+            for (let i = 0; i < indices.length; i++) {
+                const idx = indices[i];
+                if (!filesData[idx]) continue;
+                const scrollEl = document.getElementById(`scroll-${idx}`);
+                const table = scrollEl ? scrollEl.querySelector('.param-table') : null;
+                if (!table || scrollEl.clientWidth === 0) continue;
+                if (!force && table.dataset.colsMeasured === '1') continue;
+
+                const cols = table.querySelectorAll('colgroup col');
+                const ths = table.querySelectorAll('thead th');
+                if (cols.length !== 6 || ths.length !== 6) continue;
+
+                const wasEmpty = scrollEl.classList.contains('is-empty');
+                if (wasEmpty) scrollEl.classList.remove('is-empty');
+
+                table.classList.remove('is-cols-locked');
+                table.style.minWidth = '';
+                for (let c = 0; c < cols.length; c++) cols[c].style.width = '';
+                table.classList.add('is-measuring-cols');
+
+                const wIdx = Math.max(54, Math.ceil(ths[0].getBoundingClientRect().width));
+                const wVal = Math.max(84, Math.ceil(ths[2].getBoundingClientRect().width) + 14);
+                const wUm = Math.max(46, Math.ceil(ths[3].getBoundingClientRect().width));
+                const wRange = Math.max(68, Math.ceil(ths[4].getBoundingClientRect().width));
+                const wAddr = Math.max(66, Math.ceil(ths[5].getBoundingClientRect().width));
+
+                table.classList.remove('is-measuring-cols');
+                if (wasEmpty) scrollEl.classList.add('is-empty');
+
+                cols[0].style.width = `${wIdx}px`;
+                cols[1].style.width = 'auto';
+                cols[2].style.width = `${wVal}px`;
+                cols[3].style.width = `${wUm}px`;
+                cols[4].style.width = `${wRange}px`;
+                cols[5].style.width = `${wAddr}px`;
+
+                table.style.minWidth = `${wIdx + wVal + wUm + wRange + wAddr + 140}px`;
+                table.classList.add('is-cols-locked');
+                table.dataset.colsMeasured = '1';
+            }
         }
 
         const rowRefs = [new Map(), new Map()];
 
         function cancelPendingInputValidations(idx) {
             rowRefs[idx].forEach(ref => {
-                if (ref.input && ref.input._rafValidate) {
-                    cancelAnimationFrame(ref.input._rafValidate);
-                    ref.input._rafValidate = 0;
+                if (ref.input) {
+                    if (ref.input._rafValidate) {
+                        cancelAnimationFrame(ref.input._rafValidate);
+                        ref.input._rafValidate = 0;
+                    }
+                    delete ref.input.dataset.editDirty;
+                    dirtyParamInputs.delete(ref.input);
                 }
             });
         }
 
         function hideColumn(idx) {
             cancelPendingInputValidations(idx);
+            if (idx === 0) {
+                currentMatches0 = [];
+                activeMatchIdx0 = -1;
+            } else if (idx === 1) {
+                currentMatches1 = [];
+                activeMatchIdx1 = -1;
+            }
             const col = document.getElementById(`col-${idx}`);
             if (col) col.classList.add('hidden');
             const tbody = document.getElementById(`tbody-${idx}`);
@@ -6705,7 +7214,7 @@
                     if (hasErr) inputClass = " is-invalid";
                     else if (isMod) inputClass = " is-modified";
 
-                    const errMsg = hasErr ? validateParamValue(valToPrint, p.min, p.max, false).errMsg : "";
+                    const errMsg = hasErr ? validateParamValue(valToPrint, p.min, p.max, String(p.origVal ?? '').trim() === '').errMsg : "";
                     const umDisplay = p.u_m === 'nessuna' || /^-+$/.test(p.u_m) ? '-' : p.u_m;
 
                     const safeIdx = escapeHtml(p.display_index);
@@ -6749,6 +7258,7 @@
             }
 
             cancelPendingInputValidations(idx);
+            resetTableColumnWidths(idx);
             tbody.innerHTML = rowsHtml.join('');
 
             const cache = rowRefs[idx];
@@ -6798,15 +7308,24 @@
             if (!STRICT_DECIMAL_REGEX.test(trimmed)) {
                 return { isValid: false, normalized: trimmed, errMsg: t('err_nan') };
             }
-            const normalized = trimmed.replace(',', '.');
+            let normalized = trimmed.replace(',', '.');
             const num = Number(normalized);
             if (!Number.isFinite(num)) {
                 return { isValid: false, normalized, errMsg: t('err_nan') };
             }
-            const min = parseStrictDecimal(minStr);
-            const max = parseStrictDecimal(maxStr);
+            if (num === 0 && normalized.startsWith('-')) {
+                normalized = normalized.slice(1);
+            }
+            const rawMin = parseStrictDecimal(minStr);
+            const rawMax = parseStrictDecimal(maxStr);
+            const hasBothBounds = !Number.isNaN(rawMin) && !Number.isNaN(rawMax);
+            const isInverted = hasBothBounds && rawMin > rawMax;
+            const min = isInverted ? rawMax : rawMin;
+            const max = isInverted ? rawMin : rawMax;
             if ((!Number.isNaN(min) && num < min) || (!Number.isNaN(max) && num > max)) {
-                return { isValid: false, normalized, errMsg: `${t('err_range')} (${minStr} / ${maxStr})` };
+                const dispMin = isInverted ? maxStr : minStr;
+                const dispMax = isInverted ? minStr : maxStr;
+                return { isValid: false, normalized, errMsg: `${t('err_range')} (${dispMin} / ${dispMax})` };
             }
             return { isValid: true, normalized, errMsg: '' };
         }
@@ -6827,7 +7346,7 @@
             const rawTyped = inputEl.value;
             const sep = fd.decimalSep || '.';
             const origNormalized = String(p.origVal ?? '').trim().replace(',', '.');
-            const { isValid, normalized: rawStr, errMsg } = validateParamValue(rawTyped, p.min, p.max, false);
+            const { isValid, normalized: rawStr, errMsg } = validateParamValue(rawTyped, p.min, p.max, origNormalized === '');
 
             const logKey = `${idx}-${k}`;
 
@@ -6906,20 +7425,27 @@
                 inputEl.parentElement.dataset.val = inputEl.value;
             }
 
+            const deferReflow = Boolean(options.deferReflow);
+            const deferExit = isLiveTyping || deferReflow;
             const wasFilteringErr = showErrOnly;
             const wasFilteringDiff = showDiffOnly;
             checkExportState(idx);
             updateTerminal();
-            const errExited = updateErrorUI(isLiveTyping);
+            const errExited = updateErrorUI(deferExit);
             updateRowDiffStyles(k);
-            const diffExited = updateDiffUI(isLiveTyping, true);
+            const diffExited = updateDiffUI(deferExit, true);
 
-            if (!isLiveTyping && (showDiffOnly || showErrOnly || wasFilteringErr || wasFilteringDiff || errExited || diffExited)) {
-                runSearch(false);
+            const needsFilterSync = showDiffOnly || showErrOnly || wasFilteringErr || wasFilteringDiff || errExited || diffExited;
+            if (!isLiveTyping && needsFilterSync) {
+                if (deferReflow) {
+                    pendingPostPointerSearch = true;
+                } else {
+                    runSearch(false);
+                }
             }
         }
 
-        function commitParamInput(idx, inputEl) {
+        function commitParamInput(idx, inputEl, options = {}) {
             if (!inputEl) return;
             const hasPendingRaf = Boolean(inputEl._rafValidate);
             if (hasPendingRaf) {
@@ -6928,10 +7454,29 @@
             }
             const wasDirty = inputEl.dataset.editDirty === '1';
             delete inputEl.dataset.editDirty;
+            dirtyParamInputs.delete(inputEl);
             if (!hasPendingRaf && !wasDirty) return;
 
             const k = inputEl.getAttribute('data-param-key');
-            if (k) validateInput(idx, k, { isCommit: true });
+            if (k) validateInput(idx, k, { isCommit: true, deferReflow: Boolean(options.deferReflow) });
+        }
+
+        function flushActiveParamInput() {
+            if (dirtyParamInputs.size === 0) return;
+            const pending = Array.from(dirtyParamInputs);
+            for (let i = 0; i < pending.length; i++) {
+                const inputEl = pending[i];
+                if (!inputEl || !inputEl.isConnected) {
+                    dirtyParamInputs.delete(inputEl);
+                    continue;
+                }
+                const m = inputEl.id && inputEl.id.match(/^input-([01])-/);
+                if (m) {
+                    commitParamInput(parseInt(m[1], 10), inputEl, { deferReflow: false });
+                } else {
+                    dirtyParamInputs.delete(inputEl);
+                }
+            }
         }
 
         function updateErrorUI(deferFilterExit = false) {
@@ -6963,6 +7508,7 @@
         let terminalRenderRaf = 0;
 
         function openSidePanel() {
+            flushActiveParamInput();
             closeInfoPopover();
             const panel = document.getElementById('side-panel');
             const overlay = document.getElementById('side-panel-overlay');
@@ -6980,6 +7526,7 @@
                 panel.removeEventListener('transitionend', panel._onTransitionEnd);
             }
 
+            snapSidePanelWidth(panel);
             panel._lastTrigger = document.activeElement;
             panel.style.willChange = 'transform';
             overlay.style.willChange = 'opacity';
@@ -6990,6 +7537,7 @@
                 overlay.classList.add('overlay-open');
                 overlay.setAttribute('aria-hidden', 'false');
 
+                panel.inert = false;
                 panel.classList.remove('panel-closed');
                 panel.classList.add('panel-open');
                 panel.setAttribute('aria-hidden', 'false');
@@ -7009,7 +7557,21 @@
                 }
             };
             panel.addEventListener('transitionend', panel._onTransitionEnd);
-            panel._animTimer = setTimeout(() => panel._onTransitionEnd && panel._onTransitionEnd(null), 480);
+            panel._animTimer = setTimeout(() => panel._onTransitionEnd && panel._onTransitionEnd(null), 420);
+        }
+
+        function snapSidePanelWidth(panel) {
+            if (!panel) return;
+            if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('width', 'round(nearest, 10px, 2px)')) {
+                panel.style.width = '';
+                return;
+            }
+            if (window.innerWidth >= 640) {
+                const rawW = Math.max(432, Math.min(768, window.innerWidth * 0.4));
+                panel.style.width = `${Math.round(rawW / 2) * 2}px`;
+            } else {
+                panel.style.width = '';
+            }
         }
 
         function closeSidePanel() {
@@ -7039,6 +7601,7 @@
             panel.classList.remove('panel-open');
             panel.classList.add('panel-closed');
             panel.setAttribute('aria-hidden', 'true');
+            panel.inert = true;
 
             if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
 
@@ -7061,7 +7624,7 @@
                 }
             };
             panel.addEventListener('transitionend', panel._onTransitionEnd);
-            panel._animTimer = setTimeout(() => panel._onTransitionEnd && panel._onTransitionEnd(null), 340);
+            panel._animTimer = setTimeout(() => panel._onTransitionEnd && panel._onTransitionEnd(null), 280);
         }
 
         function toggleSidePanel() {
@@ -7075,6 +7638,7 @@
         }
 
         function undoLastModification(idx, specificKey = null) {
+            flushActiveParamInput();
             const fd = filesData[idx];
             if (!fd || fd.modified.size === 0) return;
 
@@ -7219,7 +7783,7 @@
 
             let html0 = "", html1 = "";
             sortedLogs.forEach(([key, log]) => {
-                const paramKey = key.replace(`${log.fileIdx}-`, '');
+                const paramKey = log.paramKey || key.slice(String(log.fileIdx).length + 1);
                 const undoTip = t('term_undo') || "Undo";
                 const hasStructuredDelta = log.desc !== undefined && log.origVal !== undefined && log.newVal !== undefined;
                 const safeDesc = escapeHtml(hasStructuredDelta ? log.desc : log.details);
@@ -7356,6 +7920,9 @@
             renderColumn(idx);
             updateErrorUI();
             runSearch(false, false, true);
+            if (isEditorViewActive()) {
+                lockTableColumnWidths([idx], true);
+            }
             updateTerminal();
         }
 
@@ -7514,6 +8081,11 @@
         }
 
         function runSearch(autoScroll = false, isReset = false, recalcDiffs = false) {
+            pendingPostPointerSearch = false;
+            if (deferredFilterSearchRaf) {
+                cancelAnimationFrame(deferredFilterSearchRaf);
+                deferredFilterSearchRaf = 0;
+            }
             if (searchDebounceTimer) {
                 clearTimeout(searchDebounceTimer);
                 searchDebounceTimer = null;
@@ -7540,7 +8112,7 @@
             if (!isReset && query.length >= 1) {
                 let escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                 if (isWholeWord) {
-                    escapedQuery = `(?<!\\w)${escapedQuery}(?!\\w)`;
+                    escapedQuery = `(?<!\\w|\\d[.,])${escapedQuery}(?!\\w|[.,]\\d)`;
                 }
                 try {
                     searchRegex = new RegExp(escapedQuery, regexFlags);
@@ -7791,6 +8363,8 @@
             if (activeMatchIdx0 !== -1 && currentMatches0[activeMatchIdx0]) {
                 const mark = currentMatches0[activeMatchIdx0];
                 if (!counterOnly) {
+                    const pane0 = document.getElementById('scroll-0');
+                    if (pane0) claimSyncDriver(pane0, 450);
                     mark.classList.add('active-match');
                     mark.scrollIntoView({ behavior: ClivetShell.util.prefersReducedMotion() ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
                 }
@@ -7798,6 +8372,8 @@
             } else if (activeMatchIdx1 !== -1 && currentMatches1[activeMatchIdx1]) {
                 const mark = currentMatches1[activeMatchIdx1];
                 if (!counterOnly) {
+                    const pane1 = document.getElementById('scroll-1');
+                    if (pane1) claimSyncDriver(pane1, 450);
                     mark.classList.add('active-match');
                     mark.scrollIntoView({ behavior: ClivetShell.util.prefersReducedMotion() ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
                 }
@@ -7836,11 +8412,12 @@
         }
 
         function patchVariabileTagValue(tag, newVal) {
-            const parts = tag.match(/^<VARIABILE(?=[\s/>])([\s\S]*?)(\/?)>$/);
+            const parts = tag.match(/^<((?:[A-Za-z_][\w.-]*:)?VARIABILE)(?=[\s/>])([\s\S]*?)(\/?)>$/);
             if (!parts) return tag;
 
-            const attrs = parts[1];
-            const closingSlash = parts[2];
+            const tagName = parts[1];
+            const attrs = parts[2];
+            const closingSlash = parts[3];
             let replaced = false;
 
             const updatedAttrs = attrs.replace(
@@ -7854,13 +8431,13 @@
             );
 
             if (replaced) {
-                return `<VARIABILE${updatedAttrs}${closingSlash}>`;
+                return `<${tagName}${updatedAttrs}${closingSlash}>`;
             }
 
             const trailingWsMatch = attrs.match(/(\s*)$/);
             const trailingWs = trailingWsMatch ? trailingWsMatch[0] : '';
             const leadingAttrs = attrs.slice(0, attrs.length - trailingWs.length);
-            return `<VARIABILE${leadingAttrs} value="${escapeXmlAttr(newVal, '"')}"${trailingWs}${closingSlash}>`;
+            return `<${tagName}${leadingAttrs} value="${escapeXmlAttr(newVal, '"')}"${trailingWs}${closingSlash}>`;
         }
 
         function triggerBlobDownload(blob, filename) {
@@ -7876,6 +8453,7 @@
         }
 
         function executeExport(withLog, customBaseName = null) {
+            flushActiveParamInput();
             closeExportModal();
 
             if (currentExportIdx === -1) return;
@@ -7893,7 +8471,7 @@
             for (const [k, newVal] of fd.modified.entries()) {
                 const p = fd.params.get(k);
                 if (!p) continue;
-                const check = validateParamValue(newVal, p.min, p.max, false);
+                const check = validateParamValue(newVal, p.min, p.max, String(p.origVal ?? '').trim() === '');
                 if (fd.errors.has(k) || !check.isValid) {
                     currentExportIdx = -1;
                     ClivetShell.toast.error(t('err_parse_xml'));
@@ -7909,9 +8487,9 @@
 
             let varIdx = 0;
             const raw = fd.rawText.replace(
-                /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<!DOCTYPE(?:\[[\s\S]*?\]|[^>])*>|<VARIABILE(?=[\s/>])(?:"[^"]*"|'[^']*'|[^>"'])*>/g,
+                /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<!DOCTYPE(?:\[[\s\S]*?\]|[^>])*>|<(?:[A-Za-z_][\w.-]*:)?VARIABILE(?=[\s/>])(?:"[^"]*"|'[^']*'|[^>"'])*>/g,
                 (token) => {
-                    if (!/^<VARIABILE(?=[\s/>])/.test(token)) return token;
+                    if (!/^<(?:[A-Za-z_][\w.-]*:)?VARIABILE(?=[\s/>])/.test(token)) return token;
 
                     const currentIdx = varIdx++;
                     if (modByXmlIndex.has(currentIdx)) {
@@ -7947,8 +8525,8 @@
             );
 
             const verifyDoc = new DOMParser().parseFromString(raw, "text/xml");
-            const verifyNodes = verifyDoc.getElementsByTagName('VARIABILE');
-            let exportValid = verifyDoc.getElementsByTagName("parsererror").length === 0 && verifyNodes.length === fd.params.size;
+            const verifyNodes = getXmlElements(verifyDoc, 'VARIABILE');
+            let exportValid = verifyDoc.getElementsByTagName("parsererror").length === 0 && getXmlElements(verifyDoc, 'parsererror').length === 0 && verifyNodes.length === fd.params.size;
             if (exportValid) {
                 for (const [xmlIdx, expectedVal] of modByXmlIndex.entries()) {
                     const node = verifyNodes[xmlIdx];
@@ -7987,7 +8565,8 @@
                 termLabel.setAttribute('data-tip-title', newXmlName);
                 termLabel.removeAttribute('title');
             }
-            updateDzUI(idx, newXmlName);
+            updateDzUI(idx, newXmlName, false);
+            saveSessionState();
 
             triggerBlobDownload(new Blob([raw], { type: 'text/xml;charset=utf-8' }), newXmlName);
             if (withLog) {
@@ -8001,20 +8580,100 @@
             currentExportIdx = -1;
         }
 
-        function switchView(targetViewId) {
-            const views = ['view-upload', 'view-editor'];
-            views.forEach(v => {
-                const el = document.getElementById(v);
+        const VIEW_ORDER = Object.freeze(['view-upload', 'view-editor']);
+        let activeViewId = 'view-upload';
+
+        function switchView(targetViewId, opts = {}) {
+            const nextEl = document.getElementById(targetViewId);
+            if (!nextEl) return;
+
+            ClivetShell.hud.hide(true);
+            closeInfoPopover();
+            closeSearchSettingsIfOpen();
+
+            const prevEl = document.getElementById(activeViewId);
+            const instant = Boolean(opts.instant) || ClivetShell.util.prefersReducedMotion();
+
+            if (targetViewId === activeViewId) {
+                nextEl.inert = false;
+                nextEl.classList.remove('view-hidden', 'view-leaving', 'view-pre-next', 'view-pre-prev');
+                nextEl.classList.add('view-active');
+                if (targetViewId === 'view-editor') lockTableColumnWidths([0, 1]);
+                ClivetShell.storage.sessionSet('clivet_activeView', targetViewId);
+                return;
+            }
+
+            const prevIdx = VIEW_ORDER.indexOf(activeViewId);
+            const nextIdx = VIEW_ORDER.indexOf(targetViewId);
+            const isForward = nextIdx >= prevIdx;
+
+            VIEW_ORDER.forEach(id => {
+                const el = document.getElementById(id);
                 if (!el) return;
-                if (v === targetViewId) {
-                    el.classList.remove('view-hidden');
-                    el.classList.add('view-active');
-                } else {
-                    el.classList.remove('view-active');
+                clearTimeout(el._viewTimer);
+                if (el._viewRaf) {
+                    cancelAnimationFrame(el._viewRaf);
+                    el._viewRaf = 0;
+                }
+                if (el._onViewEnd) {
+                    el.removeEventListener('transitionend', el._onViewEnd);
+                    el._onViewEnd = null;
+                }
+                if (id !== targetViewId && id !== activeViewId) {
+                    el.classList.remove('view-active', 'view-leaving', 'view-pre-next', 'view-pre-prev');
                     el.classList.add('view-hidden');
+                    el.inert = true;
                 }
             });
+
+            activeViewId = targetViewId;
             ClivetShell.storage.sessionSet('clivet_activeView', targetViewId);
+
+            if (instant || !prevEl) {
+                if (prevEl) {
+                    prevEl.classList.remove('view-active', 'view-leaving', 'view-pre-next', 'view-pre-prev');
+                    prevEl.classList.add('view-hidden');
+                    prevEl.inert = true;
+                }
+                nextEl.inert = false;
+                nextEl.classList.remove('view-hidden', 'view-leaving', 'view-pre-next', 'view-pre-prev');
+                nextEl.classList.add('view-active');
+                if (targetViewId === 'view-editor') lockTableColumnWidths([0, 1]);
+                return;
+            }
+
+            prevEl.inert = true;
+            prevEl.classList.remove('view-active', 'view-pre-next', 'view-pre-prev');
+            prevEl.classList.add('view-leaving');
+
+            const finishLeave = (e) => {
+                if (e && e.target !== prevEl) return;
+                if (prevEl._onViewEnd) {
+                    prevEl.removeEventListener('transitionend', prevEl._onViewEnd);
+                    prevEl._onViewEnd = null;
+                }
+                clearTimeout(prevEl._viewTimer);
+                if (prevEl.id !== activeViewId) {
+                    prevEl.classList.remove('view-leaving');
+                    prevEl.classList.add('view-hidden');
+                }
+            };
+            prevEl._onViewEnd = finishLeave;
+            prevEl.addEventListener('transitionend', finishLeave);
+            prevEl._viewTimer = setTimeout(() => finishLeave(null), 320);
+
+            nextEl.inert = false;
+            nextEl.classList.remove('view-hidden', 'view-leaving', 'view-active', 'view-pre-next', 'view-pre-prev');
+            nextEl.classList.add(isForward ? 'view-pre-next' : 'view-pre-prev');
+            if (targetViewId === 'view-editor') lockTableColumnWidths([0, 1]);
+
+            nextEl._viewRaf = requestAnimationFrame(() => {
+                nextEl._viewRaf = requestAnimationFrame(() => {
+                    nextEl._viewRaf = 0;
+                    nextEl.classList.remove('view-pre-next', 'view-pre-prev');
+                    nextEl.classList.add('view-active');
+                });
+            });
         }
 
         document.addEventListener("DOMContentLoaded", initApp);
