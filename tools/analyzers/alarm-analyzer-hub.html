@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
-    <title>Alarm Snapshot Analyzer Hub — Clivet Diagnostic Suite</title>
+    <title>Alarm Snapshot Analyzer — Clivet Diagnostic Suite</title>
 
     <!-- Native Offline SVG Favicon -->
     <link rel="icon" href="data:image/svg+xml,%3Csvg width='37' height='36' viewBox='0 0 37 36' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M18.3028 36.0022C25.1405 36.0022 31.0882 32.1882 34.1369 26.5732H2.46875C5.51744 32.1882 11.4609 36.0022 18.3028 36.0022Z' fill='%23949494'/%3E%3Cpath d='M18.3001 0C11.296 0 5.23189 3.997 2.25391 9.83653H34.3462C31.3683 3.997 25.3 0 18.3001 0Z' fill='%23949494'/%3E%3Cpath d='M0.350692 16.6577C0.317418 17.1028 0.300781 17.5478 0.300781 18.0011C0.300781 18.6001 0.329896 19.1948 0.388124 19.7813H15.59C15.016 18.7955 14.4005 17.7308 13.7766 16.6619H0.350692V16.6577Z' fill='%23007CB1'/%3E%3Cpath d='M36.217 19.7813C36.2752 19.1948 36.3043 18.6042 36.3043 18.0011C36.3043 17.5478 36.2877 17.1028 36.2544 16.6577H22.8327L21.0234 19.7771H36.2128L36.217 19.7813Z' fill='%23007CB1'/%3E%3Cpath d='M17.351 22.8092C17.1389 22.4432 16.8976 22.0315 16.6398 21.5823H0.660156C0.876434 22.6595 1.19253 23.7035 1.59182 24.7017H35.0151C35.4144 23.7035 35.7305 22.6595 35.9468 21.5823H19.9838L19.2725 22.8092C18.8442 23.5454 17.7794 23.5496 17.351 22.8092Z' fill='%23007CB1'/%3E%3Cpath d='M9.53728 11.7373H1.41854C1.04837 12.7397 0.761382 13.7836 0.574219 14.8567H12.7357C12.3489 14.1912 11.9746 13.5424 11.6169 12.931C11.1843 12.1907 10.3941 11.7332 9.53728 11.7332V11.7373Z' fill='%23007CB1'/%3E%3Cpath d='M35.1799 11.7373H27.0695C26.2127 11.7373 25.4183 12.1948 24.9858 12.9393L23.8711 14.8609H36.0243C35.8329 13.7836 35.5501 12.7397 35.1799 11.7415V11.7373Z' fill='%23007CB1'/%3E%3C/svg%3E">
@@ -34,167 +34,32 @@
         })();
     </script>
 
+    <noscript><style>body{opacity:1!important;visibility:visible!important;}.js-only{display:none!important;}</style></noscript>
+
     <!-- Shared Apple HIG Design System -->
     <link rel="stylesheet" href="../../shared/clivet-shell.css">
 
-<!-- Alarm Analyzer Hub Specific Styles (100% Vanilla CSS, 120Hz+ GPU, 1:1 with index.html) -->
+<!-- Alarm Analyzer Hub Specific Styles (100% Vanilla CSS, 120Hz+ GPU, Shared Header & Search from ClivetShell) -->
     <style id="alarm-hub-styles">
         :root {
-            --search-bg: rgba(118, 118, 128, 0.11);
-            --search-bg-focus: #FFFFFF;
-            --search-ring: rgba(0, 0, 0, 0.06);
-            --search-ph: #5C5C61;
-            --hl-bg: rgba(0, 122, 255, 0.15);
-            --hl-fg: #0055B3;
-
             --table-head-bg: rgba(118, 118, 128, 0.07);
             --table-row-hover: rgba(118, 118, 128, 0.06);
             --table-match-bg: rgba(0, 122, 255, 0.07);
         }
 
         html.dark {
-            --search-bg: rgba(118, 118, 128, 0.22);
-            --search-bg-focus: #1C1C1E;
-            --search-ring: rgba(255, 255, 255, 0.09);
-            --search-ph: #A1A1A6;
-            --hl-bg: rgba(10, 132, 255, 0.26);
-            --hl-fg: #7CC0FF;
-
             --table-head-bg: rgba(255, 255, 255, 0.04);
             --table-row-hover: rgba(255, 255, 255, 0.045);
             --table-match-bg: rgba(10, 132, 255, 0.14);
         }
 
-        /* === 1. HYBRID HUB HEADER (BACK + BRAND + SPOTLIGHT + MENU) === */
-        .site-header.is-hub-header .header-left {
-            gap: 0.5rem;
-        }
-        @media (max-width: 419px) {
-            .site-header.is-hub-header .header-left {
-                gap: 0.35rem;
-            }
-            .site-header.is-hub-header .tool-back-label {
-                display: none;
-            }
-            .site-header.is-hub-header .tool-back-btn {
-                padding: 0 7px;
-            }
-        }
-        @media (min-width: 960px) and (max-width: 1279px) {
-            .site-header.is-hub-header .header-inner {
-                grid-template-columns: minmax(0, auto) minmax(220px, 1fr) auto;
-                gap: 1rem;
-            }
-            .site-header.is-hub-header .brand-title {
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-        }
-        @media (min-width: 1280px) {
-            .site-header.is-hub-header .header-inner {
-                grid-template-columns: minmax(0, 1fr) minmax(280px, 460px) minmax(0, 1fr);
-                gap: 1.25rem;
-            }
-        }
-
-        /* === 2. INTEGRATED APPLE SPOTLIGHT COMMAND BAR (1:1 index.html) === */
-        .spotlight-box {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            height: 36px;
-            padding: 0 8px 0 11px;
-            border-radius: 10px;
-            background: var(--search-bg);
-            box-shadow: inset 0 0 0 var(--hairline) var(--search-ring);
-            transition: box-shadow 180ms var(--smooth-easing), background-color 180ms var(--smooth-easing);
-        }
-        .spotlight-box:focus-within {
-            background: var(--search-bg-focus);
-            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.24), inset 0 0 0 1px var(--hig-blue);
-        }
-        html.dark .spotlight-box:focus-within {
-            box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.30), inset 0 0 0 1px var(--hig-blue);
-        }
-        .spotlight-icon {
-            width: 16px;
-            height: 16px;
-            color: var(--text-muted);
-            flex-shrink: 0;
-            transition: color 160ms var(--smooth-easing);
-        }
-        .spotlight-box:focus-within .spotlight-icon { color: var(--hig-blue); }
-        .spotlight-input {
-            flex: 1 1 0%;
-            min-width: 0;
-            height: 100%;
-            padding: 0;
-            border: 0;
-            background: transparent;
-            -webkit-appearance: none;
-            appearance: none;
-            color: var(--text-primary);
-            font-family: inherit;
-            font-size: 0.875rem;
-            font-weight: 400;
-            letter-spacing: -0.01em;
-            outline: none;
-        }
-        @media (pointer: coarse) {
-            .spotlight-input { font-size: max(16px, 0.875rem); }
-        }
-        .spotlight-input:focus-visible { outline: none !important; }
-        .spotlight-input::placeholder { color: var(--search-ph); font-weight: 400; }
-        .spotlight-input::-webkit-search-cancel-button,
-        .spotlight-input::-webkit-search-decoration,
-        .spotlight-input::-webkit-search-results-button,
-        .spotlight-input::-webkit-search-results-decoration,
-        .spotlight-input::-webkit-calendar-picker-indicator {
-            -webkit-appearance: none;
-            appearance: none;
-            display: none !important;
-        }
-        .spotlight-clear-btn {
-            width: 24px;
-            height: 24px;
-            border-radius: 9999px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-muted);
-            background: transparent;
-            flex-shrink: 0;
-            transition: color 150ms ease, transform 180ms var(--spring-easing);
-        }
-        .spotlight-clear-btn:hover { color: var(--text-primary); }
-        .spotlight-clear-btn:active { transform: scale3d(0.88, 0.88, 1); }
-        .kbd-hint {
-            display: none;
-            align-items: center;
-            justify-content: center;
-            height: 21px;
-            padding: 0 6px;
-            border-radius: 5px;
-            background: var(--bg-surface);
-            box-shadow: inset 0 0 0 1px var(--badge-neutral-ring), 0 1px 1px rgba(0, 0, 0, 0.04);
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 10.5px;
-            font-weight: 600;
-            color: var(--text-muted);
-            flex-shrink: 0;
-            user-select: none;
-        }
-        @media (min-width: 640px) and (pointer: fine) { .kbd-hint { display: inline-flex; } }
-
-        /* === 3. MAIN HUB WORKSPACE (1:1 index.html) === */
+        /* === 1. MAIN HUB WORKSPACE === */
         .hub-main {
-            flex: 1 1 0%;
+            flex: 1 0 auto;
             min-height: 0;
             width: 100%;
-            overflow-y: auto;
-            overflow-x: hidden;
-            overscroll-behavior: contain;
-            -webkit-overflow-scrolling: touch;
+            overflow: visible;
+            overflow-x: clip;
         }
         .hub-main-inner {
             width: 100%;
@@ -210,10 +75,6 @@
                 padding: 1.25rem max(1.5rem, env(safe-area-inset-right)) max(3.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
                 gap: 1rem;
             }
-        }
-        @media (max-height: 420px) {
-            html, body { height: auto; min-height: 100%; overflow-y: auto; }
-            .hub-main { overflow: visible; }
         }
 
         .noscript-banner {
@@ -422,10 +283,6 @@
             cursor: pointer;
             contain: layout style;
         }
-        .qa-card:has(.qa-card-link:focus-visible) {
-            outline: 2px solid var(--hig-blue);
-            outline-offset: 2px;
-        }
         .qa-icon-dot {
             width: 32px;
             height: 32px;
@@ -594,18 +451,6 @@
             cursor: pointer;
             contain: layout style;
         }
-        .tool-card:has(.tool-card-link:focus-visible) {
-            outline: 2px solid var(--hig-blue);
-            outline-offset: 2px;
-            border-color: var(--hig-blue);
-        }
-        .tool-card.is-first-match {
-            border-color: var(--hig-blue);
-            box-shadow: 0 0 0 1px var(--btn-tint-ring), var(--card-shadow);
-        }
-        .tool-card.is-first-match:hover {
-            border-color: var(--hig-blue);
-        }
         .first-match-kbd {
             display: none;
             align-items: center;
@@ -629,12 +474,12 @@
 
         @media (scripting: enabled) {
             html.hub-intro-anim .tool-card {
-                animation: cardSpringIn 380ms var(--spring-easing) calc(min(var(--stagger-i, 0), 10) * 32ms) both;
+                animation: cardSpringIn 340ms var(--spring-easing) calc(min(var(--stagger-i, 0), 10) * 28ms) backwards;
             }
         }
         @keyframes cardSpringIn {
-            from { opacity: 0; transform: translate3d(0, 10px, 0) scale3d(0.985, 0.985, 1); }
-            to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .tool-card-top {
@@ -764,38 +609,40 @@
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
-        mark.search-hl {
-            background: var(--hl-bg);
-            color: var(--hl-fg);
-            border-radius: 4px;
-            padding: 0 2px;
-        }
-
         .tool-card-footer {
             position: relative;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 8px 10px;
             padding-top: 12px;
             border-top: 1px solid var(--border-subtle);
             margin-top: auto;
-            overflow: hidden;
+            overflow: visible;
             pointer-events: none;
         }
         .tool-badges {
             display: flex;
-            flex-wrap: nowrap;
+            flex-wrap: wrap;
             align-items: center;
             gap: 5px;
+            flex: 1 1 auto;
             min-width: 0;
-            overflow: hidden;
+            max-width: 100%;
         }
-        .proto-badge,
-        .ext-badge {
+        .tool-footer-actions {
             display: inline-flex;
             align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            margin-left: auto;
+            pointer-events: none;
+        }
+        .proto-badge {
+            display: inline-block;
             height: 22px;
+            line-height: 22px;
             padding: 0 7px;
             border-radius: 6px;
             background: var(--badge-neutral-bg);
@@ -806,12 +653,16 @@
             font-variant-numeric: tabular-nums;
             text-transform: uppercase;
             white-space: nowrap;
-            flex-shrink: 0;
+            max-width: 100%;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 0 1 auto;
         }
         .match-unit-badge {
-            display: inline-flex;
-            align-items: center;
+            display: inline-block;
             height: 22px;
+            line-height: 22px;
             padding: 0 7px;
             border-radius: 6px;
             background: var(--btn-tint-bg);
@@ -821,6 +672,7 @@
             font-weight: 600;
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
+            min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
             max-width: 100%;
@@ -871,7 +723,6 @@
             pointer-events: none;
             transition: background-color 160ms var(--smooth-easing), color 160ms var(--smooth-easing);
         }
-        .tool-card:hover .tool-launch { background: var(--btn-tint-bg-hover); }
 
         /* Compact List View Mode (macOS Finder Row Cadence — 1:1 index.html) */
         .tools-grid.view-list {
@@ -888,10 +739,6 @@
             gap: 2px 12px;
             padding: 9px 12px;
             border-radius: 12px;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025);
-        }
-        html.dark .tools-grid.view-list .tool-card {
-            box-shadow: inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.06);
         }
         /* 3D hover & sheen physics for .view-list inherited from shared/clivet-shell.css */
         @media (min-width: 900px) {
@@ -900,6 +747,20 @@
                 grid-template-areas: "icon body badges actions";
                 gap: 12px;
                 padding: 8px 14px;
+            }
+            .tools-grid.view-list .tool-card-footer {
+                max-width: 330px;
+            }
+            .tools-grid.view-list .match-unit-badge {
+                max-width: 220px;
+            }
+        }
+        @media (min-width: 1280px) {
+            .tools-grid.view-list .tool-card-footer {
+                max-width: 390px;
+            }
+            .tools-grid.view-list .match-unit-badge {
+                max-width: 280px;
             }
         }
         .tools-grid.view-list .tool-card-top { display: contents; }
@@ -944,15 +805,25 @@
         }
         .tools-grid.view-list .tool-card-footer {
             grid-area: badges;
+            min-width: 0;
+            flex-wrap: nowrap;
+            gap: 8px;
             padding-top: 0;
             border-top: 0;
             margin-top: 0;
             justify-content: flex-start;
         }
+        .tools-grid.view-list .tool-badges {
+            flex: 0 1 auto;
+            flex-wrap: nowrap;
+            overflow: hidden;
+        }
+        .tools-grid.view-list .tool-footer-actions { margin-left: 0; }
         .tools-grid.view-list .tool-launch { display: none; }
         @media (max-width: 379px) {
-            .tool-card-footer { flex-wrap: wrap; gap: 8px 10px; }
-            .tool-badges { flex-wrap: wrap; }
+            .tools-grid.view-list .tool-card-footer { flex-wrap: wrap; gap: 6px 8px; }
+            .tools-grid.view-list .tool-badges { flex: 1 1 auto; flex-wrap: wrap; }
+            .tools-grid.view-list .tool-footer-actions { margin-left: auto; }
         }
 
         /* === 8. EMPTY STATE === */
@@ -980,7 +851,14 @@
         }
         .empty-state-icon svg { width: 22px; height: 22px; }
         .empty-state h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 600; letter-spacing: -0.015em; color: var(--text-primary); }
-        .empty-state p { margin: 0 0 14px; font-size: 0.8125rem; color: var(--text-secondary); max-width: 400px; line-height: 1.5; }
+        .empty-state p { margin: 0 0 14px; font-size: 0.8125rem; color: var(--text-secondary); max-width: 420px; line-height: 1.5; }
+        .empty-state-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
 
         /* === 9. GLOBAL DROP OVERLAY (1:1 index.html) === */
         .global-drop-overlay {
@@ -1035,7 +913,7 @@
         /* === 10. FLOATING SCROLL-TO-TOP === */
         #btn-scroll-top {
             position: fixed;
-            right: max(1rem, calc(50vw - 800px + 1rem));
+            right: max(1rem, env(safe-area-inset-right), calc(50vw - 800px + 1.5rem));
             bottom: max(1.25rem, env(safe-area-inset-bottom));
             z-index: 60;
             width: 40px;
@@ -1082,7 +960,7 @@
             padding: 0;
             visibility: hidden;
             pointer-events: none;
-            transition: visibility 0s linear 320ms;
+            transition: visibility 0s linear 190ms;
         }
         @media (min-width: 640px) {
             #info-modal {
@@ -1102,10 +980,13 @@
             -webkit-backdrop-filter: blur(12px);
             backdrop-filter: blur(12px);
             opacity: 0;
-            transition: opacity 280ms var(--smooth-easing);
+            transition: opacity 190ms var(--hig-exit-easing);
         }
         html.dark .info-backdrop { background: rgba(0, 0, 0, 0.62); }
-        #info-modal.is-open .info-backdrop { opacity: 1; }
+        #info-modal.is-open .info-backdrop {
+            opacity: 1;
+            transition: opacity 220ms var(--smooth-easing);
+        }
         .info-dialog {
             position: relative;
             z-index: 10;
@@ -1115,33 +996,34 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            contain: layout paint style;
             border-radius: 22px 22px 0 0;
-            background: rgba(255, 255, 255, 0.94);
-            -webkit-backdrop-filter: saturate(180%) blur(24px);
-            backdrop-filter: saturate(180%) blur(24px);
+            background: var(--modal-bg);
             border: 1px solid rgba(0, 0, 0, 0.08);
             box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.24), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.9);
             opacity: 0;
-            transform: translate3d(0, 28px, 0) scale3d(0.97, 0.97, 1);
-            transition: transform 320ms var(--hig-spring-snappy), opacity 210ms var(--smooth-easing);
+            transform: translate3d(0, 10px, 0);
+            transition: transform 190ms var(--hig-exit-easing), opacity 165ms var(--hig-exit-easing);
             backface-visibility: hidden;
-            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        #info-modal[data-closing="1"] .info-dialog {
+            transform: translate3d(0, 8px, 0) scale3d(0.985, 0.985, 1);
         }
         html.dark .info-dialog {
-            background: rgba(28, 28, 30, 0.94);
+            background: var(--modal-bg);
             border-color: rgba(255, 255, 255, 0.12);
             box-shadow: 0 28px 68px -12px rgba(0, 0, 0, 0.78), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.10);
         }
         @media (min-width: 640px) {
             .info-dialog {
                 border-radius: 20px;
-                max-height: min(82vh, 42rem);
-                padding-bottom: 0;
+                max-height: min(82dvh, 42rem);
             }
         }
         #info-modal.is-open .info-dialog {
             opacity: 1;
-            transform: none;
+            transform: translate3d(0, 0, 0);
+            transition: transform 260ms var(--hig-spring-soft), opacity 180ms var(--smooth-easing);
         }
         .info-header {
             display: flex;
@@ -1196,8 +1078,13 @@
             flex: 1 1 auto;
             min-height: 0;
             overflow-y: auto;
+            scrollbar-gutter: stable;
+            overscroll-behavior: contain;
             padding: 1rem 1.25rem;
             background: var(--modal-bg);
+        }
+        .info-body:focus-visible {
+            outline-offset: -2px;
         }
         .info-desc {
             margin: 0 0 0.875rem;
@@ -1262,15 +1149,29 @@
             color: var(--text-muted);
             white-space: nowrap;
         }
+        @media (max-width: 479px) {
+            .units-table thead th,
+            .units-table tbody td {
+                padding: 0.55rem 0.625rem;
+            }
+            .units-cell-series {
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+        }
         .info-footer {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 0.75rem;
-            padding: 0.75rem 1.25rem;
+            gap: 0.5rem 0.75rem;
+            padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom));
             border-top: 1px solid var(--border-subtle);
             background: var(--modal-bg);
             flex-shrink: 0;
+        }
+        @media (min-width: 640px) {
+            .info-footer { padding-bottom: 0.75rem; }
         }
         .info-footer-count {
             font-size: 0.78rem;
@@ -1278,20 +1179,29 @@
             color: var(--text-muted);
             font-variant-numeric: tabular-nums;
         }
+        #info-modal-open-link { margin-left: auto; }
+        @media (max-height: 500px) {
+            #info-modal {
+                padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+            }
+            .info-dialog { max-height: 100%; border-radius: 16px; }
+            .info-header { padding: 0.65rem 1rem; }
+            .info-body { padding: 0.75rem 1rem; }
+            .info-footer { padding: 0.6rem 1rem; }
+        }
 
         /* === 12. REDUCED MOTION === */
         @media (prefers-reduced-motion: reduce) {
-            .tool-card, .tool-card::after, .tool-sheen::before, .tool-icon-box,
-            .tool-launch, .units-info-btn, .tool-pin-btn, .qa-card, .qa-card::before, .qa-unpin-btn, .cat-pill-indicator,
-            .cat-pill-label, .cat-count, .spotlight-box, .spotlight-icon, .spotlight-clear-btn,
-            .global-drop-overlay, #btn-scroll-top, #info-modal, .info-backdrop, .info-dialog {
+            .tool-launch, .units-info-btn, .tool-pin-btn, .qa-unpin-btn,
+            .cat-pill-label, .cat-count,
+            .global-drop-overlay, #btn-scroll-top, #info-modal, .info-backdrop, .info-dialog,
+            .units-table tbody tr {
                 animation: none !important;
                 transition: none !important;
             }
-            .tool-card:hover, .tool-card:active, .qa-card:hover, .qa-card:active,
-            .tool-card:hover .tool-icon-box, .spotlight-clear-btn:active,
-            .units-info-btn:active, .tool-pin-btn:hover, .tool-pin-btn:active,
-            .qa-unpin-btn:active, #btn-scroll-top:active {
+            .units-info-btn:active,
+            .tool-pin-btn:active, .qa-unpin-btn:active, #btn-scroll-top:active,
+            .info-dialog, #info-modal.is-open .info-dialog, #info-modal[data-closing="1"] .info-dialog {
                 transform: none !important;
             }
         }
@@ -1302,7 +1212,7 @@
     <!-- GLOBAL DRAG OVERLAY (Frosted Glass File Stager — 1:1 index.html) -->
     <div id="global-drag-overlay" aria-hidden="true" class="global-drop-overlay">
         <div class="drop-icon-wrap">
-            <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65">
+            <svg aria-hidden="true" width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"></path>
             </svg>
         </div>
@@ -1314,15 +1224,15 @@
     <header id="global-header" class="site-header is-hub-header">
         <div class="header-inner">
             <div class="header-left">
-                <a id="btn-nav-tools" href="../../index.html" class="hit-44 tool-back-btn" aria-label="Back to Tools" data-apple-hud="navBackToTools">
-                    <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.25">
+                <a id="btn-nav-tools" href="../../index.html" class="hit-44 tool-back-btn" data-apple-hud="navBackToTools">
+                    <svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.25">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"></path>
                     </svg>
                     <span class="tool-back-label" data-i18n="navTools">Tools</span>
                 </a>
                 <span class="header-back-divider" aria-hidden="true"></span>
                 <div class="brand-wrap">
-                    <svg id="app-logo" aria-hidden="true" class="brand-logo" viewBox="0 0 37 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg id="app-logo" aria-hidden="true" width="37" height="36" class="brand-logo" viewBox="0 0 37 36" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M18.3028 36.0022C25.1405 36.0022 31.0882 32.1882 34.1369 26.5732H2.46875C5.51744 32.1882 11.4609 36.0022 18.3028 36.0022Z" fill="#949494"/>
                         <path d="M18.3001 0C11.296 0 5.23189 3.997 2.25391 9.83653H34.3462C31.3683 3.997 25.3 0 18.3001 0Z" fill="#949494"/>
                         <path d="M0.350692 16.6577C0.317418 17.1028 0.300781 17.5478 0.300781 18.0011C0.300781 18.6001 0.329896 19.1948 0.388124 19.7813H15.59C15.016 18.7955 14.4005 17.7308 13.7766 16.6619H0.350692V16.6577Z" fill="#007CB1"/>
@@ -1332,19 +1242,19 @@
                         <path d="M35.1799 11.7373H27.0695C26.2127 11.7373 25.4183 12.1948 24.9858 12.9393L23.8711 14.8609H36.0243C35.8329 13.7836 35.5501 12.7397 35.1799 11.7415V11.7373Z" fill="#007CB1"/>
                     </svg>
                     <div class="brand-titles">
-                        <h1 data-i18n="appTitle" class="brand-title">Clivet Diagnostic Suite</h1>
-                        <p data-i18n="appSubtitle" class="brand-subtitle">Alarm Snapshot Analyzer Hub</p>
+                        <h1 data-i18n="appTitle" class="brand-title" data-hud-if-truncated="1">Alarm Snapshot Analyzer</h1>
+                        <p data-i18n="appSubtitle" class="brand-subtitle" data-hud-if-truncated="1">Clivet Diagnostic Suite</p>
                     </div>
                 </div>
             </div>
 
             <div class="header-search-wrap js-only">
                 <div class="spotlight-box" role="search">
-                    <svg aria-hidden="true" class="spotlight-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.25">
+                    <svg aria-hidden="true" width="15" height="15" class="spotlight-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.25">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"></path>
                     </svg>
-                    <label for="spotlight-input" class="sr-only" data-i18n="searchPlaceholder">Search systems, series, models or sizes...</label>
-                    <input type="search" id="spotlight-input" class="spotlight-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-i18n-placeholder="searchPlaceholder" placeholder="Search systems, series, models or sizes...">
+                    <label for="spotlight-input" class="sr-only" data-i18n="searchPlaceholder">Search systems...</label>
+                    <input type="search" id="spotlight-input" class="spotlight-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-i18n-placeholder="searchPlaceholder" placeholder="Search systems...">
                     <button id="btn-search-clear" type="button" class="hit-44 spotlight-clear-btn hidden" aria-label="Clear search" data-i18n-aria="clearSearch">
                         <svg aria-hidden="true" width="15" height="15" fill="currentColor" viewBox="0 0 24 24">
                             <path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zm-1.72 6.97a.75.75 0 10-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 101.06 1.06L12 13.06l1.72 1.72a.75.75 0 101.06-1.06L13.06 12l1.72-1.72a.75.75 0 10-1.06-1.06L12 10.94l-1.72-1.72z" clip-rule="evenodd"></path>
@@ -1356,11 +1266,9 @@
 
             <div class="header-actions">
                 <button id="btn-open-menu" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" class="hit-44 menu-trigger-btn js-only">
-                    <svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6">
-                        <rect x="3" y="4.5" width="18" height="6.5" rx="3.25"/>
-                        <circle cx="17.75" cy="7.75" r="1.75" fill="currentColor" stroke="none"/>
-                        <rect x="3" y="13" width="18" height="6.5" rx="3.25"/>
-                        <circle cx="6.25" cy="16.25" r="1.75" fill="currentColor" stroke="none"/>
+                    <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/>
+                        <circle cx="12" cy="12" r="3"/>
                     </svg>
                     <span id="ui-nav-menu" class="menu-trigger-label">Menu</span>
                 </button>
@@ -1404,12 +1312,12 @@
             <section id="handoff-bar" class="handoff-bar hidden js-only" aria-live="polite" aria-labelledby="handoff-file-name">
                 <div class="handoff-file-info">
                     <div class="handoff-icon-box" aria-hidden="true">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"></path>
                         </svg>
                     </div>
                     <div class="handoff-meta">
-                        <span id="handoff-file-name" class="handoff-filename">AlarmSnapshot.txt</span>
+                        <span id="handoff-file-name" class="handoff-filename" data-hud-if-truncated="1">AlarmSnapshot.txt</span>
                         <span id="handoff-file-size" class="handoff-filesize">0 KB</span>
                         <span class="handoff-status-pill">
                             <span id="handoff-bar-title" data-i18n="handoffReady">File ready for analysis</span>
@@ -1450,7 +1358,7 @@
                         <div class="cat-group-grid">
                             <article class="tool-card" data-cat-tone="blue" data-sys-id="AR1">
                                 <div class="tool-card-top">
-                                    <div class="tool-icon-box" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11.25h13.5a2.25 2.25 0 000-4.5h-2.25M3 15.75h10.5a2.25 2.25 0 010 4.5h-2.25M3 6.75h15a2.25 2.25 0 010 4.5h-2.25"></path></svg></div>
+                                    <div class="tool-icon-box" aria-hidden="true"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11.25h13.5a2.25 2.25 0 000-4.5h-2.25M3 15.75h10.5a2.25 2.25 0 010 4.5h-2.25M3 6.75h15a2.25 2.25 0 010 4.5h-2.25"></path></svg></div>
                                     <div class="tool-top-right"><span class="tool-cat-pill">Air</span></div>
                                 </div>
                                 <div class="tool-card-body">
@@ -1464,7 +1372,7 @@
                             </article>
                             <article class="tool-card" data-cat-tone="blue" data-sys-id="AZ1">
                                 <div class="tool-card-top">
-                                    <div class="tool-icon-box" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11.25h13.5a2.25 2.25 0 000-4.5h-2.25M3 15.75h10.5a2.25 2.25 0 010 4.5h-2.25M3 6.75h15a2.25 2.25 0 010 4.5h-2.25"></path></svg></div>
+                                    <div class="tool-icon-box" aria-hidden="true"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11.25h13.5a2.25 2.25 0 000-4.5h-2.25M3 15.75h10.5a2.25 2.25 0 010 4.5h-2.25M3 6.75h15a2.25 2.25 0 010 4.5h-2.25"></path></svg></div>
                                     <div class="tool-top-right"><span class="tool-cat-pill">Air</span></div>
                                 </div>
                                 <div class="tool-card-body">
@@ -1478,7 +1386,7 @@
                             </article>
                             <article class="tool-card" data-cat-tone="blue" data-sys-id="A00">
                                 <div class="tool-card-top">
-                                    <div class="tool-icon-box" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11.25h13.5a2.25 2.25 0 000-4.5h-2.25M3 15.75h10.5a2.25 2.25 0 010 4.5h-2.25M3 6.75h15a2.25 2.25 0 010 4.5h-2.25"></path></svg></div>
+                                    <div class="tool-icon-box" aria-hidden="true"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11.25h13.5a2.25 2.25 0 000-4.5h-2.25M3 15.75h10.5a2.25 2.25 0 010 4.5h-2.25M3 6.75h15a2.25 2.25 0 010 4.5h-2.25"></path></svg></div>
                                     <div class="tool-top-right"><span class="tool-cat-pill">Air</span></div>
                                 </div>
                                 <div class="tool-card-body">
@@ -1486,13 +1394,13 @@
                                     <p class="tool-desc">Analyze raw AlarmSnapshot.txt files for CLIVETPack2 series Rooftop units.</p>
                                 </div>
                                 <div class="tool-card-footer">
-                                    <div class="tool-badges"><span class="proto-badge">CLIVETPack2</span></div>
+                                    <div class="tool-badges"><span class="proto-badge">CSRN-XHE2</span></div>
                                     <span class="tool-launch" aria-hidden="true"><span>Open</span></span>
                                 </div>
                             </article>
                             <article class="tool-card" data-cat-tone="blue" data-sys-id="A01">
                                 <div class="tool-card-top">
-                                    <div class="tool-icon-box" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11.25h13.5a2.25 2.25 0 000-4.5h-2.25M3 15.75h10.5a2.25 2.25 0 010 4.5h-2.25M3 6.75h15a2.25 2.25 0 010 4.5h-2.25"></path></svg></div>
+                                    <div class="tool-icon-box" aria-hidden="true"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11.25h13.5a2.25 2.25 0 000-4.5h-2.25M3 15.75h10.5a2.25 2.25 0 010 4.5h-2.25M3 6.75h15a2.25 2.25 0 010 4.5h-2.25"></path></svg></div>
                                     <div class="tool-top-right"><span class="tool-cat-pill">Air</span></div>
                                 </div>
                                 <div class="tool-card-body">
@@ -1518,7 +1426,7 @@
                         <div class="cat-group-grid">
                             <article class="tool-card" data-cat-tone="cyan" data-sys-id="W02">
                                 <div class="tool-card-top">
-                                    <div class="tool-icon-box" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
+                                    <div class="tool-icon-box" aria-hidden="true"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
                                     <div class="tool-top-right"><span class="tool-cat-pill">Water</span></div>
                                 </div>
                                 <div class="tool-card-body">
@@ -1532,7 +1440,7 @@
                             </article>
                             <article class="tool-card" data-cat-tone="cyan" data-sys-id="W01">
                                 <div class="tool-card-top">
-                                    <div class="tool-icon-box" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
+                                    <div class="tool-icon-box" aria-hidden="true"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
                                     <div class="tool-top-right"><span class="tool-cat-pill">Water</span></div>
                                 </div>
                                 <div class="tool-card-body">
@@ -1546,7 +1454,7 @@
                             </article>
                             <article class="tool-card" data-cat-tone="cyan" data-sys-id="W03">
                                 <div class="tool-card-top">
-                                    <div class="tool-icon-box" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
+                                    <div class="tool-icon-box" aria-hidden="true"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
                                     <div class="tool-top-right"><span class="tool-cat-pill">Water</span></div>
                                 </div>
                                 <div class="tool-card-body">
@@ -1560,7 +1468,7 @@
                             </article>
                             <article class="tool-card" data-cat-tone="cyan" data-sys-id="W04">
                                 <div class="tool-card-top">
-                                    <div class="tool-icon-box" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
+                                    <div class="tool-icon-box" aria-hidden="true"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
                                     <div class="tool-top-right"><span class="tool-cat-pill">Water</span></div>
                                 </div>
                                 <div class="tool-card-body">
@@ -1574,7 +1482,7 @@
                             </article>
                             <article class="tool-card" data-cat-tone="cyan" data-sys-id="W05">
                                 <div class="tool-card-top">
-                                    <div class="tool-icon-box" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
+                                    <div class="tool-icon-box" aria-hidden="true"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
                                     <div class="tool-top-right"><span class="tool-cat-pill">Water</span></div>
                                 </div>
                                 <div class="tool-card-body">
@@ -1588,7 +1496,7 @@
                             </article>
                             <article class="tool-card" data-cat-tone="cyan" data-sys-id="W00">
                                 <div class="tool-card-top">
-                                    <div class="tool-icon-box" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
+                                    <div class="tool-icon-box" aria-hidden="true"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
                                     <div class="tool-top-right"><span class="tool-cat-pill">Water</span></div>
                                 </div>
                                 <div class="tool-card-body">
@@ -1602,7 +1510,7 @@
                             </article>
                             <article class="tool-card" data-cat-tone="cyan" data-sys-id="W0i">
                                 <div class="tool-card-top">
-                                    <div class="tool-icon-box" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
+                                    <div class="tool-icon-box" aria-hidden="true"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
                                     <div class="tool-top-right"><span class="tool-cat-pill">Water</span></div>
                                 </div>
                                 <div class="tool-card-body">
@@ -1616,7 +1524,7 @@
                             </article>
                             <article class="tool-card" data-cat-tone="cyan" data-sys-id="W0i_MF">
                                 <div class="tool-card-top">
-                                    <div class="tool-icon-box" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
+                                    <div class="tool-icon-box" aria-hidden="true"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
                                     <div class="tool-top-right"><span class="tool-cat-pill">Water</span></div>
                                 </div>
                                 <div class="tool-card-body">
@@ -1630,7 +1538,7 @@
                             </article>
                             <article class="tool-card" data-cat-tone="cyan" data-sys-id="Wi2">
                                 <div class="tool-card-top">
-                                    <div class="tool-icon-box" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
+                                    <div class="tool-icon-box" aria-hidden="true"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
                                     <div class="tool-top-right"><span class="tool-cat-pill">Water</span></div>
                                 </div>
                                 <div class="tool-card-body">
@@ -1644,7 +1552,7 @@
                             </article>
                             <article class="tool-card" data-cat-tone="cyan" data-sys-id="WK2">
                                 <div class="tool-card-top">
-                                    <div class="tool-icon-box" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
+                                    <div class="tool-icon-box" aria-hidden="true"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg></div>
                                     <div class="tool-top-right"><span class="tool-cat-pill">Water</span></div>
                                 </div>
                                 <div class="tool-card-body">
@@ -1663,13 +1571,16 @@
                 <!-- EMPTY SEARCH / FILTER STATE (1:1 index.html) -->
                 <div id="empty-state" class="empty-state hidden js-only" role="status" aria-live="polite">
                     <div class="empty-state-icon" aria-hidden="true">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+                        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.64 5.64a7.5 7.5 0 0011.01 11.01z"></path>
                         </svg>
                     </div>
                     <h3 id="empty-title" data-i18n="emptyTitle">No matching control systems</h3>
                     <p id="empty-desc" data-i18n="emptyDesc">Try another Siemens code, unit series, model, size or reset active filters.</p>
-                    <button type="button" id="btn-reset-filters" class="hit-44 hig-btn hig-btn-tinted" data-i18n="resetFilters">Reset filters</button>
+                    <div class="empty-state-actions">
+                        <button type="button" id="btn-show-all-matches" class="hit-44 hig-btn hig-btn-primary hidden">Show all matches</button>
+                        <button type="button" id="btn-reset-filters" class="hit-44 hig-btn hig-btn-tinted" data-i18n="resetFilters">Reset filters</button>
+                    </div>
                 </div>
             </section>
 
@@ -1678,15 +1589,15 @@
 
     <!-- FLOATING SCROLL-TO-TOP -->
     <button type="button" id="btn-scroll-top" class="hit-44 js-only" aria-label="Scroll to Top" data-i18n-aria="scrollTop" data-apple-hud="scrollTop">
-        <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.25">
+        <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.25">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
         </svg>
     </button>
 
     <!-- APPLE HIG SUPPORTED UNITS SHEET -->
-    <div id="info-modal" class="js-only" aria-hidden="true">
+    <div id="info-modal" class="js-only" aria-hidden="true" inert>
         <div id="info-modal-bg" class="info-backdrop"></div>
-        <div id="info-modal-content" role="dialog" aria-modal="true" aria-labelledby="info-modal-title" aria-describedby="info-modal-desc" class="info-dialog">
+        <div id="info-modal-content" role="dialog" aria-modal="true" aria-labelledby="info-modal-title info-modal-subtitle" aria-describedby="info-modal-desc" class="info-dialog">
             <header class="info-header">
                 <div class="info-header-left">
                     <div id="info-modal-icon" class="info-icon-box" data-cat-tone="blue" aria-hidden="true"></div>
@@ -1696,14 +1607,14 @@
                     </div>
                 </div>
                 <button type="button" id="btn-close-info" aria-label="Close panel" data-i18n-aria="closePanel" class="hit-44 hig-modal-close">
-                    <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.1">
+                    <svg aria-hidden="true" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.1">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                 </button>
             </header>
             <div class="info-body custom-scrollbar">
                 <p id="info-modal-desc" class="info-desc"></p>
-                <div class="units-table-wrap">
+                <div class="units-table-wrap custom-scrollbar">
                     <table class="units-table">
                         <thead>
                             <tr>
@@ -1736,12 +1647,14 @@
                 recents: "clivet_alarm_hub_recents"
             });
 
+            var SHELL_INSTANCE_SOURCE = "alarm-snapshot-analyzer:" + Math.random().toString(36).slice(2, 8);
+
             var ALARM_HUB_DICT = {
                 en: {
-                    appSubtitle: "Alarm Snapshot Analyzer Hub",
+                    appTitle: "Alarm Snapshot Analyzer",
                     dragTitle: "Drop snapshot file to analyze",
                     dragDesc: "Stage AlarmSnapshot.txt, .log or .csv and pick the target Siemens controller.",
-                    searchPlaceholder: "Search systems, series, models or sizes...",
+                    searchPlaceholder: "Search systems...",
                     clearSearch: "Clear search",
                     toolbarAria: "Control system filters and view options",
                     catGroupAria: "System category",
@@ -1781,13 +1694,19 @@
                     unitsHudInfo: "Supported unit series & sizes",
                     supportSystemCount: "{n} Siemens analyzers",
                     infoUnitsSummarySingle: "{n} supported configuration",
-                    infoUnitsSummaryPlural: "{n} supported configurations"
+                    infoUnitsSummaryPlural: "{n} supported configurations",
+                    handoffEmptyFile: "Empty file cannot be analyzed. Drop a non-empty snapshot file.",
+                    emptyOtherCatTitle: "No matches in {cat}",
+                    emptyOtherCatDescOne: "1 matching control system found in another category.",
+                    emptyOtherCatDesc: "{n} matching control systems found in other categories.",
+                    showAllMatchesBtnOne: "Show 1 match",
+                    showAllMatchesBtn: "Show all {n} matches"
                 },
                 it: {
-                    appSubtitle: "Hub Analizzatori Snapshot Allarmi",
+                    appTitle: "Analizzatore Snapshot Allarmi",
                     dragTitle: "Trascina qui il file snapshot da analizzare",
                     dragDesc: "Precarica AlarmSnapshot.txt, .log o .csv e scegli il sistema di controllo Siemens.",
-                    searchPlaceholder: "Cerca sistema, serie, modello o taglia...",
+                    searchPlaceholder: "Cerca sistemi...",
                     clearSearch: "Cancella ricerca",
                     toolbarAria: "Filtri sistemi di controllo e modalità vista",
                     catGroupAria: "Categoria unità",
@@ -1827,13 +1746,19 @@
                     unitsHudInfo: "Serie e taglie unità supportate",
                     supportSystemCount: "{n} analizzatori Siemens",
                     infoUnitsSummarySingle: "{n} configurazione supportata",
-                    infoUnitsSummaryPlural: "{n} configurazioni supportate"
+                    infoUnitsSummaryPlural: "{n} configurazioni supportate",
+                    handoffEmptyFile: "Impossibile analizzare un file vuoto. Trascina uno snapshot non vuoto.",
+                    emptyOtherCatTitle: "Nessun risultato in {cat}",
+                    emptyOtherCatDescOne: "Trovato 1 sistema di controllo corrispondente in un'altra categoria.",
+                    emptyOtherCatDesc: "Trovati {n} sistemi di controllo corrispondenti in altre categorie.",
+                    showAllMatchesBtnOne: "Mostra 1 risultato",
+                    showAllMatchesBtn: "Mostra tutti i {n} risultati"
                 },
                 de: {
-                    appSubtitle: "Alarm-Snapshot-Analyse-Hub",
+                    appTitle: "Alarm-Snapshot-Analysator",
                     dragTitle: "Snapshot-Datei zur Analyse ablegen",
                     dragDesc: "AlarmSnapshot.txt, .log oder .csv ablegen und Siemens-Steuerung wählen.",
-                    searchPlaceholder: "Steuerung, Serie, Modell oder Baugröße suchen...",
+                    searchPlaceholder: "Systeme suchen...",
                     clearSearch: "Suche löschen",
                     toolbarAria: "Steuerungsfilter und Ansichtsoptionen",
                     catGroupAria: "Gerätekategorie",
@@ -1873,13 +1798,19 @@
                     unitsHudInfo: "Unterstützte Serien & Baugrößen",
                     supportSystemCount: "{n} Siemens-Analysatoren",
                     infoUnitsSummarySingle: "{n} unterstützte Konfiguration",
-                    infoUnitsSummaryPlural: "{n} unterstützte Konfigurationen"
+                    infoUnitsSummaryPlural: "{n} unterstützte Konfigurationen",
+                    handoffEmptyFile: "Leere Datei kann nicht analysiert werden. Bitte eine gültige Snapshot-Datei ablegen.",
+                    emptyOtherCatTitle: "Keine Treffer in {cat}",
+                    emptyOtherCatDescOne: "1 passendes Steuerungssystem in einer anderen Kategorie gefunden.",
+                    emptyOtherCatDesc: "{n} passende Steuerungssysteme in anderen Kategorien gefunden.",
+                    showAllMatchesBtnOne: "1 Treffer anzeigen",
+                    showAllMatchesBtn: "Alle {n} Treffer anzeigen"
                 },
                 fr: {
-                    appSubtitle: "Hub d'Analyse d'Alarmes",
+                    appTitle: "Analyseur d'Alarmes",
                     dragTitle: "Déposez le fichier snapshot à analyser",
                     dragDesc: "Préparez AlarmSnapshot.txt, .log ou .csv puis sélectionnez le régulateur Siemens.",
-                    searchPlaceholder: "Rechercher système, série, modèle ou taille...",
+                    searchPlaceholder: "Chercher systèmes...",
                     clearSearch: "Effacer la recherche",
                     toolbarAria: "Filtres de systèmes et options d'affichage",
                     catGroupAria: "Catégorie d'unités",
@@ -1919,13 +1850,19 @@
                     unitsHudInfo: "Séries et tailles supportées",
                     supportSystemCount: "{n} analyseurs Siemens",
                     infoUnitsSummarySingle: "{n} configuration prise en charge",
-                    infoUnitsSummaryPlural: "{n} configurations prises en charge"
+                    infoUnitsSummaryPlural: "{n} configurations prises en charge",
+                    handoffEmptyFile: "Un fichier vide ne peut pas être analysé. Déposez un fichier snapshot non vide.",
+                    emptyOtherCatTitle: "Aucun résultat dans {cat}",
+                    emptyOtherCatDescOne: "1 système de contrôle correspondant trouvé dans une autre catégorie.",
+                    emptyOtherCatDesc: "{n} systèmes de contrôle correspondants trouvés dans d'autres catégories.",
+                    showAllMatchesBtnOne: "Afficher 1 résultat",
+                    showAllMatchesBtn: "Afficher les {n} résultats"
                 },
                 es: {
-                    appSubtitle: "Hub de Análisis de Alarmas",
+                    appTitle: "Analizador de Alarmas",
                     dragTitle: "Suelte el archivo snapshot para analizar",
                     dragDesc: "Prepare AlarmSnapshot.txt, .log o .csv y seleccione el controlador Siemens.",
-                    searchPlaceholder: "Buscar sistema, serie, modelo o tamaño...",
+                    searchPlaceholder: "Buscar sistemas...",
                     clearSearch: "Limpiar búsqueda",
                     toolbarAria: "Filtros del sistema de control y opciones de vista",
                     catGroupAria: "Categoría de unidad",
@@ -1965,13 +1902,19 @@
                     unitsHudInfo: "Series y tamaños compatibles",
                     supportSystemCount: "{n} analizadores Siemens",
                     infoUnitsSummarySingle: "{n} configuración compatible",
-                    infoUnitsSummaryPlural: "{n} configuraciones compatibles"
+                    infoUnitsSummaryPlural: "{n} configuraciones compatibles",
+                    handoffEmptyFile: "No se puede analizar un archivo vacío. Suelte un archivo snapshot con contenido.",
+                    emptyOtherCatTitle: "Sin coincidencias en {cat}",
+                    emptyOtherCatDescOne: "Se encontró 1 sistema de control coincidente en otra categoría.",
+                    emptyOtherCatDesc: "Se encontraron {n} sistemas de control coincidentes en otras categorías.",
+                    showAllMatchesBtnOne: "Mostrar 1 resultado",
+                    showAllMatchesBtn: "Mostrar los {n} resultados"
                 },
                 zh: {
-                    appSubtitle: "警报快照分析中心",
+                    appTitle: "警报快照分析仪",
                     dragTitle: "拖放警报快照文件以进行分析",
                     dragDesc: "暂存 AlarmSnapshot.txt、.log 或 .csv 文件并选择目标西门子控制器。",
-                    searchPlaceholder: "搜索控制系统、系列、型号或规格...",
+                    searchPlaceholder: "搜索控制系统...",
                     clearSearch: "清除搜索",
                     toolbarAria: "控制系统筛选和视图选项",
                     catGroupAria: "机组类别",
@@ -2011,13 +1954,19 @@
                     unitsHudInfo: "支持的机组系列与规格",
                     supportSystemCount: "{n} 个西门子分析器",
                     infoUnitsSummarySingle: "{n} 种支持的配置",
-                    infoUnitsSummaryPlural: "{n} 种支持的配置"
+                    infoUnitsSummaryPlural: "{n} 种支持的配置",
+                    handoffEmptyFile: "无法分析空文件，请拖入包含数据的快照文件。",
+                    emptyOtherCatTitle: "“{cat}”中无匹配结果",
+                    emptyOtherCatDescOne: "在其他类别中找到 1 个匹配的控制系统。",
+                    emptyOtherCatDesc: "在其他类别中找到 {n} 个匹配的控制系统。",
+                    showAllMatchesBtnOne: "查看 1 个结果",
+                    showAllMatchesBtn: "查看全部 {n} 个结果"
                 },
                 pt: {
-                    appSubtitle: "Hub de Análise de Alarmes",
+                    appTitle: "Analisador de Alarmes",
                     dragTitle: "Largue o ficheiro snapshot para analisar",
                     dragDesc: "Prepare AlarmSnapshot.txt, .log ou .csv e escolha o controlador Siemens.",
-                    searchPlaceholder: "Pesquisar sistema, série, modelo ou tamanho...",
+                    searchPlaceholder: "Procurar sistemas...",
                     clearSearch: "Limpar pesquisa",
                     toolbarAria: "Filtros de sistemas e opções de vista",
                     catGroupAria: "Categoria de unidade",
@@ -2057,13 +2006,19 @@
                     unitsHudInfo: "Séries e tamanhos suportados",
                     supportSystemCount: "{n} analisadores Siemens",
                     infoUnitsSummarySingle: "{n} configuração suportada",
-                    infoUnitsSummaryPlural: "{n} configurações suportadas"
+                    infoUnitsSummaryPlural: "{n} configurações suportadas",
+                    handoffEmptyFile: "Não é possível analisar um ficheiro vazio. Largue um ficheiro snapshot com dados.",
+                    emptyOtherCatTitle: "Sem resultados em {cat}",
+                    emptyOtherCatDescOne: "1 sistema de controlo correspondente encontrado noutra categoria.",
+                    emptyOtherCatDesc: "{n} sistemas de controlo correspondentes encontrados noutras categorias.",
+                    showAllMatchesBtnOne: "Mostrar 1 resultado",
+                    showAllMatchesBtn: "Mostrar todos os {n} resultados"
                 },
                 ru: {
-                    appSubtitle: "Центр анализа снимков аварий",
+                    appTitle: "Анализатор снимков аварий",
                     dragTitle: "Перетащите файл снимка для анализа",
                     dragDesc: "Подготовьте AlarmSnapshot.txt, .log или .csv и выберите контроллер Siemens.",
-                    searchPlaceholder: "Поиск системы, серии, модели или типоразмера...",
+                    searchPlaceholder: "Поиск систем...",
                     clearSearch: "Очистить поиск",
                     toolbarAria: "Фильтры систем и режим отображения",
                     catGroupAria: "Категория агрегата",
@@ -2099,17 +2054,25 @@
                     resultsCount: "{shown} из {total} систем",
                     resultsTotalOne: "{shown} из {total} системы",
                     seriesBadgeCountSingle: "{n} серия",
+                    seriesBadgeCountFew: "{n} серии",
                     seriesBadgeCountPlural: "{n} серий",
                     unitsHudInfo: "Поддерживаемые серии и размеры",
                     supportSystemCount: "{n} анализаторов Siemens",
                     infoUnitsSummarySingle: "{n} поддерживаемая конфигурация",
-                    infoUnitsSummaryPlural: "{n} поддерживаемых конфигураций"
+                    infoUnitsSummaryFew: "{n} поддерживаемые конфигурации",
+                    infoUnitsSummaryPlural: "{n} поддерживаемых конфигураций",
+                    handoffEmptyFile: "Невозможно проанализировать пустой файл. Перетащите непустой файл снимка.",
+                    emptyOtherCatTitle: "Нет совпадений в категории «{cat}»",
+                    emptyOtherCatDescOne: "В другой категории найдена 1 подходящая система управления.",
+                    emptyOtherCatDesc: "Найдено подходящих систем в других категориях: {n}.",
+                    showAllMatchesBtnOne: "Показать 1 результат",
+                    showAllMatchesBtn: "Показать все ({n})"
                 },
                 ja: {
-                    appSubtitle: "アラームスナップショット アナライザー ハブ",
+                    appTitle: "アラームスナップショット分析",
                     dragTitle: "スナップショットファイルをドロップして分析",
                     dragDesc: "AlarmSnapshot.txt、.log または .csv を読み込んで対象の Siemens 制御を選択してください。",
-                    searchPlaceholder: "制御システム、シリーズ、モデル、サイズを検索...",
+                    searchPlaceholder: "システムを検索...",
                     clearSearch: "検索をクリア",
                     toolbarAria: "制御システムフィルターと表示オプション",
                     catGroupAria: "ユニットカテゴリ",
@@ -2149,13 +2112,19 @@
                     unitsHudInfo: "対応シリーズとサイズ一覧",
                     supportSystemCount: "{n} 種類の Siemens アナライザー",
                     infoUnitsSummarySingle: "{n} 件の対応構成",
-                    infoUnitsSummaryPlural: "{n} 件の対応構成"
+                    infoUnitsSummaryPlural: "{n} 件の対応構成",
+                    handoffEmptyFile: "空のファイルは分析できません。内容のあるスナップショットファイルをドロップしてください。",
+                    emptyOtherCatTitle: "「{cat}」に一致する項目がありません",
+                    emptyOtherCatDescOne: "他のカテゴリに一致する制御システムが 1 件見つかりました。",
+                    emptyOtherCatDesc: "他のカテゴリに一致する制御システムが {n} 件見つかりました。",
+                    showAllMatchesBtnOne: "1 件を表示",
+                    showAllMatchesBtn: "全 {n} 件を表示"
                 },
                 ko: {
-                    appSubtitle: "알람 스냅샷 분석기 허브",
+                    appTitle: "알람 스냅샷 분석기",
                     dragTitle: "분석할 스냅샷 파일을 놓으세요",
                     dragDesc: "AlarmSnapshot.txt, .log 또는 .csv 파일을 준비하고 대상 Siemens 제어기를 선택하세요.",
-                    searchPlaceholder: "시스템, 시리즈, 모델 또는 크기 검색...",
+                    searchPlaceholder: "시스템 검색...",
                     clearSearch: "검색 지우기",
                     toolbarAria: "제어 시스템 필터 및 보기 옵션",
                     catGroupAria: "유닛 범주",
@@ -2195,13 +2164,19 @@
                     unitsHudInfo: "지원 시리즈 및 크기",
                     supportSystemCount: "{n}개 Siemens 분석기",
                     infoUnitsSummarySingle: "{n}개 지원 구성",
-                    infoUnitsSummaryPlural: "{n}개 지원 구성"
+                    infoUnitsSummaryPlural: "{n}개 지원 구성",
+                    handoffEmptyFile: "빈 파일은 분석할 수 없습니다. 데이터가 있는 스냅샷 파일을 놓으세요.",
+                    emptyOtherCatTitle: "'{cat}'에서 일치 항목 없음",
+                    emptyOtherCatDescOne: "다른 범주에서 일치하는 제어 시스템 1개를 찾았습니다.",
+                    emptyOtherCatDesc: "다른 범주에서 일치하는 제어 시스템 {n}개를 찾았습니다.",
+                    showAllMatchesBtnOne: "1개 결과 보기",
+                    showAllMatchesBtn: "전체 {n}개 결과 보기"
                 },
                 tr: {
-                    appSubtitle: "Alarm Anlık Görüntü Analizörü Merkezi",
+                    appTitle: "Alarm Anlık Görüntü Analizörü",
                     dragTitle: "Analiz için anlık görüntü dosyasını bırakın",
                     dragDesc: "AlarmSnapshot.txt, .log veya .csv dosyasını hazırlayın ve hedef Siemens kontrolörünü seçin.",
-                    searchPlaceholder: "Sistem, seri, model veya kapasite ara...",
+                    searchPlaceholder: "Sistemlerde ara...",
                     clearSearch: "Aramayı temizle",
                     toolbarAria: "Kontrol sistemi filtreleri ve görünüm seçenekleri",
                     catGroupAria: "Ünite kategorisi",
@@ -2241,13 +2216,19 @@
                     unitsHudInfo: "Desteklenen ünite serileri ve boyutları",
                     supportSystemCount: "{n} Siemens analizörü",
                     infoUnitsSummarySingle: "{n} desteklenen yapılandırma",
-                    infoUnitsSummaryPlural: "{n} desteklenen yapılandırma"
+                    infoUnitsSummaryPlural: "{n} desteklenen yapılandırma",
+                    handoffEmptyFile: "Boş dosya analiz edilemez. İçeriği olan bir anlık görüntü dosyası bırakın.",
+                    emptyOtherCatTitle: "{cat} içinde eşleşme yok",
+                    emptyOtherCatDescOne: "Diğer kategoride 1 eşleşen kontrol sistemi bulundu.",
+                    emptyOtherCatDesc: "Diğer kategorilerde {n} eşleşen kontrol sistemi bulundu.",
+                    showAllMatchesBtnOne: "1 eşleşmeyi göster",
+                    showAllMatchesBtn: "Tüm {n} eşleşmeyi göster"
                 },
                 pl: {
-                    appSubtitle: "Centrum Analizatorów Zrzutów Alarmów",
+                    appTitle: "Analizator Zrzutów Alarmów",
                     dragTitle: "Upuść plik zrzutu do analizy",
                     dragDesc: "Przygotuj AlarmSnapshot.txt, .log lub .csv i wybierz docelowy sterownik Siemens.",
-                    searchPlaceholder: "Szukaj systemu, serii, modelu lub wielkości...",
+                    searchPlaceholder: "Szukaj systemów...",
                     clearSearch: "Wyczyść wyszukiwanie",
                     toolbarAria: "Filtry systemów i opcje widoku",
                     catGroupAria: "Kategoria jednostki",
@@ -2283,17 +2264,25 @@
                     resultsCount: "{shown} z {total} systemów",
                     resultsTotalOne: "{shown} z {total} systemu",
                     seriesBadgeCountSingle: "{n} seria",
+                    seriesBadgeCountFew: "{n} serie",
                     seriesBadgeCountPlural: "{n} serii",
                     unitsHudInfo: "Obsługiwane serie i wielkości",
                     supportSystemCount: "{n} analizatorów Siemens",
                     infoUnitsSummarySingle: "{n} obsługiwana konfiguracja",
-                    infoUnitsSummaryPlural: "{n} obsługiwanych konfiguracji"
+                    infoUnitsSummaryFew: "{n} obsługiwane konfiguracje",
+                    infoUnitsSummaryPlural: "{n} obsługiwanych konfiguracji",
+                    handoffEmptyFile: "Nie można przeanalizować pustego pliku. Upuść niepusty plik zrzutu.",
+                    emptyOtherCatTitle: "Brak wyników w kategorii {cat}",
+                    emptyOtherCatDescOne: "Znaleziono 1 pasujący system sterowania w innej kategorii.",
+                    emptyOtherCatDesc: "Znaleziono pasujące systemy w innych kategoriach: {n}.",
+                    showAllMatchesBtnOne: "Pokaż 1 wynik",
+                    showAllMatchesBtn: "Pokaż wszystkie ({n})"
                 },
                 nl: {
-                    appSubtitle: "Hub voor Alarmsnapshots",
+                    appTitle: "Alarmsnapshot-analyser",
                     dragTitle: "Sleep snapshotbestand om te analyseren",
                     dragDesc: "Zet AlarmSnapshot.txt, .log of .csv klaar en kies het Siemens-besturingssysteem.",
-                    searchPlaceholder: "Zoek systeem, serie, model of grootte...",
+                    searchPlaceholder: "Zoek systemen...",
                     clearSearch: "Zoekopdracht wissen",
                     toolbarAria: "Systeemfilters en weergaveopties",
                     catGroupAria: "Unitcategorie",
@@ -2321,7 +2310,7 @@
                     colModel: "Model",
                     colSizes: "Maten",
                     openAnalyzer: "Analyser openen",
-                    openAction: "Open",
+                    openAction: "Openen",
                     pinSystem: "Vastmaken aan snelle toegang",
                     unpinSystem: "Losmaken van snelle toegang",
                     pinnedBadge: "Vastgemaakt",
@@ -2333,13 +2322,19 @@
                     unitsHudInfo: "Ondersteunde series & maten",
                     supportSystemCount: "{n} Siemens-analysers",
                     infoUnitsSummarySingle: "{n} ondersteunde configuratie",
-                    infoUnitsSummaryPlural: "{n} ondersteunde configuraties"
+                    infoUnitsSummaryPlural: "{n} ondersteunde configuraties",
+                    handoffEmptyFile: "Leeg bestand kan niet worden geanalyseerd. Sleep een niet-leeg snapshotbestand.",
+                    emptyOtherCatTitle: "Geen resultaten in {cat}",
+                    emptyOtherCatDescOne: "1 overeenkomend besturingssysteem gevonden in een andere categorie.",
+                    emptyOtherCatDesc: "{n} overeenkomende besturingssystemen gevonden in andere categorieën.",
+                    showAllMatchesBtnOne: "1 resultaat tonen",
+                    showAllMatchesBtn: "Alle {n} resultaten tonen"
                 },
                 sv: {
-                    appSubtitle: "Hubb för Larmögonblicksbilder",
+                    appTitle: "Larmögonblicksanalysator",
                     dragTitle: "Släpp ögonblicksfil för att analysera",
                     dragDesc: "Förbered AlarmSnapshot.txt, .log eller .csv och välj rätt Siemens-styrsystem.",
-                    searchPlaceholder: "Sök system, serie, modell eller storlek...",
+                    searchPlaceholder: "Sök system...",
                     clearSearch: "Rensa sökning",
                     toolbarAria: "Systemfilter och visningsalternativ",
                     catGroupAria: "Enhetskategori",
@@ -2379,13 +2374,19 @@
                     unitsHudInfo: "Serier och storlekar som stöds",
                     supportSystemCount: "{n} Siemens-analysatorer",
                     infoUnitsSummarySingle: "{n} konfiguration som stöds",
-                    infoUnitsSummaryPlural: "{n} konfigurationer som stöds"
+                    infoUnitsSummaryPlural: "{n} konfigurationer som stöds",
+                    handoffEmptyFile: "Tom fil kan inte analyseras. Släpp en ögonblicksfil med innehåll.",
+                    emptyOtherCatTitle: "Inga träffar i {cat}",
+                    emptyOtherCatDescOne: "1 matchande styrsystem hittades i en annan kategori.",
+                    emptyOtherCatDesc: "{n} matchande styrsystem hittades i andra kategorier.",
+                    showAllMatchesBtnOne: "Visa 1 träff",
+                    showAllMatchesBtn: "Visa alla {n} träffar"
                 },
                 da: {
-                    appSubtitle: "Hub for Alarmøjebliksbilleder",
+                    appTitle: "Alarmsnapshot-analysator",
                     dragTitle: "Slip snapshot-fil for at analysere",
                     dragDesc: "Klargør AlarmSnapshot.txt, .log eller .csv, og vælg mål-Siemens-styresystemet.",
-                    searchPlaceholder: "Søg system, serie, model eller størrelse...",
+                    searchPlaceholder: "Søg systemer...",
                     clearSearch: "Ryd søgning",
                     toolbarAria: "Styresystemfiltre og visningsindstillinger",
                     catGroupAria: "Enhedskategori",
@@ -2425,13 +2426,19 @@
                     unitsHudInfo: "Understøttede serier og størrelser",
                     supportSystemCount: "{n} Siemens-analysatorer",
                     infoUnitsSummarySingle: "{n} understøttet konfiguration",
-                    infoUnitsSummaryPlural: "{n} understøttede konfigurationer"
+                    infoUnitsSummaryPlural: "{n} understøttede konfigurationer",
+                    handoffEmptyFile: "Tom fil kan ikke analyseres. Slip en ikke-tom snapshot-fil.",
+                    emptyOtherCatTitle: "Ingen resultater i {cat}",
+                    emptyOtherCatDescOne: "1 matchende styresystem fundet i en anden kategori.",
+                    emptyOtherCatDesc: "{n} matchende styresystemer fundet i andre kategorier.",
+                    showAllMatchesBtnOne: "Vis 1 resultat",
+                    showAllMatchesBtn: "Vis alle {n} resultater"
                 },
                 fi: {
-                    appSubtitle: "Hälytystilannekuvien Keskus",
+                    appTitle: "Hälytystilannekuva-analysaattori",
                     dragTitle: "Pudota tilannekuvatiedosto analysoitavaksi",
                     dragDesc: "Valmistele AlarmSnapshot.txt, .log tai .csv ja valitse kohde-Siemens-ohjain.",
-                    searchPlaceholder: "Etsi järjestelmää, sarjaa, mallia tai kokoa...",
+                    searchPlaceholder: "Etsi järjestelmiä...",
                     clearSearch: "Tyhjennä haku",
                     toolbarAria: "Ohjausjärjestelmien suodattimet ja näkymä",
                     catGroupAria: "Yksikköluokka",
@@ -2471,9 +2478,49 @@
                     unitsHudInfo: "Tuetut yksikkösarjat ja koot",
                     supportSystemCount: "{n} Siemens-analysaattoria",
                     infoUnitsSummarySingle: "{n} tuettu kokoonpano",
-                    infoUnitsSummaryPlural: "{n} tuettua kokoonpanoa"
+                    infoUnitsSummaryPlural: "{n} tuettua kokoonpanoa",
+                    handoffEmptyFile: "Tyhjää tiedostoa ei voi analysoida. Pudota sisältöä sisältävä tilannekuvatiedosto.",
+                    emptyOtherCatTitle: "Ei osumia luokassa {cat}",
+                    emptyOtherCatDescOne: "1 vastaava ohjausjärjestelmä löytyi toisesta luokasta.",
+                    emptyOtherCatDesc: "{n} vastaavaa ohjausjärjestelmää löytyi muista luokista.",
+                    showAllMatchesBtnOne: "Näytä 1 osuma",
+                    showAllMatchesBtn: "Näytä kaikki {n} osumaa"
                 }
             };
+
+            function extractStaticFallbackSystems() {
+                var nodes = document.querySelectorAll("#tools-grid .tool-card");
+                var out = [];
+                for (var i = 0; i < nodes.length; i++) {
+                    var card = nodes[i];
+                    var link = card.querySelector(".tool-card-link");
+                    var descEl = card.querySelector(".tool-desc");
+                    var id = card.getAttribute("data-sys-id") || ("SYS_" + (i + 1));
+                    var tone = card.getAttribute("data-cat-tone") || "blue";
+                    var cat = card.getAttribute("data-category") || (tone === "cyan" ? "water" : "air");
+                    var featured = [];
+                    card.querySelectorAll(".proto-badge").forEach(function (b) {
+                        var txt = (b.textContent || "").trim();
+                        if (txt) featured.push(txt);
+                    });
+                    var desc = descEl ? (descEl.textContent || "").trim() : "";
+                    out.push({
+                        id: id,
+                        enabled: true,
+                        order: i + 1,
+                        title: link ? (link.textContent || id).trim() : id,
+                        href: link ? (link.getAttribute("href") || "#") : "#",
+                        category: cat,
+                        tone: tone,
+                        keywords: [],
+                        featuredModels: featured,
+                        i18nKey: "sys_" + id,
+                        i18n: { en: desc },
+                        supportedUnits: []
+                    });
+                }
+                return out;
+            }
 
             function getFallbackRegistry() {
                 return {
@@ -2487,22 +2534,52 @@
                         { id: "air", order: 1, tone: "blue", icon: "air", i18nKey: "catAir", titleKey: "catAirTitle" },
                         { id: "water", order: 2, tone: "cyan", icon: "water", i18nKey: "catWater", titleKey: "catWaterTitle" }
                     ],
-                    systems: []
+                    systems: extractStaticFallbackSystems()
                 };
             }
 
-            var registry = global.CLIVET_ALARM_REGISTRY || getFallbackRegistry();
-            var uiConfig = registry.uiConfig || getFallbackRegistry().uiConfig;
-            var categoriesList = Array.isArray(registry.categories)
-                ? registry.categories.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); })
-                : [];
-            var systemsList = Array.isArray(registry.systems)
-                ? registry.systems.filter(function (s) { return s && s.enabled !== false; })
-                    .sort(function (a, b) { return (a.order || 0) - (b.order || 0); })
-                : [];
+            var fallbackReg = getFallbackRegistry();
+            var rawReg = (global.CLIVET_ALARM_REGISTRY && typeof global.CLIVET_ALARM_REGISTRY === "object")
+                ? global.CLIVET_ALARM_REGISTRY
+                : fallbackReg;
+            var registry = rawReg;
+            var uiConfig = Object.assign({}, fallbackReg.uiConfig, (rawReg.uiConfig && typeof rawReg.uiConfig === "object") ? rawReg.uiConfig : {});
+            var rawCategories = (Array.isArray(rawReg.categories) && rawReg.categories.length > 0)
+                ? rawReg.categories
+                : fallbackReg.categories;
+            var categoriesList = rawCategories
+                .filter(function (c) { return c && c.id; })
+                .slice()
+                .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+            var rawSystems = (Array.isArray(rawReg.systems) && rawReg.systems.length > 0)
+                ? rawReg.systems
+                : fallbackReg.systems;
+            var systemsList = rawSystems
+                .filter(function (s) { return s && s.id && s.enabled !== false; })
+                .slice()
+                .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
 
             var categoryMap = Object.create(null);
             categoriesList.forEach(function (cat) { categoryMap[cat.id] = cat; });
+            systemsList.forEach(function (sys) {
+                if (sys.category && !categoryMap[sys.category]) {
+                    var dynamicCat = {
+                        id: sys.category,
+                        order: 99 + categoriesList.length,
+                        tone: sys.tone || "blue",
+                        icon: sys.category,
+                        i18nKey: "",
+                        titleKey: ""
+                    };
+                    categoriesList.push(dynamicCat);
+                    categoryMap[sys.category] = dynamicCat;
+                }
+            });
+
+            var fallbackCategoryId = categoriesList.length > 0 ? categoriesList[0].id : "air";
+            function getSystemCategoryId(sys) {
+                return (sys && sys.category && categoryMap[sys.category]) ? sys.category : fallbackCategoryId;
+            }
 
             var systemMap = Object.create(null);
             systemsList.forEach(function (sys) { systemMap[sys.id] = sys; });
@@ -2511,7 +2588,7 @@
                 var langs = Object.keys(ALARM_HUB_DICT);
                 var merged = {};
                 langs.forEach(function (lang) {
-                    var langObj = Object.assign({}, ALARM_HUB_DICT[lang]);
+                    var langObj = Object.assign({ appSubtitle: "Clivet Diagnostic Suite" }, ALARM_HUB_DICT[lang]);
                     systemsList.forEach(function (sys) {
                         if (sys.i18nKey && sys.i18n && sys.i18n[lang] !== undefined) {
                             langObj[sys.i18nKey] = sys.i18n[lang];
@@ -2553,12 +2630,55 @@
                 return Boolean(global.ClivetShell && global.ClivetShell.util && global.ClivetShell.util.prefersReducedMotion());
             }
 
+            function formatCountKey(baseKey, n) {
+                var num = Math.abs(Number(n) || 0);
+                if (num === 1) return t(baseKey + "Single", { n: n });
+                var mod10 = num % 10;
+                var mod100 = num % 100;
+                if (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) {
+                    var fewStr = t(baseKey + "Few", { n: n });
+                    if (fewStr) return fewStr;
+                }
+                return t(baseKey + "Plural", { n: n });
+            }
+
+            function syncDocumentTitle() {
+                var sub = t("appSubtitle");
+                var title = t("appTitle");
+                if (sub && title) {
+                    document.title = title + " — " + sub;
+                }
+            }
+
             function normalizeText(str) {
                 var s = String(str || "").toLowerCase();
                 if (typeof s.normalize === "function") {
                     s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
                 }
                 return s;
+            }
+
+            var COMPACT_SEP = "\u0000";
+
+            function normalizeSearchField(str) {
+                return normalizeText(str).replace(/[-_,;()]+/g, " ").replace(/\s+/g, " ").trim();
+            }
+
+            function compactSearchToken(str) {
+                return normalizeText(str).replace(/[\u0000\s\-_,;()]+/g, "");
+            }
+
+            function compactSizeRange(str) {
+                return normalizeText(str).replace(/\s*-\s*/g, "-");
+            }
+
+            function joinCompactFields(items) {
+                var out = [];
+                for (var i = 0; i < items.length; i++) {
+                    var c = compactSearchToken(items[i]);
+                    if (c) out.push(c);
+                }
+                return out.length ? (COMPACT_SEP + out.join(COMPACT_SEP) + COMPACT_SEP) : "";
             }
 
             function getSystemDesc(sys) {
@@ -2570,11 +2690,30 @@
                 return sys.i18nKey ? t(sys.i18nKey) : "";
             }
 
+            function getCategoryFallbackLabel(cat) {
+                if (!cat) return "";
+                if (cat.i18nKey) {
+                    var tr = t(cat.i18nKey);
+                    if (tr) return tr;
+                }
+                var id = String(cat.id || "");
+                return id ? (id.charAt(0).toUpperCase() + id.slice(1)) : "";
+            }
+
+            function getCategoryTitleLabel(cat) {
+                if (!cat) return "";
+                if (cat.titleKey) {
+                    var tr = t(cat.titleKey);
+                    if (tr) return tr;
+                }
+                return getCategoryFallbackLabel(cat);
+            }
+
             function getCategoryIconSvg(iconName) {
                 if (iconName === "water") {
-                    return '<svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg>';
+                    return '<svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.25c-1.892 2.956-5.25 7.252-5.25 10.5a5.25 5.25 0 0010.5 0c0-3.248-3.358-7.544-5.25-10.5z"></path></svg>';
                 }
-                return '<svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11.25h13.5a2.25 2.25 0 000-4.5h-2.25M3 15.75h10.5a2.25 2.25 0 010 4.5h-2.25M3 6.75h15a2.25 2.25 0 010 4.5h-2.25"></path></svg>';
+                return '<svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11.25h13.5a2.25 2.25 0 000-4.5h-2.25M3 15.75h10.5a2.25 2.25 0 010 4.5h-2.25M3 6.75h15a2.25 2.25 0 010 4.5h-2.25"></path></svg>';
             }
 
             /* ================================================================
@@ -2596,10 +2735,17 @@
                 global.ClivetShell.storage.set(key, JSON.stringify(arr));
             }
 
+            function getMaxRecents() {
+                var n = Number(uiConfig.maxRecents);
+                if (!Number.isFinite(n)) return 4;
+                return Math.max(0, Math.min(20, Math.floor(n)));
+            }
+
             function loadValidView() {
                 var saved = global.ClivetShell ? global.ClivetShell.storage.get(STORAGE_KEYS.view) : null;
                 if (saved === "grid" || saved === "list" || saved === "grouped") return saved;
-                return uiConfig.defaultView || "grouped";
+                var defView = uiConfig.defaultView;
+                return (defView === "grid" || defView === "list" || defView === "grouped") ? defView : "grouped";
             }
 
             function loadValidPins() {
@@ -2614,15 +2760,26 @@
             }
 
             function loadValidRecents() {
+                var maxRecents = getMaxRecents();
+                if (maxRecents <= 0) return [];
                 var list = readStoredArray(STORAGE_KEYS.recents);
                 if (!list) return [];
                 var seen = Object.create(null);
-                var maxRecents = uiConfig.maxRecents || 4;
                 return list.filter(function (id) {
                     if (!systemMap[id] || seen[id]) return false;
                     seen[id] = true;
                     return true;
                 }).slice(0, maxRecents);
+            }
+
+            var introAnimTimer = 0;
+
+            function cancelIntroAnim() {
+                if (introAnimTimer) {
+                    clearTimeout(introAnimTimer);
+                    introAnimTimer = 0;
+                }
+                document.documentElement.classList.remove("hub-intro-anim");
             }
 
             var state = {
@@ -2656,11 +2813,7 @@
                 els.kbdHint = document.getElementById("ui-kbd-hint");
                 els.catSegmented = document.getElementById("category-segmented");
                 els.catPill = document.getElementById("cat-pill-indicator");
-                els.catCounts = {
-                    all: document.getElementById("cat-count-all"),
-                    air: document.getElementById("cat-count-air"),
-                    water: document.getElementById("cat-count-water")
-                };
+                els.catCounts = Object.create(null);
                 els.resultsCounter = document.getElementById("results-counter");
                 els.handoffBar = document.getElementById("handoff-bar");
                 els.handoffFileName = document.getElementById("handoff-file-name");
@@ -2672,6 +2825,9 @@
                 els.catalogSection = document.getElementById("catalog-section");
                 els.toolsGrid = document.getElementById("tools-grid");
                 els.emptyState = document.getElementById("empty-state");
+                els.emptyTitle = document.getElementById("empty-title");
+                els.emptyDesc = document.getElementById("empty-desc");
+                els.btnShowAllMatches = document.getElementById("btn-show-all-matches");
                 els.btnResetFilters = document.getElementById("btn-reset-filters");
                 els.mainScroll = document.getElementById("main-scroll-area");
                 els.btnScrollTop = document.getElementById("btn-scroll-top");
@@ -2690,6 +2846,27 @@
             /* ================================================================
              * SPOTLIGHT SEARCH PARSER, RANKING & SAFE HIGHLIGHTING
              * ================================================================ */
+            function resolveCategoryToken(val) {
+                var norm = normalizeText(val).trim();
+                if (!norm) return "";
+                if (categoryMap[norm]) return norm;
+                var langs = Object.keys(ALARM_HUB_DICT);
+                for (var i = 0; i < categoriesList.length; i++) {
+                    var cat = categoriesList[i];
+                    var curLbl = cat.i18nKey ? normalizeText(t(cat.i18nKey)) : "";
+                    var curTitle = cat.titleKey ? normalizeText(t(cat.titleKey)) : "";
+                    if (norm === curLbl || norm === curTitle) return cat.id;
+                    for (var l = 0; l < langs.length; l++) {
+                        var dictLang = ALARM_HUB_DICT[langs[l]];
+                        if (!dictLang) continue;
+                        if (cat.i18nKey && dictLang[cat.i18nKey] && normalizeText(dictLang[cat.i18nKey]) === norm) {
+                            return cat.id;
+                        }
+                    }
+                }
+                return norm;
+            }
+
             function parseSpotlightQuery(raw) {
                 var trimmed = String(raw || "").trim();
                 var parsed = {
@@ -2714,13 +2891,7 @@
                         var prefix = lower.slice(0, colonIdx);
                         var val = lower.slice(colonIdx + 1);
                         if (prefix === "cat" || prefix === "category") {
-                            if (val === "air" || val === "aria" || val === "luft") {
-                                parsed.catTokens.push("air");
-                            } else if (val === "water" || val === "acqua" || val === "wasser" || val === "agua" || val === "eau") {
-                                parsed.catTokens.push("water");
-                            } else {
-                                parsed.catTokens.push(val);
-                            }
+                            parsed.catTokens.push(resolveCategoryToken(val));
                             continue;
                         }
                         if (prefix === "series" || prefix === "serie") {
@@ -2757,7 +2928,7 @@
                 var uniqueTerms = [];
                 var seen = Object.create(null);
                 for (var i = 0; i < terms.length; i++) {
-                    var term = String(terms[i] || "").trim().toLowerCase();
+                    var term = normalizeText(terms[i]).trim();
                     if (term && !seen[term]) {
                         seen[term] = true;
                         uniqueTerms.push(term);
@@ -2765,129 +2936,512 @@
                 }
                 if (!uniqueTerms.length) return esc(str);
 
-                uniqueTerms.sort(function (a, b) { return b.length - a.length; });
-                var pattern = uniqueTerms.map(function (item) {
-                    return item.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-                }).join("|");
-                var re = new RegExp("(" + pattern + ")", "gi");
+                var normChars = [];
+                var origStarts = [];
+                var origEnds = [];
+                var compChars = [];
+                var compStarts = [];
+                var compEnds = [];
+                var idx = 0;
+
+                while (idx < str.length) {
+                    var cp = str.codePointAt(idx);
+                    var charLen = cp > 0xFFFF ? 2 : 1;
+                    var rawChar = str.slice(idx, idx + charLen);
+                    var normCh = normalizeText(rawChar);
+                    if (normCh.length === 0) {
+                        if (origEnds.length > 0) origEnds[origEnds.length - 1] = idx + charLen;
+                        if (compEnds.length > 0) compEnds[compEnds.length - 1] = idx + charLen;
+                    } else {
+                        for (var c = 0; c < normCh.length; c++) {
+                            var ch = normCh.charAt(c);
+                            normChars.push(ch);
+                            origStarts.push(idx);
+                            origEnds.push(idx + charLen);
+                            if (ch !== " " && ch !== "-" && ch !== "_" && ch !== "," && ch !== ";" && ch !== "(" && ch !== ")" && !/\s/.test(ch)) {
+                                compChars.push(ch);
+                                compStarts.push(idx);
+                                compEnds.push(idx + charLen);
+                            }
+                        }
+                    }
+                    idx += charLen;
+                }
+
+                var normText = normChars.join("");
+                var compText = compChars.join("");
+                var ranges = [];
+
+                for (var tIdx = 0; tIdx < uniqueTerms.length; tIdx++) {
+                    var target = uniqueTerms[tIdx];
+                    var matchedDirect = false;
+                    var pos = 0;
+                    while ((pos = normText.indexOf(target, pos)) !== -1) {
+                        var sOrig = origStarts[pos];
+                        var eOrig = origEnds[pos + target.length - 1];
+                        if (sOrig !== undefined && eOrig !== undefined && eOrig > sOrig) {
+                            ranges.push([sOrig, eOrig]);
+                            matchedDirect = true;
+                        }
+                        pos += target.length;
+                    }
+
+                    if (!matchedDirect) {
+                        var cTarget = compactSearchToken(target);
+                        if (cTarget.length >= 2) {
+                            var cPos = 0;
+                            while ((cPos = compText.indexOf(cTarget, cPos)) !== -1) {
+                                var csOrig = compStarts[cPos];
+                                var ceOrig = compEnds[cPos + cTarget.length - 1];
+                                if (csOrig !== undefined && ceOrig !== undefined && ceOrig > csOrig) {
+                                    var slice = str.slice(csOrig, ceOrig);
+                                    if (slice.indexOf("·") === -1 && slice.indexOf(",") === -1) {
+                                        ranges.push([csOrig, ceOrig]);
+                                    }
+                                }
+                                cPos += cTarget.length;
+                            }
+                        }
+                    }
+                }
+
+                if (!ranges.length) return esc(str);
+
+                ranges.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+                var merged = [ranges[0]];
+                for (var r = 1; r < ranges.length; r++) {
+                    var prev = merged[merged.length - 1];
+                    if (ranges[r][0] <= prev[1]) {
+                        if (ranges[r][1] > prev[1]) prev[1] = ranges[r][1];
+                    } else {
+                        merged.push(ranges[r]);
+                    }
+                }
 
                 var out = "";
                 var lastIdx = 0;
-                var m;
-                while ((m = re.exec(str)) !== null) {
-                    if (m.index > lastIdx) {
-                        out += esc(str.slice(lastIdx, m.index));
-                    }
-                    out += '<mark class="search-hl">' + esc(m[0]) + "</mark>";
-                    lastIdx = re.lastIndex;
-                    if (m[0].length === 0) re.lastIndex++;
+                for (var m = 0; m < merged.length; m++) {
+                    var start = merged[m][0];
+                    var end = merged[m][1];
+                    if (start > lastIdx) out += esc(str.slice(lastIdx, start));
+                    out += '<mark class="search-hl">' + esc(str.slice(start, end)) + "</mark>";
+                    lastIdx = end;
                 }
-                if (lastIdx < str.length) {
-                    out += esc(str.slice(lastIdx));
-                }
+                if (lastIdx < str.length) out += esc(str.slice(lastIdx));
                 return out;
             }
 
-            function unitMatchesTerms(unit, terms) {
-                if (!terms || !terms.length) return false;
-                var blob = normalizeText(unit.series + " " + unit.model + " " + unit.sizes);
-                for (var i = 0; i < terms.length; i++) {
-                    if (blob.indexOf(terms[i]) !== -1) return true;
+            function matchesTermInField(term, normBlob, compactBlob, spacedBlob) {
+                if (!term) return true;
+                if (normBlob && normBlob.indexOf(term) !== -1) return true;
+                if (spacedBlob) {
+                    var termSpaced = normalizeSearchField(term);
+                    if (termSpaced && spacedBlob.indexOf(termSpaced) !== -1) return true;
+                }
+                if (compactBlob) {
+                    var termCompact = compactSearchToken(term);
+                    if (termCompact && compactBlob.indexOf(termCompact) !== -1) return true;
                 }
                 return false;
             }
 
+            function matchesTermInSizeRange(term, sizeStr) {
+                var q = normalizeText(term).replace(/[,;()]+/g, "").trim();
+                if (!q || !sizeStr) return false;
+                var parts = normalizeText(sizeStr).split(/\s*-\s*/);
+                if (parts.length !== 2) return false;
+                var lowStr = parts[0].trim();
+                var highStr = parts[1].trim();
+
+                var sLow = lowStr.match(/^(\d+)\s*\(s(\d+)\)$/);
+                var sHigh = highStr.match(/^(\d+)\s*\(s(\d+)\)$/);
+                if (sLow && sHigh) {
+                    var qS = q.match(/^s(\d+)$/);
+                    if (qS) {
+                        var qsNum = Number(qS[1]);
+                        return qsNum >= Number(sLow[2]) && qsNum <= Number(sHigh[2]);
+                    }
+                    var qSn = q.match(/^(\d+)$/);
+                    if (qSn) {
+                        var qsnNum = Number(qSn[1]);
+                        return qsnNum >= Number(sLow[1]) && qsnNum <= Number(sHigh[1]);
+                    }
+                    return false;
+                }
+
+                var ccLow = lowStr.match(/^(\d)\.(\d{3})$/);
+                var ccHigh = highStr.match(/^(\d)\.(\d{3})$/);
+                if (ccLow && ccHigh) {
+                    var qCc = q.match(/^(\d)\.(\d{3})$/);
+                    if (!qCc) return false;
+                    var qCirc = Number(qCc[1]);
+                    var qCapCc = Number(qCc[2]);
+                    return qCirc >= Number(ccLow[1]) && qCirc <= Number(ccHigh[1]) &&
+                        qCapCc >= Number(ccLow[2]) && qCapCc <= Number(ccHigh[2]);
+                }
+
+                var dcLow = lowStr.match(/^(\d{1,3})\.(\d{1,2})$/);
+                var dcHigh = highStr.match(/^(\d{1,3})\.(\d{1,2})$/);
+                if (dcLow && dcHigh) {
+                    var lCap = Number(dcLow[1]);
+                    var hCap = Number(dcHigh[1]);
+                    if (lCap > hCap) return false;
+                    var qDc = q.match(/^(\d{1,3})(?:\.(\d{1,2}))?$/);
+                    if (!qDc) return false;
+                    var qCap = Number(qDc[1]);
+                    if (qCap < lCap || qCap > hCap) return false;
+                    if (qDc[2] !== undefined) {
+                        var lSub = Number(dcLow[2]);
+                        var hSub = Number(dcHigh[2]);
+                        var qSub = Number(qDc[2]);
+                        return qSub >= Math.min(lSub, hSub) && qSub <= Math.max(lSub, hSub);
+                    }
+                    return true;
+                }
+
+                var intLow = lowStr.match(/^(\d+)$/);
+                var intHigh = highStr.match(/^(\d+)$/);
+                if (intLow && intHigh) {
+                    var lInt = Number(intLow[1]);
+                    var hInt = Number(intHigh[1]);
+                    if (lInt > hInt) return false;
+                    var qInt = q.match(/^(\d+)$/);
+                    if (!qInt) return false;
+                    var qi = Number(qInt[1]);
+                    return qi >= lInt && qi <= hInt;
+                }
+
+                var lsLow = lowStr.match(/^(\d+)([a-z])$/);
+                var lsHigh = highStr.match(/^(\d+)([a-z])$/);
+                if (lsLow && lsHigh) {
+                    var lNum = Number(lsLow[1]);
+                    var hNum = Number(lsHigh[1]);
+                    if (lNum > hNum) return false;
+                    var qLs = q.match(/^(\d+)([a-z])?$/);
+                    if (!qLs) return false;
+                    var qNum = Number(qLs[1]);
+                    if (qNum < lNum || qNum > hNum) return false;
+                    if (qLs[2]) {
+                        var minCh = lsLow[2] <= lsHigh[2] ? lsLow[2] : lsHigh[2];
+                        var maxCh = lsLow[2] <= lsHigh[2] ? lsHigh[2] : lsLow[2];
+                        return qLs[2] >= minCh && qLs[2] <= maxCh;
+                    }
+                    return true;
+                }
+
+                if (intLow && lsHigh) {
+                    var mLowInt = Number(intLow[1]);
+                    var mHighNum = Number(lsHigh[1]);
+                    var mHighLetter = lsHigh[2];
+                    var qMixedLs = q.match(/^(\d+)([a-z])$/);
+                    if (qMixedLs) {
+                        var qmNum = Number(qMixedLs[1]);
+                        return qMixedLs[2] === mHighLetter && qmNum >= Math.floor(mLowInt / 10) && qmNum <= mHighNum;
+                    }
+                    var qMixedInt = q.match(/^(\d+)$/);
+                    if (qMixedInt) {
+                        var qmi = Number(qMixedInt[1]);
+                        var upperIntBound = Math.max(mLowInt, mHighNum * 7);
+                        return qmi >= mLowInt && qmi <= upperIntBound;
+                    }
+                    return false;
+                }
+
+                return false;
+            }
+
+            function matchesAnyUnitSizeRange(term, units) {
+                if (!term || !Array.isArray(units) || !units.length) return false;
+                for (var i = 0; i < units.length; i++) {
+                    if (matchesTermInSizeRange(term, units[i].sizes)) return true;
+                }
+                return false;
+            }
+
+            function buildSystemSearchIndex(sys) {
+                var units = Array.isArray(sys.supportedUnits) ? sys.supportedUnits : [];
+                var indexedUnits = [];
+                var seriesItems = [];
+                var modelItems = (Array.isArray(sys.featuredModels) ? sys.featuredModels : []).slice();
+                var sizeItems = [];
+                for (var idxU = 0; idxU < units.length; idxU++) {
+                    var uItem = units[idxU];
+                    var uSerSplit = String(uItem.series || "").split(",");
+                    if (uItem.series) {
+                        seriesItems.push(uItem.series);
+                        for (var sp = 0; sp < uSerSplit.length; sp++) {
+                            if (uSerSplit[sp].trim()) seriesItems.push(uSerSplit[sp].trim());
+                        }
+                    }
+                    if (uItem.model) modelItems.push(uItem.model);
+                    if (uItem.sizes) {
+                        sizeItems.push(uItem.sizes);
+                        sizeItems.push(compactSizeRange(uItem.sizes));
+                    }
+                    indexedUnits.push({
+                        unit: uItem,
+                        seriesNorm: normalizeText(uItem.series),
+                        seriesSpaced: normalizeSearchField(uItem.series),
+                        seriesCompact: joinCompactFields(uSerSplit.concat([uItem.series])),
+                        modelNorm: normalizeText(uItem.model),
+                        modelSpaced: normalizeSearchField(uItem.model),
+                        modelCompact: joinCompactFields([uItem.model]),
+                        sizesNorm: normalizeText((uItem.sizes || "") + " " + compactSizeRange(uItem.sizes)),
+                        sizesSpaced: normalizeSearchField(uItem.sizes),
+                        sizesCompact: joinCompactFields([uItem.sizes, compactSizeRange(uItem.sizes)])
+                    });
+                }
+
+                var rawKw = Array.isArray(sys.keywords) ? sys.keywords : (Array.isArray(sys.tags) ? sys.tags : []);
+                var seriesJoined = seriesItems.join(" ");
+                var modelJoined = modelItems.join(" ");
+                var sizeJoined = sizeItems.join(" ");
+                var kwJoined = rawKw.join(" ");
+
+                var seriesBlob = normalizeText(seriesJoined);
+                var seriesSpaced = normalizeSearchField(seriesJoined);
+                var seriesCompact = joinCompactFields(seriesItems);
+                var modelBlob = normalizeText(modelJoined);
+                var modelSpaced = normalizeSearchField(modelJoined);
+                var modelCompact = joinCompactFields(modelItems);
+                var sizeBlob = normalizeText(sizeJoined);
+                var sizeSpaced = normalizeSearchField(sizeJoined);
+                var sizeCompact = joinCompactFields(sizeItems);
+                var keywordsBlob = normalizeText(kwJoined);
+                var keywordsSpaced = normalizeSearchField(kwJoined);
+                var keywordsCompact = joinCompactFields(rawKw);
+
+                var idNorm = normalizeText(sys.id);
+                var idSpaced = normalizeSearchField(sys.id);
+                var idCompact = compactSearchToken(sys.id);
+                var titleLower = normalizeText(sys.title);
+                var titleSpaced = normalizeSearchField(sys.title);
+                var titleCompact = compactSearchToken(sys.title);
+                var descEnLower = (sys.i18n && sys.i18n.en) ? normalizeText(sys.i18n.en) : "";
+                var sysCat = getSystemCategoryId(sys);
+                var catIdLower = normalizeText(sysCat);
+
+                return {
+                    units: units,
+                    indexedUnits: indexedUnits,
+                    seriesBlob: seriesBlob,
+                    seriesSpaced: seriesSpaced,
+                    seriesCompact: seriesCompact,
+                    modelBlob: modelBlob,
+                    modelSpaced: modelSpaced,
+                    modelCompact: modelCompact,
+                    sizeBlob: sizeBlob,
+                    sizeSpaced: sizeSpaced,
+                    sizeCompact: sizeCompact,
+                    keywordsBlob: keywordsBlob,
+                    keywordsSpaced: keywordsSpaced,
+                    keywordsCompact: keywordsCompact,
+                    idNorm: idNorm,
+                    idSpaced: idSpaced,
+                    idCompact: idCompact,
+                    titleLower: titleLower,
+                    titleSpaced: titleSpaced,
+                    titleCompact: titleCompact,
+                    descEnLower: descEnLower,
+                    staticSearchBlob: [
+                        idNorm, idSpaced, titleLower, titleSpaced, descEnLower, catIdLower,
+                        keywordsBlob, keywordsSpaced, seriesBlob, seriesSpaced, modelBlob, modelSpaced, sizeBlob, sizeSpaced
+                    ].join(" "),
+                    staticCompactBlob: joinCompactFields(
+                        [sys.id, sys.title, catIdLower].concat(rawKw, seriesItems, modelItems, sizeItems)
+                    )
+                };
+            }
+
+            var searchIndexMap = Object.create(null);
+            function getSystemSearchIndex(sys) {
+                if (!sys || !sys.id) return buildSystemSearchIndex(sys || {});
+                if (!searchIndexMap[sys.id]) {
+                    searchIndexMap[sys.id] = buildSystemSearchIndex(sys);
+                }
+                return searchIndexMap[sys.id];
+            }
+
+            function scoreUnitForTerm(unitEntry, term) {
+                if (!unitEntry || !term) return 0;
+                var rawUnit = unitEntry.unit || unitEntry;
+                var sc = 0;
+                if (matchesTermInField(term, unitEntry.seriesNorm, unitEntry.seriesCompact, unitEntry.seriesSpaced)) sc += 3;
+                if (matchesTermInField(term, unitEntry.modelNorm, unitEntry.modelCompact, unitEntry.modelSpaced)) sc += 2;
+                if (matchesTermInField(term, unitEntry.sizesNorm, unitEntry.sizesCompact, unitEntry.sizesSpaced)) sc += 3;
+                else if (matchesTermInSizeRange(term, rawUnit.sizes)) sc += 2;
+                return sc;
+            }
+
+            function getMatchedUnitsInfo(units, terms) {
+                var matchedIndices = Object.create(null);
+                if (!Array.isArray(units) || !units.length || !Array.isArray(terms) || !terms.length) {
+                    return { matchedUnit: null, matchedUnitsCount: 0, matchedIndices: matchedIndices };
+                }
+
+                var relevantCount = 0;
+                var unitTermScores = [];
+                var u, k, sc;
+                for (u = 0; u < units.length; u++) {
+                    unitTermScores.push([]);
+                }
+                for (k = 0; k < terms.length; k++) {
+                    var anyMatch = false;
+                    var col = [];
+                    for (u = 0; u < units.length; u++) {
+                        sc = scoreUnitForTerm(units[u], terms[k]);
+                        col.push(sc);
+                        if (sc > 0) anyMatch = true;
+                    }
+                    if (anyMatch) {
+                        relevantCount++;
+                        for (u = 0; u < units.length; u++) {
+                            unitTermScores[u].push(col[u]);
+                        }
+                    }
+                }
+
+                if (!relevantCount) {
+                    return { matchedUnit: null, matchedUnitsCount: 0, matchedIndices: matchedIndices };
+                }
+
+                var maxMatchedTerms = 0;
+                var perUnit = [];
+                for (u = 0; u < units.length; u++) {
+                    var matchedTerms = 0;
+                    var totalScore = 0;
+                    var scores = unitTermScores[u];
+                    for (k = 0; k < scores.length; k++) {
+                        if (scores[k] > 0) {
+                            matchedTerms++;
+                            totalScore += scores[k];
+                        }
+                    }
+                    if (matchedTerms > maxMatchedTerms) maxMatchedTerms = matchedTerms;
+                    perUnit.push({ index: u, unit: units[u].unit || units[u], matchedTerms: matchedTerms, totalScore: totalScore });
+                }
+
+                if (maxMatchedTerms === 0) {
+                    return { matchedUnit: null, matchedUnitsCount: 0, matchedIndices: matchedIndices };
+                }
+
+                var matchedUnit = null;
+                var bestScore = -1;
+                var matchedUnitsCount = 0;
+                for (u = 0; u < perUnit.length; u++) {
+                    var item = perUnit[u];
+                    if (item.matchedTerms === maxMatchedTerms) {
+                        matchedIndices[item.index] = true;
+                        matchedUnitsCount++;
+                        if (item.totalScore > bestScore) {
+                            bestScore = item.totalScore;
+                            matchedUnit = item.unit;
+                        }
+                    }
+                }
+
+                return {
+                    matchedUnit: matchedUnit,
+                    matchedUnitsCount: matchedUnitsCount,
+                    matchedIndices: matchedIndices
+                };
+            }
+
             function evaluateSystem(sys, parsed, options) {
                 var opts = options || {};
-                if (!opts.ignoreCategory && state.activeCategory !== "all" && sys.category !== state.activeCategory) {
+                var sysCat = getSystemCategoryId(sys);
+                if (!opts.ignoreCategory && state.activeCategory !== "all" && sysCat !== state.activeCategory) {
                     return null;
                 }
 
                 if (!parsed.hasQuery) {
-                    return { sys: sys, score: 0, matchedUnit: null };
+                    return { sys: sys, score: 0, matchedUnit: null, matchedUnitsCount: 0 };
                 }
 
                 for (var ct = 0; ct < parsed.catTokens.length; ct++) {
-                    if (sys.category !== parsed.catTokens[ct]) return null;
+                    if (sysCat !== parsed.catTokens[ct]) return null;
                 }
 
-                var units = Array.isArray(sys.supportedUnits) ? sys.supportedUnits : [];
-                var seriesBlob = normalizeText(units.map(function (u) { return u.series; }).join(" "));
-                var modelBlob = normalizeText(units.map(function (u) { return u.model; }).concat(sys.featuredModels || []).join(" "));
-                var sizeBlob = normalizeText(units.map(function (u) { return u.sizes; }).join(" "));
-                var rawKw = Array.isArray(sys.keywords) ? sys.keywords : (Array.isArray(sys.tags) ? sys.tags : []);
-                var keywordsBlob = normalizeText(rawKw.join(" "));
+                var idx = getSystemSearchIndex(sys);
+                var units = idx.units;
 
                 for (var st = 0; st < parsed.seriesTokens.length; st++) {
-                    if (seriesBlob.indexOf(parsed.seriesTokens[st]) === -1) return null;
+                    if (!matchesTermInField(parsed.seriesTokens[st], idx.seriesBlob, idx.seriesCompact, idx.seriesSpaced)) return null;
                 }
                 for (var mt = 0; mt < parsed.modelTokens.length; mt++) {
-                    if (modelBlob.indexOf(parsed.modelTokens[mt]) === -1) return null;
+                    if (!matchesTermInField(parsed.modelTokens[mt], idx.modelBlob, idx.modelCompact, idx.modelSpaced)) return null;
                 }
                 for (var zt = 0; zt < parsed.sizeTokens.length; zt++) {
-                    if (sizeBlob.indexOf(parsed.sizeTokens[zt]) === -1) return null;
+                    if (
+                        !matchesTermInField(parsed.sizeTokens[zt], idx.sizeBlob, idx.sizeCompact, idx.sizeSpaced) &&
+                        !matchesAnyUnitSizeRange(parsed.sizeTokens[zt], units)
+                    ) return null;
                 }
                 for (var kt = 0; kt < parsed.kwTokens.length; kt++) {
-                    if (keywordsBlob.indexOf(parsed.kwTokens[kt]) === -1) return null;
+                    if (!matchesTermInField(parsed.kwTokens[kt], idx.keywordsBlob, idx.keywordsCompact, idx.keywordsSpaced)) return null;
                 }
 
-                var idNorm = normalizeText(sys.id);
-                var idSpaced = idNorm.replace(/_/g, " ");
-                var titleLower = normalizeText(sys.title);
                 var descLower = normalizeText(getSystemDesc(sys));
-                var catMeta = categoryMap[sys.category];
-                var catLabelLower = normalizeText(catMeta ? t(catMeta.i18nKey) : sys.category);
-                var fullSearchBlob = [
-                    idNorm, idSpaced, titleLower, descLower, catLabelLower,
-                    keywordsBlob, seriesBlob, modelBlob, sizeBlob
-                ].join(" ");
+                var catMeta = categoryMap[sysCat];
+                var catLabelLower = normalizeText(catMeta ? getCategoryFallbackLabel(catMeta) : sysCat);
+                var catTitleLower = normalizeText(catMeta ? getCategoryTitleLabel(catMeta) : "");
+                var catLabelCompact = compactSearchToken(catLabelLower);
+                var fullSearchBlob = idx.staticSearchBlob + " " + descLower + " " + catLabelLower + " " + catTitleLower;
+                var fullCompactBlob = catLabelCompact
+                    ? ((idx.staticCompactBlob || COMPACT_SEP) + catLabelCompact + COMPACT_SEP)
+                    : idx.staticCompactBlob;
 
                 for (var ft = 0; ft < parsed.freeTerms.length; ft++) {
-                    if (fullSearchBlob.indexOf(parsed.freeTerms[ft]) === -1) {
+                    if (
+                        !matchesTermInField(parsed.freeTerms[ft], fullSearchBlob, fullCompactBlob, fullSearchBlob) &&
+                        !matchesAnyUnitSizeRange(parsed.freeTerms[ft], units)
+                    ) {
                         return null;
                     }
                 }
 
                 var score = 0;
                 var rawLower = normalizeText(parsed.raw);
-                if (idNorm === rawLower || idSpaced === rawLower) score += 1000;
-                else if (idNorm.indexOf(rawLower) === 0 || idSpaced.indexOf(rawLower) === 0) score += 500;
+                var rawSpaced = normalizeSearchField(parsed.raw);
+                var rawCompact = compactSearchToken(parsed.raw);
+                if (idx.idNorm === rawLower || idx.idSpaced === rawSpaced || (rawCompact && idx.idCompact === rawCompact)) {
+                    score += 1000;
+                } else if (idx.titleLower === rawLower || idx.titleSpaced === rawSpaced || (rawCompact && idx.titleCompact === rawCompact)) {
+                    score += 900;
+                } else if (
+                    idx.idNorm.indexOf(rawLower) === 0 ||
+                    idx.idSpaced.indexOf(rawSpaced) === 0 ||
+                    (rawCompact && idx.idCompact.indexOf(rawCompact) === 0)
+                ) {
+                    score += 500;
+                } else if (
+                    idx.titleLower.indexOf(rawLower) === 0 ||
+                    idx.titleSpaced.indexOf(rawSpaced) === 0 ||
+                    (rawCompact && idx.titleCompact.indexOf(rawCompact) === 0)
+                ) {
+                    score += 400;
+                }
 
                 for (var i = 0; i < parsed.highlightTerms.length; i++) {
                     var term = parsed.highlightTerms[i];
-                    if (idNorm.indexOf(term) !== -1 || idSpaced.indexOf(term) !== -1) score += 320;
-                    if (titleLower.indexOf(term) !== -1) score += 200;
-                    if (seriesBlob.indexOf(term) !== -1) score += 140;
-                    if (modelBlob.indexOf(term) !== -1) score += 120;
-                    if (sizeBlob.indexOf(term) !== -1) score += 90;
-                    if (descLower.indexOf(term) !== -1) score += 45;
-                    if (keywordsBlob.indexOf(term) !== -1) score += 40;
+                    var termCompact = compactSearchToken(term);
+                    if (idx.idNorm.indexOf(term) !== -1 || idx.idSpaced.indexOf(term) !== -1 || (termCompact && idx.idCompact.indexOf(termCompact) !== -1)) score += 320;
+                    if (idx.titleLower.indexOf(term) !== -1 || (termCompact && idx.titleCompact.indexOf(termCompact) !== -1)) score += 200;
+                    if (matchesTermInField(term, idx.seriesBlob, idx.seriesCompact, idx.seriesSpaced)) score += 140;
+                    if (matchesTermInField(term, idx.modelBlob, idx.modelCompact, idx.modelSpaced)) score += 120;
+                    if (matchesTermInField(term, idx.sizeBlob, idx.sizeCompact, idx.sizeSpaced)) score += 90;
+                    else if (matchesAnyUnitSizeRange(term, units)) score += 75;
+                    if (descLower.indexOf(term) !== -1 || (idx.descEnLower && idx.descEnLower.indexOf(term) !== -1)) score += 45;
+                    if (matchesTermInField(term, idx.keywordsBlob, idx.keywordsCompact, idx.keywordsSpaced)) score += 40;
                 }
 
-                var matchedUnit = null;
-                var bestUnitScore = 0;
-                var unitTerms = parsed.highlightTerms;
-                if (unitTerms.length > 0) {
-                    for (var u = 0; u < units.length; u++) {
-                        var unit = units[u];
-                        var uScore = 0;
-                        var uSeries = normalizeText(unit.series);
-                        var uModel = normalizeText(unit.model);
-                        var uSizes = normalizeText(unit.sizes);
-                        for (var k = 0; k < unitTerms.length; k++) {
-                            var ut = unitTerms[k];
-                            if (uSeries.indexOf(ut) !== -1) uScore += 3;
-                            if (uModel.indexOf(ut) !== -1) uScore += 2;
-                            if (uSizes.indexOf(ut) !== -1) uScore += 3;
-                        }
-                        if (uScore > bestUnitScore) {
-                            bestUnitScore = uScore;
-                            matchedUnit = unit;
-                        }
-                    }
-                }
-
-                return { sys: sys, score: score, matchedUnit: matchedUnit };
+                var matchedInfo = getMatchedUnitsInfo(idx.indexedUnits, parsed.highlightTerms);
+                return {
+                    sys: sys,
+                    score: score,
+                    matchedUnit: matchedInfo.matchedUnit,
+                    matchedUnitsCount: matchedInfo.matchedUnitsCount
+                };
             }
 
             function getFilteredEntries(parsed, options) {
@@ -2909,9 +3463,15 @@
              * HREF BUILDER & NON-DESTRUCTIVE FILE HANDOFF (?handoff=latest)
              * ================================================================ */
             function buildSystemHref(baseHref) {
-                var clean = String(baseHref || "#");
-                if (!state.handoff.active) return clean;
-                return clean + (clean.indexOf("?") === -1 ? "?handoff=latest" : "&handoff=latest");
+                var clean = String(baseHref || "#").trim();
+                if (!clean || /^\s*(?:javascript|vbscript|data):/i.test(clean)) return "#";
+                if (!state.handoff.active || clean === "#") return clean;
+                var hashIdx = clean.indexOf("#");
+                var basePart = hashIdx === -1 ? clean : clean.slice(0, hashIdx);
+                var hashPart = hashIdx === -1 ? "" : clean.slice(hashIdx);
+                if (/[?&]handoff=latest(?:&|$)/.test(basePart)) return clean;
+                var sep = basePart.indexOf("?") === -1 ? "?" : "&";
+                return basePart + sep + "handoff=latest" + hashPart;
             }
 
             function syncAllSystemHrefs() {
@@ -2957,7 +3517,18 @@
                     if (!global.history || typeof global.history.replaceState !== "function") return;
                     if (hasHandoffUrlParam()) return;
                     var search = global.location.search || "";
-                    var nextSearch = search ? (search + "&handoff=latest") : "?handoff=latest";
+                    var nextSearch = "";
+                    if (typeof URLSearchParams === "function") {
+                        var params = new URLSearchParams(search);
+                        params.set("handoff", "latest");
+                        nextSearch = "?" + params.toString();
+                    } else {
+                        var cleaned = search.replace(/([?&])handoff=[^&]*(&|$)/, function (_, p1, p2) {
+                            return p2 === "&" ? p1 : "";
+                        });
+                        if (cleaned === "?") cleaned = "";
+                        nextSearch = cleaned ? (cleaned + "&handoff=latest") : "?handoff=latest";
+                    }
                     global.history.replaceState(global.history.state, "", global.location.pathname + nextSearch + (global.location.hash || ""));
                 } catch (e) {}
             }
@@ -2980,6 +3551,11 @@
                         req.onsuccess = function (e) {
                             db = e.target.result;
                             db.onversionchange = function () { try { db.close(); } catch (err) {} };
+                            if (!db.objectStoreNames.contains("file_handoff")) {
+                                try { db.close(); } catch (err) {}
+                                resolve(null);
+                                return;
+                            }
                             try {
                                 var tx = db.transaction("file_handoff", "readonly");
                                 var store = tx.objectStore("file_handoff");
@@ -3017,7 +3593,7 @@
             function syncQuickAccessContextVisibility() {
                 if (!els.qaSection) return;
                 var hasQuery = state.query.trim().length > 0;
-                els.qaSection.classList.toggle("is-context-hidden", hasQuery || state.handoff.active);
+                els.qaSection.classList.toggle("is-context-hidden", hasQuery);
             }
 
             function renderHandoffBar() {
@@ -3039,26 +3615,113 @@
                 syncAllSystemHrefs();
             }
 
-            function refreshHandoffStatus() {
-                peekLatestHandoffFile().then(function (record) {
-                    if (record && (record.blob || record.name)) {
+            var handoffReqSeq = 0;
+            var handoffRefreshPromise = null;
+            var handoffLastCheckAt = 0;
+            var navigatedWithHandoff = false;
+
+            function getFileExtension(filename) {
+                var idx = String(filename || "").lastIndexOf(".");
+                return idx === -1 ? "" : String(filename).slice(idx).toLowerCase();
+            }
+
+            function getAllowedDropExts() {
+                var list = Array.isArray(uiConfig.acceptedDropExts) && uiConfig.acceptedDropExts.length
+                    ? uiConfig.acceptedDropExts
+                    : [".txt", ".log", ".csv"];
+                return list.map(function (e) { return String(e || "").toLowerCase(); });
+            }
+
+            function isAcceptedSnapshotExt(ext) {
+                return Boolean(ext && getAllowedDropExts().indexOf(String(ext).toLowerCase()) !== -1);
+            }
+
+            function validateStagedRecord(record) {
+                if (!record || !record.blob) {
+                    return { valid: false, reason: "missing" };
+                }
+                var rawName = String(record.name || (record.blob && record.blob.name) || "");
+                var ext = String(record.ext || getFileExtension(rawName)).toLowerCase();
+                if (!isAcceptedSnapshotExt(ext)) {
+                    return { valid: false, reason: "unsupported" };
+                }
+                var size = typeof record.size === "number"
+                    ? record.size
+                    : (typeof record.blob.size === "number" ? record.blob.size : 0);
+                if (!Number.isFinite(size) || size <= 0) {
+                    return { valid: false, reason: "empty" };
+                }
+                return {
+                    valid: true,
+                    name: rawName || ("AlarmSnapshot" + ext),
+                    size: size,
+                    ext: ext
+                };
+            }
+
+            function refreshHandoffStatus(opts) {
+                var options = opts || {};
+                var now = Date.now();
+                if (options.coalesce && (handoffRefreshPromise || (now - handoffLastCheckAt) < 120)) {
+                    return handoffRefreshPromise || Promise.resolve();
+                }
+
+                var reqSeq = ++handoffReqSeq;
+                var hadParam = hasHandoffUrlParam();
+                handoffLastCheckAt = now;
+
+                var hasKeyPromise = (global.ClivetShell && global.ClivetShell.fileBridge && typeof global.ClivetShell.fileBridge.hasLatestFile === "function")
+                    ? global.ClivetShell.fileBridge.hasLatestFile()
+                    : Promise.resolve(true);
+
+                var pending = hasKeyPromise.then(function (exists) {
+                    if (reqSeq !== handoffReqSeq) return null;
+                    return exists ? peekLatestHandoffFile() : null;
+                }).then(function (record) {
+                    if (reqSeq !== handoffReqSeq) return;
+                    var check = validateStagedRecord(record);
+                    if (check.valid) {
                         state.handoff.active = true;
-                        state.handoff.name = record.name || "AlarmSnapshot.txt";
-                        state.handoff.size = typeof record.size === "number"
-                            ? record.size
-                            : (record.blob && record.blob.size ? record.blob.size : 0);
+                        state.handoff.name = check.name;
+                        state.handoff.size = check.size;
                     } else {
                         state.handoff.active = false;
                         state.handoff.name = "";
                         state.handoff.size = 0;
-                        if (hasHandoffUrlParam()) stripHandoffUrlParam();
+                        if (hadParam || hasHandoffUrlParam()) {
+                            stripHandoffUrlParam();
+                            if (options.notifyInvalidOnParam && global.ClivetShell && global.ClivetShell.toast) {
+                                if (check.reason === "unsupported") {
+                                    global.ClivetShell.toast.error(t("handoffUnsupportedExt"));
+                                } else if (check.reason === "empty") {
+                                    global.ClivetShell.toast.error(t("handoffEmptyFile") || "Empty file cannot be analyzed. Drop a non-empty snapshot file.");
+                                }
+                            }
+                        }
                     }
                     renderHandoffBar();
+                }).catch(function () {
+                    if (reqSeq !== handoffReqSeq) return;
+                    state.handoff.active = false;
+                    state.handoff.name = "";
+                    state.handoff.size = 0;
+                    renderHandoffBar();
+                }).then(function () {
+                    if (handoffRefreshPromise === pending) {
+                        handoffRefreshPromise = null;
+                    }
+                    handoffLastCheckAt = Date.now();
                 });
+
+                handoffRefreshPromise = pending;
+                return pending;
             }
 
             function clearHandoffStaging() {
                 var wasFocused = els.btnHandoffClear && document.activeElement === els.btnHandoffClear;
+                var reqSeq = ++handoffReqSeq;
+                handoffRefreshPromise = null;
+                navigatedWithHandoff = false;
                 state.handoff.active = false;
                 state.handoff.name = "";
                 state.handoff.size = 0;
@@ -3066,6 +3729,14 @@
                 renderHandoffBar();
                 if (global.ClivetShell && global.ClivetShell.fileBridge) {
                     global.ClivetShell.fileBridge.clearLatestFile().then(function () {
+                        if (reqSeq !== handoffReqSeq) return;
+                        if (global.ClivetShell.bus) {
+                            global.ClivetShell.bus.post({
+                                type: "file-handoff",
+                                action: "cleared",
+                                source: SHELL_INSTANCE_SOURCE
+                            });
+                        }
                         global.ClivetShell.toast.success(t("handoffClearedToast"));
                     });
                 }
@@ -3078,43 +3749,138 @@
                 }
             }
 
-            function getFileExtension(filename) {
-                var idx = String(filename || "").lastIndexOf(".");
-                return idx === -1 ? "" : String(filename).slice(idx).toLowerCase();
+            function probeFileReadable(file) {
+                return new Promise(function (resolve) {
+                    try {
+                        var headSlice = typeof file.slice === "function" ? file.slice(0, 1) : file;
+                        if (headSlice && typeof headSlice.arrayBuffer === "function") {
+                            headSlice.arrayBuffer().then(function (buf) {
+                                resolve(buf && buf.byteLength > 0 ? "ok" : "empty");
+                            }, function () {
+                                resolve("unreadable");
+                            });
+                            return;
+                        }
+                        if (typeof FileReader === "function") {
+                            var reader = new FileReader();
+                            reader.onload = function () {
+                                var res = reader.result;
+                                resolve(res && res.byteLength > 0 ? "ok" : "empty");
+                            };
+                            reader.onerror = function () { resolve("unreadable"); };
+                            reader.onabort = function () { resolve("unreadable"); };
+                            reader.readAsArrayBuffer(headSlice);
+                            return;
+                        }
+                        resolve("ok");
+                    } catch (err) {
+                        resolve("unreadable");
+                    }
+                });
             }
 
             function handleDroppedSnapshotFile(files, items) {
-                if (!files || files.length === 0) return;
-                var file = files[0];
-                if (items && items.length > 0 && items[0] && typeof items[0].webkitGetAsEntry === "function") {
-                    try {
-                        var entry = items[0].webkitGetAsEntry();
-                        if (entry && entry.isDirectory) {
-                            global.ClivetShell.toast.error(t("handoffUnsupportedExt"));
-                            return;
+                var candidates = [];
+                var sawDirectory = false;
+                if (items && items.length > 0) {
+                    for (var itIdx = 0; itIdx < items.length; itIdx++) {
+                        var item = items[itIdx];
+                        if (!item || item.kind !== "file") continue;
+                        if (typeof item.webkitGetAsEntry === "function") {
+                            try {
+                                var entry = item.webkitGetAsEntry();
+                                if (entry && entry.isDirectory) {
+                                    sawDirectory = true;
+                                    continue;
+                                }
+                            } catch (err) {}
                         }
-                    } catch (err) {}
+                        if (typeof item.getAsFile === "function") {
+                            var fromItem = item.getAsFile();
+                            if (fromItem) candidates.push(fromItem);
+                        }
+                    }
                 }
-                var ext = getFileExtension(file.name);
-                var allowed = Array.isArray(uiConfig.acceptedDropExts) ? uiConfig.acceptedDropExts : [".txt", ".log", ".csv"];
-                if (allowed.indexOf(ext) === -1) {
-                    if (global.ClivetShell && global.ClivetShell.toast) {
+                if (candidates.length === 0 && !sawDirectory && files && files.length > 0) {
+                    for (var fIdx = 0; fIdx < files.length; fIdx++) {
+                        if (files[fIdx]) candidates.push(files[fIdx]);
+                    }
+                }
+
+                if (candidates.length === 0) {
+                    if (sawDirectory && global.ClivetShell && global.ClivetShell.toast) {
                         global.ClivetShell.toast.error(t("handoffUnsupportedExt"));
                     }
                     return;
                 }
+
+                var selectedFile = null;
+                var selectedExt = "";
+                var sawEmptyAccepted = false;
+                for (var cIdx = 0; cIdx < candidates.length; cIdx++) {
+                    var cand = candidates[cIdx];
+                    var candExt = getFileExtension(cand.name);
+                    if (!isAcceptedSnapshotExt(candExt)) continue;
+                    if (typeof cand.size === "number" && cand.size <= 0) {
+                        sawEmptyAccepted = true;
+                        continue;
+                    }
+                    selectedFile = cand;
+                    selectedExt = candExt;
+                    break;
+                }
+
+                if (!selectedFile) {
+                    if (global.ClivetShell && global.ClivetShell.toast) {
+                        global.ClivetShell.toast.error(
+                            sawEmptyAccepted
+                                ? (t("handoffEmptyFile") || "Empty file cannot be analyzed. Drop a non-empty snapshot file.")
+                                : t("handoffUnsupportedExt")
+                        );
+                    }
+                    return;
+                }
+
                 if (!global.ClivetShell || !global.ClivetShell.fileBridge) return;
-                global.ClivetShell.fileBridge.stageLatestFile(file, ext).then(function (res) {
-                    if (!res || !res.persisted) {
+                var reqSeq = ++handoffReqSeq;
+                handoffRefreshPromise = null;
+                navigatedWithHandoff = false;
+                probeFileReadable(selectedFile).then(function (probeStatus) {
+                    if (reqSeq !== handoffReqSeq) return null;
+                    if (probeStatus === "empty") {
+                        global.ClivetShell.toast.error(t("handoffEmptyFile") || "Empty file cannot be analyzed. Drop a non-empty snapshot file.");
+                        return null;
+                    }
+                    if (probeStatus !== "ok") {
+                        global.ClivetShell.toast.error(t("handoffUnsupportedExt"));
+                        return null;
+                    }
+                    return global.ClivetShell.fileBridge.stageLatestFile(selectedFile, selectedExt);
+                }).then(function (res) {
+                    if (!res || reqSeq !== handoffReqSeq) return;
+                    if (!res.persisted) {
                         global.ClivetShell.toast.error(t("handoffPersistWarn"));
                         return;
                     }
                     state.handoff.active = true;
-                    state.handoff.name = res.meta.name || file.name;
-                    state.handoff.size = res.meta.size || file.size || 0;
+                    state.handoff.name = res.meta.name || selectedFile.name;
+                    state.handoff.size = res.meta.size || selectedFile.size || 0;
                     appendHandoffUrlParam();
                     renderHandoffBar();
+                    if (global.ClivetShell.bus) {
+                        global.ClivetShell.bus.post({
+                            type: "file-handoff",
+                            action: "staged",
+                            ext: selectedExt,
+                            source: SHELL_INSTANCE_SOURCE
+                        });
+                    }
                     global.ClivetShell.toast.success(t("handoffStagedToast") + ": " + state.handoff.name);
+                }).catch(function () {
+                    if (reqSeq !== handoffReqSeq) return;
+                    if (global.ClivetShell && global.ClivetShell.toast) {
+                        global.ClivetShell.toast.error(t("handoffPersistWarn"));
+                    }
                 });
             }
 
@@ -3150,13 +3916,24 @@
 
             function recordRecent(sysId, refreshNow) {
                 if (!systemMap[sysId]) return;
-                var maxRecents = uiConfig.maxRecents || 4;
-                state.recents = state.recents.filter(function (id) { return id !== sysId; });
-                state.recents.unshift(sysId);
-                if (state.recents.length > maxRecents) state.recents = state.recents.slice(0, maxRecents);
+                var maxRecents = getMaxRecents();
+                if (maxRecents <= 0) {
+                    state.recents = [];
+                } else {
+                    state.recents = state.recents.filter(function (id) { return id !== sysId; });
+                    state.recents.unshift(sysId);
+                    if (state.recents.length > maxRecents) state.recents = state.recents.slice(0, maxRecents);
+                }
                 writeStoredArray(STORAGE_KEYS.recents, state.recents);
                 if (refreshNow) {
                     setTimeout(renderQuickAccess, 0);
+                }
+            }
+
+            function markSystemLaunch(sysId, opensNewTab) {
+                if (sysId) recordRecent(sysId, Boolean(opensNewTab));
+                if (!opensNewTab && state.handoff.active) {
+                    navigatedWithHandoff = true;
                 }
             }
 
@@ -3196,22 +3973,70 @@
                 }
             }
 
-            function updateCategoryCounts(parsed) {
-                var countEntries = getFilteredEntries(parsed, { ignoreCategory: true });
-                var counts = { all: countEntries.length, air: 0, water: 0 };
-                for (var i = 0; i < countEntries.length; i++) {
-                    var cId = countEntries[i].sys.category;
+            function buildCategorySegmented() {
+                if (!els.catSegmented) return;
+                var html = '<div id="cat-pill-indicator" class="cat-pill-indicator" aria-hidden="true"></div>' +
+                    '<button type="button" id="cat-btn-all" class="cat-pill-label" data-cat="all" tabindex="0" aria-pressed="true">' +
+                        '<span data-i18n="catAll">' + esc(t("catAll") || "All") + "</span>" +
+                        '<span id="cat-count-all" class="cat-count">' + esc(systemsList.length) + "</span>" +
+                    "</button>";
+
+                for (var i = 0; i < categoriesList.length; i++) {
+                    var cat = categoriesList[i];
+                    var safeId = String(cat.id).replace(/[^a-z0-9_-]/gi, "");
+                    var i18nAttr = cat.i18nKey ? (' data-i18n="' + esc(cat.i18nKey) + '"') : "";
+                    html += '<button type="button" id="cat-btn-' + esc(safeId) + '" class="cat-pill-label" data-cat="' + esc(cat.id) + '" tabindex="-1" aria-pressed="false">' +
+                        "<span" + i18nAttr + ">" + esc(getCategoryFallbackLabel(cat)) + "</span>" +
+                        '<span id="cat-count-' + esc(safeId) + '" class="cat-count" data-cat-count="' + esc(cat.id) + '">0</span>' +
+                    "</button>";
+                }
+
+                els.catSegmented.innerHTML = html;
+                els.catPill = document.getElementById("cat-pill-indicator");
+                els.catCounts = Object.create(null);
+                els.catCounts.all = document.getElementById("cat-count-all");
+                els.catSegmented.querySelectorAll("[data-cat-count]").forEach(function (span) {
+                    els.catCounts[span.getAttribute("data-cat-count")] = span;
+                });
+            }
+
+            function updateCategoryCounts(allEntries, animatePill) {
+                var counts = Object.create(null);
+                var countsChanged = false;
+                counts.all = allEntries.length;
+                for (var c = 0; c < categoriesList.length; c++) {
+                    counts[categoriesList[c].id] = 0;
+                }
+                for (var i = 0; i < allEntries.length; i++) {
+                    var cId = getSystemCategoryId(allEntries[i].sys);
                     if (counts[cId] !== undefined) counts[cId]++;
                 }
-                if (els.catCounts.all) els.catCounts.all.textContent = String(counts.all);
-                if (els.catCounts.air) els.catCounts.air.textContent = String(counts.air);
-                if (els.catCounts.water) els.catCounts.water.textContent = String(counts.water);
+                var nextAll = String(counts.all);
+                if (els.catCounts.all && els.catCounts.all.textContent !== nextAll) {
+                    els.catCounts.all.textContent = nextAll;
+                    countsChanged = true;
+                }
+                for (var j = 0; j < categoriesList.length; j++) {
+                    var cid = categoriesList[j].id;
+                    var nextVal = String(counts[cid] || 0);
+                    if (els.catCounts[cid] && els.catCounts[cid].textContent !== nextVal) {
+                        els.catCounts[cid].textContent = nextVal;
+                        countsChanged = true;
+                    }
+                }
                 syncCategoryButtonsUI();
+                if (animatePill === true) {
+                    positionCategoryPill(true);
+                } else if (countsChanged) {
+                    positionCategoryPill(false);
+                }
+                return counts;
             }
 
             function setCategory(nextCat) {
                 if (nextCat !== "all" && !categoryMap[nextCat]) return;
                 if (nextCat === state.activeCategory) return;
+                cancelIntroAnim();
                 state.activeCategory = nextCat;
                 syncCategoryButtonsUI();
                 positionCategoryPill(true);
@@ -3251,6 +4076,7 @@
             function setViewMode(nextView) {
                 if (nextView !== "grid" && nextView !== "list" && nextView !== "grouped") return;
                 if (nextView === state.view) return;
+                cancelIntroAnim();
                 state.view = nextView;
                 if (global.ClivetShell) {
                     global.ClivetShell.storage.set(STORAGE_KEYS.view, nextView);
@@ -3288,6 +4114,10 @@
 
                 syncQuickAccessContextVisibility();
 
+                if (els.qaGrid.children.length > 0 && global.ClivetShell && global.ClivetShell.cardFX) {
+                    global.ClivetShell.cardFX.reset();
+                }
+
                 if (items.length === 0) {
                     els.qaSection.classList.add("hidden");
                     els.qaGrid.innerHTML = "";
@@ -3299,8 +4129,8 @@
 
                 els.qaGrid.innerHTML = items.map(function (entry) {
                     var sys = entry.sys;
-                    var catMeta = categoryMap[sys.category] || { tone: sys.tone || "blue", icon: sys.category, i18nKey: "" };
-                    var catLabel = esc(catMeta.i18nKey ? t(catMeta.i18nKey) : sys.category);
+                    var catMeta = categoryMap[sys.category] || { id: sys.category, tone: sys.tone || "blue", icon: sys.category, i18nKey: "" };
+                    var catLabel = esc(getCategoryFallbackLabel(catMeta) || sys.category);
                     var badgeLabel = esc(entry.isPinned ? t("pinnedBadge") : t("recentBadge"));
                     var tone = esc(sys.tone || catMeta.tone);
                     var targetHref = esc(buildSystemHref(sys.href));
@@ -3316,6 +4146,7 @@
                         : "";
 
                     return '<article class="qa-card" data-sys-id="' + esc(sys.id) + '" data-cat-tone="' + tone + '" data-category="' + esc(sys.category) + '">' +
+                        '<span class="tool-sheen" aria-hidden="true"></span>' +
                         '<div class="qa-icon-dot" aria-hidden="true">' + getCategoryIconSvg(catMeta.icon || sys.category) + "</div>" +
                         '<div class="qa-meta">' +
                             '<h3 class="qa-title"><a href="' + targetHref + '" class="qa-card-link" data-sys-href="' + esc(sys.href) + '" data-launch-sys="' + esc(sys.id) + '">' + esc(sys.title) + "</a></h3>" +
@@ -3328,15 +4159,15 @@
 
             function buildCardHtml(entry, parsed, index, isFirstMatch) {
                 var sys = entry.sys;
-                var catMeta = categoryMap[sys.category] || { tone: sys.tone || "blue", icon: sys.category, i18nKey: "" };
-                var catLabel = catMeta.i18nKey ? t(catMeta.i18nKey) : sys.category;
+                var catMeta = categoryMap[sys.category] || { id: sys.category, tone: sys.tone || "blue", icon: sys.category, i18nKey: "" };
+                var catLabel = getCategoryFallbackLabel(catMeta) || sys.category;
                 var isPinned = state.pins.indexOf(sys.id) !== -1;
                 var pinHudKey = isPinned ? "unpinSystem" : "pinSystem";
                 var pinLabel = t(pinHudKey);
                 var terms = parsed.highlightTerms;
                 var units = Array.isArray(sys.supportedUnits) ? sys.supportedUnits : [];
                 var unitsCount = units.length;
-                var seriesCountText = t(unitsCount === 1 ? "seriesBadgeCountSingle" : "seriesBadgeCountPlural", { n: unitsCount });
+                var seriesCountText = formatCountKey("seriesBadgeCount", unitsCount);
 
                 var titleHtml = parsed.hasQuery ? highlightText(sys.title, terms) : esc(sys.title);
                 var descHtml = parsed.hasQuery ? highlightText(getSystemDesc(sys), terms) : esc(getSystemDesc(sys));
@@ -3346,7 +4177,10 @@
                 if (parsed.hasQuery && entry.matchedUnit) {
                     var mu = entry.matchedUnit;
                     var matchStr = mu.series + " · " + mu.model + " · " + mu.sizes;
-                    badgesHtml += '<span class="match-unit-badge">' + highlightText(matchStr, terms) + "</span>";
+                    var extraMatches = (entry.matchedUnitsCount && entry.matchedUnitsCount > 1)
+                        ? (" (+" + (entry.matchedUnitsCount - 1) + ")")
+                        : "";
+                    badgesHtml += '<span class="match-unit-badge">' + highlightText(matchStr, terms) + esc(extraMatches) + "</span>";
                 } else {
                     var maxBadges = Math.min(2, featured.length);
                     for (var b = 0; b < maxBadges; b++) {
@@ -3354,9 +4188,10 @@
                     }
                 }
 
+                var unitsInfoBtnHtml = "";
                 if (unitsCount > 0) {
-                    badgesHtml += '<button type="button" class="hit-44 units-info-btn" data-info-sys="' + esc(sys.id) + '" aria-label="' + esc(t("supportedUnits") + " — " + sys.title) + '" data-apple-hud="unitsHudInfo">' +
-                        '<svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/></svg>' +
+                    unitsInfoBtnHtml = '<button type="button" class="hit-44 units-info-btn" data-info-sys="' + esc(sys.id) + '" aria-label="' + esc(t("supportedUnits") + " — " + sys.title) + '" data-apple-hud="unitsHudInfo">' +
+                        '<svg aria-hidden="true" width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/></svg>' +
                         "<span>" + esc(seriesCountText) + "</span>" +
                         "</button>";
                 }
@@ -3369,7 +4204,7 @@
                             '<kbd class="first-match-kbd" aria-hidden="true">&#8629;</kbd>' +
                             '<span class="tool-cat-pill">' + esc(catLabel) + "</span>" +
                             '<button type="button" class="tool-pin-btn hit-44 js-only" data-pin-sys="' + esc(sys.id) + '" aria-pressed="' + String(isPinned) + '" data-apple-hud="' + pinHudKey + '" aria-label="' + esc(pinLabel) + '">' +
-                                '<svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"></path></svg>' +
+                                '<svg aria-hidden="true" width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"></path></svg>' +
                             "</button>" +
                         "</div>" +
                     "</div>" +
@@ -3381,17 +4216,60 @@
                     "</div>" +
                     '<div class="tool-card-footer">' +
                         '<div class="tool-badges">' + badgesHtml + "</div>" +
-                        '<span class="tool-launch" aria-hidden="true"><span>' + esc(t("openAction")) + "</span></span>" +
+                        '<div class="tool-footer-actions">' +
+                            unitsInfoBtnHtml +
+                            '<span class="tool-launch" aria-hidden="true"><span>' + esc(t("openAction")) + "</span></span>" +
+                        "</div>" +
                     "</div>" +
                 "</article>";
             }
 
-            function renderCatalog() {
-                if (!els.toolsGrid) return;
-                var parsed = parseSpotlightQuery(state.query);
-                var entries = getFilteredEntries(parsed, null);
+            function updateEmptyStateUI(counts) {
+                var otherCount = (state.activeCategory !== "all" && counts && counts.all > 0) ? counts.all : 0;
+                if (otherCount > 0) {
+                    var catMeta = categoryMap[state.activeCategory];
+                    var catName = catMeta ? getCategoryFallbackLabel(catMeta) : state.activeCategory;
+                    if (els.emptyTitle) {
+                        els.emptyTitle.textContent = t("emptyOtherCatTitle", { cat: catName }) || ("No matches in " + catName);
+                    }
+                    if (els.emptyDesc) {
+                        var descKey = otherCount === 1 ? "emptyOtherCatDescOne" : "emptyOtherCatDesc";
+                        els.emptyDesc.textContent = t(descKey, { n: otherCount }) ||
+                            (otherCount === 1
+                                ? "1 matching system found in another category."
+                                : (otherCount + " matching systems found in other categories."));
+                    }
+                    if (els.btnShowAllMatches) {
+                        var btnKey = otherCount === 1 ? "showAllMatchesBtnOne" : "showAllMatchesBtn";
+                        els.btnShowAllMatches.textContent = t(btnKey, { n: otherCount }) ||
+                            (otherCount === 1 ? "Show 1 match" : ("Show all " + otherCount + " matches"));
+                        els.btnShowAllMatches.classList.remove("hidden");
+                    }
+                    if (els.btnResetFilters) {
+                        els.btnResetFilters.classList.remove("hig-btn-tinted");
+                        els.btnResetFilters.classList.add("hig-btn-secondary");
+                    }
+                } else {
+                    if (els.emptyTitle) els.emptyTitle.textContent = t("emptyTitle");
+                    if (els.emptyDesc) els.emptyDesc.textContent = t("emptyDesc");
+                    if (els.btnShowAllMatches) els.btnShowAllMatches.classList.add("hidden");
+                    if (els.btnResetFilters) {
+                        els.btnResetFilters.classList.remove("hig-btn-secondary");
+                        els.btnResetFilters.classList.add("hig-btn-tinted");
+                    }
+                }
+            }
 
-                updateCategoryCounts(parsed);
+            function renderCatalog(options) {
+                if (!els.toolsGrid) return;
+                var opts = options || {};
+                var parsed = parseSpotlightQuery(state.query);
+                var allEntries = getFilteredEntries(parsed, { ignoreCategory: true });
+                var entries = state.activeCategory === "all"
+                    ? allEntries
+                    : allEntries.filter(function (entry) { return getSystemCategoryId(entry.sys) === state.activeCategory; });
+
+                var counts = updateCategoryCounts(allEntries, opts.animatePill === true);
 
                 if (els.resultsCounter) {
                     var totalCount = systemsList.length;
@@ -3406,6 +4284,7 @@
                 if (entries.length === 0) {
                     els.toolsGrid.innerHTML = "";
                     els.toolsGrid.classList.add("hidden");
+                    updateEmptyStateUI(counts);
                     if (els.emptyState) els.emptyState.classList.remove("hidden");
                     return;
                 }
@@ -3421,14 +4300,14 @@
                 if (useGrouped) {
                     var idxCounter = 0;
                     categoriesList.forEach(function (cat) {
-                        var groupEntries = entries.filter(function (entry) { return entry.sys.category === cat.id; });
+                        var groupEntries = entries.filter(function (entry) { return getSystemCategoryId(entry.sys) === cat.id; });
                         if (groupEntries.length === 0) return;
                         var groupTitleId = "group-title-" + cat.id;
                         html += '<section class="cat-group" data-group-cat="' + esc(cat.id) + '" data-cat-tone="' + esc(cat.tone) + '" aria-labelledby="' + esc(groupTitleId) + '">' +
                             '<header class="cat-group-header">' +
                                 '<div class="cat-group-title-wrap">' +
                                     '<span class="cat-group-dot" aria-hidden="true"></span>' +
-                                    '<h2 id="' + esc(groupTitleId) + '" class="cat-group-title">' + esc(t(cat.titleKey)) + "</h2>" +
+                                    '<h2 id="' + esc(groupTitleId) + '" class="cat-group-title">' + esc(getCategoryTitleLabel(cat)) + "</h2>" +
                                 "</div>" +
                                 '<span class="cat-group-count">' + esc(groupEntries.length) + "</span>" +
                             "</header>" +
@@ -3447,11 +4326,11 @@
                 els.toolsGrid.innerHTML = html;
             }
 
-            function renderAll() {
+            function renderAll(options) {
                 syncViewButtonsUI();
                 syncCategoryButtonsUI();
                 renderQuickAccess();
-                renderCatalog();
+                renderCatalog(options);
                 updateSpotlightControlsUI();
             }
 
@@ -3468,13 +4347,8 @@
                 }
             }
 
-            function updateKbdHintLabel() {
-                if (!els.kbdHint) return;
-                var isMac = global.ClivetShell && global.ClivetShell.util && global.ClivetShell.util.isMacPlatform();
-                els.kbdHint.textContent = isMac ? "⌘K" : "Ctrl+K";
-            }
-
             function setSearchQuery(nextQuery) {
+                cancelIntroAnim();
                 state.query = String(nextQuery || "");
                 if (els.spotlightInput && els.spotlightInput.value !== state.query) {
                     els.spotlightInput.value = state.query;
@@ -3489,10 +4363,7 @@
                 state.query = "";
                 state.activeCategory = "all";
                 if (els.spotlightInput) els.spotlightInput.value = "";
-                renderAll();
-                requestAnimationFrame(function () {
-                    positionCategoryPill(true);
-                });
+                renderAll({ animatePill: true });
                 if (wasFocused) {
                     var firstLink = els.toolsGrid && els.toolsGrid.querySelector(".tool-card-link");
                     if (firstLink) firstLink.focus({ preventScroll: true });
@@ -3506,6 +4377,22 @@
              * APPLE HIG SUPPORTED UNITS SHEET (#info-modal)
              * ================================================================ */
             var infoTriggerEl = null;
+            var infoTriggerSysId = null;
+            var infoModalRaf = 0;
+
+            function syncInfoBodyTabIndex() {
+                var bodyEl = els.infoDialog && els.infoDialog.querySelector(".info-body");
+                if (!bodyEl) return;
+                if (state.infoSystemId && bodyEl.scrollHeight > bodyEl.clientHeight + 2) {
+                    bodyEl.setAttribute("tabindex", "0");
+                    bodyEl.setAttribute("role", "region");
+                    bodyEl.setAttribute("aria-labelledby", "info-modal-title");
+                } else {
+                    bodyEl.removeAttribute("tabindex");
+                    bodyEl.removeAttribute("role");
+                    bodyEl.removeAttribute("aria-labelledby");
+                }
+            }
 
             function populateInfoModal(sysId) {
                 var sys = systemMap[sysId];
@@ -3526,10 +4413,11 @@
                     els.infoDesc.textContent = getSystemDesc(sys);
                 }
                 if (els.infoTbody) {
+                    var matchedInfo = parsed.hasQuery ? getMatchedUnitsInfo(getSystemSearchIndex(sys).indexedUnits, terms) : null;
                     var rowsHtml = "";
                     for (var i = 0; i < units.length; i++) {
                         var unit = units[i];
-                        var isMatch = parsed.hasQuery && unitMatchesTerms(unit, terms);
+                        var isMatch = Boolean(matchedInfo && matchedInfo.matchedIndices[i]);
                         rowsHtml += '<tr' + (isMatch ? ' class="is-match-row"' : "") + ">" +
                             '<td class="units-cell-series">' + (isMatch ? highlightText(unit.series, terms) : esc(unit.series)) + "</td>" +
                             '<td class="units-cell-model">' + (isMatch ? highlightText(unit.model, terms) : esc(unit.model)) + "</td>" +
@@ -3539,44 +4427,137 @@
                     els.infoTbody.innerHTML = rowsHtml;
                 }
                 if (els.infoCount) {
-                    var cfgKey = units.length === 1 ? "infoUnitsSummarySingle" : "infoUnitsSummaryPlural";
-                    els.infoCount.textContent = t(cfgKey, { n: units.length });
+                    els.infoCount.textContent = formatCountKey("infoUnitsSummary", units.length);
                 }
                 if (els.infoOpenLink) {
                     els.infoOpenLink.setAttribute("href", buildSystemHref(sys.href));
                     els.infoOpenLink.setAttribute("data-launch-sys", sys.id);
+                    els.infoOpenLink.setAttribute("aria-label", t("openAnalyzer") + " — " + sys.title);
+                }
+            }
+
+            function clearInfoModalCloseHandles() {
+                if (!els.infoModal) return;
+                clearTimeout(els.infoModal._closeTimer);
+                els.infoModal._closeTimer = 0;
+                if (els.infoModal._onTransitionEnd && els.infoDialog) {
+                    els.infoDialog.removeEventListener("transitionend", els.infoModal._onTransitionEnd);
+                    els.infoModal._onTransitionEnd = null;
+                }
+            }
+
+            function positionInfoModalScroll() {
+                var bodyEl = els.infoDialog && els.infoDialog.querySelector(".info-body");
+                if (!bodyEl) return;
+                bodyEl.scrollTop = 0;
+                var firstMatchRow = els.infoTbody && els.infoTbody.querySelector("tr.is-match-row");
+                if (!firstMatchRow) return;
+                var bodyRect = bodyEl.getBoundingClientRect();
+                var rowRect = firstMatchRow.getBoundingClientRect();
+                if (rowRect.bottom > bodyRect.bottom || rowRect.top < bodyRect.top) {
+                    var targetTop = (rowRect.top - bodyRect.top) + bodyEl.scrollTop - Math.max(0, (bodyEl.clientHeight - rowRect.height) / 2);
+                    bodyEl.scrollTop = Math.max(0, Math.round(targetTop));
                 }
             }
 
             function openInfoModal(sysId, triggerEl) {
                 if (!systemMap[sysId] || !els.infoModal) return;
+                if (global.ClivetShell && global.ClivetShell.modal && global.ClivetShell.modal.isOpen()) return;
                 if (global.ClivetShell && global.ClivetShell.hud) {
                     global.ClivetShell.hud.hide(true);
                 }
                 hideGlobalDragOverlay();
+                clearInfoModalCloseHandles();
+                if (infoModalRaf) {
+                    cancelAnimationFrame(infoModalRaf);
+                    infoModalRaf = 0;
+                }
+
                 infoTriggerEl = triggerEl || document.activeElement;
+                infoTriggerSysId = sysId;
                 state.infoSystemId = sysId;
                 populateInfoModal(sysId);
+
+                if (els.infoDialog) els.infoDialog.style.transition = "none";
+                delete els.infoModal.dataset.closing;
+                els.infoModal.inert = false;
+                els.infoModal.removeAttribute("inert");
+                if (els.infoDialog) void els.infoDialog.offsetHeight;
+                syncInfoBodyTabIndex();
+                positionInfoModalScroll();
+                if (els.infoDialog) {
+                    void els.infoDialog.offsetHeight;
+                    els.infoDialog.style.transition = "";
+                }
 
                 els.infoModal.setAttribute("aria-hidden", "false");
                 els.infoModal.classList.add("is-open");
 
-                requestAnimationFrame(function () {
+                infoModalRaf = requestAnimationFrame(function () {
+                    infoModalRaf = 0;
+                    if (!state.infoSystemId) return;
                     if (els.btnCloseInfo) {
                         els.btnCloseInfo.focus({ preventScroll: true });
                     }
                 });
             }
 
-            function closeInfoModal(restoreFocusAfter) {
+            function closeInfoModal(restoreFocusAfter, opts) {
                 if (!els.infoModal || !state.infoSystemId) return;
+                if (infoModalRaf) {
+                    cancelAnimationFrame(infoModalRaf);
+                    infoModalRaf = 0;
+                }
+                clearInfoModalCloseHandles();
+                var prevSysId = infoTriggerSysId || state.infoSystemId;
                 state.infoSystemId = null;
+                syncInfoBodyTabIndex();
+                if (restoreFocusAfter !== false) {
+                    var targetFocus = null;
+                    if (infoTriggerEl && typeof infoTriggerEl.focus === "function" && document.contains(infoTriggerEl)) {
+                        targetFocus = infoTriggerEl;
+                    } else if (prevSysId && els.toolsGrid) {
+                        var safeId = String(prevSysId).replace(/["\\]/g, "\\$&");
+                        targetFocus = els.toolsGrid.querySelector('[data-info-sys="' + safeId + '"]') ||
+                            els.toolsGrid.querySelector('[data-launch-sys="' + safeId + '"]') ||
+                            els.toolsGrid.querySelector(".tool-card-link") ||
+                            els.spotlightInput;
+                    }
+                    if (targetFocus && typeof targetFocus.focus === "function") {
+                        targetFocus.focus({ preventScroll: true });
+                        if (opts && opts.suppressHud && global.ClivetShell && global.ClivetShell.hud) {
+                            global.ClivetShell.hud.hide(true);
+                        }
+                    } else if (els.infoModal.contains(document.activeElement) && typeof document.activeElement.blur === "function") {
+                        document.activeElement.blur();
+                    }
+                } else if (els.infoModal.contains(document.activeElement) && typeof document.activeElement.blur === "function") {
+                    document.activeElement.blur();
+                }
+
+                els.infoModal.dataset.closing = "1";
                 els.infoModal.classList.remove("is-open");
                 els.infoModal.setAttribute("aria-hidden", "true");
-                if (restoreFocusAfter !== false && infoTriggerEl && typeof infoTriggerEl.focus === "function" && document.contains(infoTriggerEl)) {
-                    infoTriggerEl.focus({ preventScroll: true });
-                }
+                els.infoModal.inert = true;
                 infoTriggerEl = null;
+                infoTriggerSysId = null;
+
+                if (prefersReducedMotion()) {
+                    delete els.infoModal.dataset.closing;
+                    return;
+                }
+
+                function finalizeClose(e) {
+                    if (e && els.infoDialog && (e.target !== els.infoDialog || e.propertyName !== "transform")) return;
+                    clearInfoModalCloseHandles();
+                    if (els.infoModal.classList.contains("is-open")) return;
+                    delete els.infoModal.dataset.closing;
+                }
+                if (els.infoDialog) {
+                    els.infoModal._onTransitionEnd = finalizeClose;
+                    els.infoDialog.addEventListener("transitionend", finalizeClose);
+                }
+                els.infoModal._closeTimer = setTimeout(function () { finalizeClose(null); }, 230);
             }
 
             /* ================================================================
@@ -3821,10 +4802,13 @@
                         } else if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && els.spotlightInput.value.trim() !== "") {
                             var firstLink = els.toolsGrid && els.toolsGrid.querySelector(".tool-card.is-first-match .tool-card-link");
                             if (firstLink) {
-                                e.preventDefault();
-                                var sysId = firstLink.getAttribute("data-launch-sys");
-                                if (sysId) recordRecent(sysId, false);
-                                global.location.href = firstLink.getAttribute("href");
+                                var targetHref = firstLink.getAttribute("href");
+                                if (targetHref && targetHref !== "#") {
+                                    e.preventDefault();
+                                    var sysId = firstLink.getAttribute("data-launch-sys");
+                                    markSystemLaunch(sysId, false);
+                                    global.location.href = targetHref;
+                                }
                             }
                         }
                     });
@@ -3884,6 +4868,18 @@
                     els.btnClearRecents.addEventListener("click", clearRecents);
                 }
 
+                if (els.btnShowAllMatches) {
+                    els.btnShowAllMatches.addEventListener("click", function () {
+                        var wasFocused = document.activeElement === els.btnShowAllMatches;
+                        setCategory("all");
+                        if (wasFocused) {
+                            var firstLink = els.toolsGrid && els.toolsGrid.querySelector(".tool-card-link");
+                            if (firstLink) firstLink.focus({ preventScroll: true });
+                            else if (els.spotlightInput) els.spotlightInput.focus({ preventScroll: true });
+                        }
+                    });
+                }
+
                 if (els.btnResetFilters) {
                     els.btnResetFilters.addEventListener("click", resetAllFilters);
                 }
@@ -3915,7 +4911,7 @@
                         }
                         var link = e.target && e.target.closest ? e.target.closest("[data-launch-sys]") : null;
                         if (link) {
-                            recordRecent(link.getAttribute("data-launch-sys"), Boolean(e.ctrlKey || e.metaKey || e.shiftKey));
+                            markSystemLaunch(link.getAttribute("data-launch-sys"), Boolean(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey));
                         }
                     });
                     els.qaGrid.addEventListener("auxclick", function (e) {
@@ -3956,7 +4952,7 @@
                         }
                         var link = e.target && e.target.closest ? e.target.closest("[data-launch-sys]") : null;
                         if (link) {
-                            recordRecent(link.getAttribute("data-launch-sys"), Boolean(e.ctrlKey || e.metaKey || e.shiftKey));
+                            markSystemLaunch(link.getAttribute("data-launch-sys"), Boolean(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey));
                         }
                     });
                     els.toolsGrid.addEventListener("auxclick", function (e) {
@@ -3976,15 +4972,15 @@
                 }
 
                 if (els.infoBackdrop) {
-                    els.infoBackdrop.addEventListener("click", function () { closeInfoModal(true); });
+                    els.infoBackdrop.addEventListener("click", function () { closeInfoModal(true, { suppressHud: true }); });
                 }
                 if (els.btnCloseInfo) {
-                    els.btnCloseInfo.addEventListener("click", function () { closeInfoModal(true); });
+                    els.btnCloseInfo.addEventListener("click", function (e) { closeInfoModal(true, { suppressHud: Boolean(e && e.detail > 0) }); });
                 }
                 if (els.infoOpenLink) {
                     els.infoOpenLink.addEventListener("click", function (e) {
                         var sysId = els.infoOpenLink.getAttribute("data-launch-sys");
-                        if (sysId) recordRecent(sysId, Boolean(e.ctrlKey || e.metaKey || e.shiftKey));
+                        markSystemLaunch(sysId, Boolean(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey));
                     });
                     els.infoOpenLink.addEventListener("auxclick", function (e) {
                         if (e.button === 1) {
@@ -3996,16 +4992,25 @@
 
                 if (els.mainScroll && els.btnScrollTop) {
                     var scrollRaf = 0;
-                    els.mainScroll.addEventListener("scroll", function () {
+                    function syncScrollTopBtn() {
                         if (scrollRaf) return;
                         scrollRaf = requestAnimationFrame(function () {
                             scrollRaf = 0;
-                            els.btnScrollTop.classList.toggle("is-visible", els.mainScroll.scrollTop > 260);
+                            var offset = Math.max(els.mainScroll.scrollTop || 0, global.scrollY || document.documentElement.scrollTop || 0);
+                            els.btnScrollTop.classList.toggle("is-visible", offset > 260);
                         });
-                    }, { passive: true });
+                    }
+                    els.mainScroll.addEventListener("scroll", syncScrollTopBtn, { passive: true });
+                    global.addEventListener("scroll", syncScrollTopBtn, { passive: true });
 
                     els.btnScrollTop.addEventListener("click", function () {
-                        els.mainScroll.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+                        var behavior = prefersReducedMotion() ? "auto" : "smooth";
+                        if (els.mainScroll.scrollTop > 0) {
+                            els.mainScroll.scrollTo({ top: 0, behavior: behavior });
+                        }
+                        if ((global.scrollY || document.documentElement.scrollTop || 0) > 0) {
+                            global.scrollTo({ top: 0, behavior: behavior });
+                        }
                     });
                 }
 
@@ -4015,50 +5020,73 @@
                     resizeRaf = requestAnimationFrame(function () {
                         resizeRaf = 0;
                         positionCategoryPill(false);
+                        if (state.infoSystemId) syncInfoBodyTabIndex();
                     });
                 }
                 global.addEventListener("resize", handleViewportChange, { passive: true });
                 global.addEventListener("orientationchange", handleViewportChange, { passive: true });
 
                 /* Global Drag-and-Drop File Stager with full safety guards */
-                ["dragenter", "dragover", "dragleave", "drop"].forEach(function (evtName) {
-                    document.body.addEventListener(evtName, function (e) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                    }, false);
-                });
-                document.body.addEventListener("dragover", function (e) {
-                    if (!e.dataTransfer) return;
+                function isDropBlocked() {
                     var menuOpen = Boolean(global.ClivetShell && global.ClivetShell.modal && global.ClivetShell.modal.isOpen());
-                    var blocked = menuOpen || Boolean(state.infoSystemId);
-                    e.dataTransfer.dropEffect = (!blocked && isFileDragEvent(e)) ? "copy" : "none";
-                });
-                document.body.addEventListener("dragenter", function (e) {
-                    var menuOpen = Boolean(global.ClivetShell && global.ClivetShell.modal && global.ClivetShell.modal.isOpen());
-                    if (!isFileDragEvent(e) || menuOpen || state.infoSystemId) return;
+                    return menuOpen || Boolean(state.infoSystemId);
+                }
+
+                global.addEventListener("dragenter", function (e) {
+                    if (!isFileDragEvent(e)) return;
+                    e.preventDefault();
+                    if (isDropBlocked()) return;
                     dragCounter++;
                     showGlobalDragOverlay();
-                });
-                document.body.addEventListener("dragleave", function (e) {
-                    if (dragCounter === 0) return;
-                    if (!e.relatedTarget || (e.clientX <= 0 && e.clientY <= 0) || e.clientX < 0 || e.clientY < 0 || e.clientX >= global.innerWidth || e.clientY >= global.innerHeight) {
+                }, false);
+
+                global.addEventListener("dragover", function (e) {
+                    if (!isFileDragEvent(e)) return;
+                    e.preventDefault();
+                    var blocked = isDropBlocked();
+                    if (e.dataTransfer) {
+                        e.dataTransfer.dropEffect = blocked ? "none" : "copy";
+                    }
+                    if (blocked) {
+                        hideGlobalDragOverlay();
+                    } else if (els.dragOverlay && !els.dragOverlay.classList.contains("is-visible")) {
+                        dragCounter = Math.max(1, dragCounter);
+                        showGlobalDragOverlay();
+                    }
+                }, false);
+
+                global.addEventListener("dragleave", function (e) {
+                    if (!isFileDragEvent(e)) return;
+                    if (dragCounter === 0 && (!els.dragOverlay || !els.dragOverlay.classList.contains("is-visible"))) return;
+                    var outOfViewport = e.clientX <= 0 || e.clientY <= 0 || e.clientX >= global.innerWidth || e.clientY >= global.innerHeight;
+                    var isEditableShadowTarget = Boolean(e.target && e.target.nodeType === 1 && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA"));
+                    if (outOfViewport || (!e.relatedTarget && !isEditableShadowTarget)) {
                         hideGlobalDragOverlay();
                         return;
                     }
                     dragCounter = Math.max(0, dragCounter - 1);
                     if (dragCounter === 0) hideGlobalDragOverlay();
-                });
-                document.body.addEventListener("drop", function (e) {
+                }, false);
+
+                global.addEventListener("drop", function (e) {
+                    var hasFiles = isFileDragEvent(e) || Boolean(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0);
+                    if (!hasFiles) return;
+                    e.preventDefault();
                     hideGlobalDragOverlay();
-                    var menuOpen = Boolean(global.ClivetShell && global.ClivetShell.modal && global.ClivetShell.modal.isOpen());
-                    if (menuOpen || state.infoSystemId) return;
-                    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    if (isDropBlocked()) return;
+                    if (e.dataTransfer && ((e.dataTransfer.files && e.dataTransfer.files.length > 0) || (e.dataTransfer.items && e.dataTransfer.items.length > 0))) {
                         handleDroppedSnapshotFile(e.dataTransfer.files, e.dataTransfer.items);
                     }
-                });
-                document.addEventListener("dragend", hideGlobalDragOverlay);
+                }, false);
+
+                global.addEventListener("dragend", hideGlobalDragOverlay);
                 global.addEventListener("blur", hideGlobalDragOverlay);
-                global.addEventListener("pagehide", hideGlobalDragOverlay);
+                global.addEventListener("pagehide", function () {
+                    hideGlobalDragOverlay();
+                    if (global.ClivetShell && global.ClivetShell.cardFX) {
+                        global.ClivetShell.cardFX.reset();
+                    }
+                });
 
                 document.addEventListener("keydown", function (e) {
                     if (state.infoSystemId) {
@@ -4076,6 +5104,20 @@
 
                     var menuOpen = Boolean(global.ClivetShell && global.ClivetShell.modal && global.ClivetShell.modal.isOpen());
                     if (menuOpen) return;
+
+                    if (e.key === "Escape") {
+                        if (els.dragOverlay && els.dragOverlay.classList.contains("is-visible")) {
+                            e.preventDefault();
+                            hideGlobalDragOverlay();
+                            return;
+                        }
+                        if (state.query.trim() !== "" && document.activeElement !== els.spotlightInput) {
+                            e.preventDefault();
+                            setSearchQuery("");
+                            if (els.spotlightInput) els.spotlightInput.focus({ preventScroll: true });
+                            return;
+                        }
+                    }
 
                     if (e.key === "F5" || e.key === "F12") return;
 
@@ -4110,7 +5152,13 @@
 
                 document.addEventListener("visibilitychange", function () {
                     if (document.visibilityState === "visible") {
-                        refreshHandoffStatus();
+                        refreshHandoffStatus({ coalesce: true });
+                    }
+                });
+
+                global.addEventListener("focus", function () {
+                    if (state.handoff.active || hasHandoffUrlParam()) {
+                        refreshHandoffStatus({ coalesce: true });
                     }
                 });
             }
@@ -4120,11 +5168,12 @@
              * ================================================================ */
             function initHub() {
                 cacheDom();
+                buildCategorySegmented();
                 syncStateFromStorage();
 
                 var meta = registry.meta || {};
                 global.ClivetShell.init({
-                    source: "alarm-snapshot-analyzer",
+                    source: SHELL_INSTANCE_SOURCE,
                     toolId: "alarm-snapshot-analyzer",
                     backHref: "../../index.html",
                     appMeta: {
@@ -4153,9 +5202,13 @@
                         return null;
                     },
                     onLangChange: function () {
+                        syncDocumentTitle();
                         renderQuickAccess();
                         renderCatalog();
-                        if (state.infoSystemId) populateInfoModal(state.infoSystemId);
+                        if (state.infoSystemId) {
+                            populateInfoModal(state.infoSystemId);
+                            syncInfoBodyTabIndex();
+                        }
                         requestAnimationFrame(function () {
                             positionCategoryPill(false);
                         });
@@ -4179,8 +5232,29 @@
                         if (global.ClivetShell && global.ClivetShell.cardFX) {
                             global.ClivetShell.cardFX.reset();
                         }
+                        if (els.infoModal && !els.infoModal.classList.contains("is-open") && els.infoModal.dataset.closing === "1") {
+                            clearInfoModalCloseHandles();
+                            delete els.infoModal.dataset.closing;
+                        }
+                        if (navigatedWithHandoff) {
+                            navigatedWithHandoff = false;
+                            state.handoff.active = false;
+                            state.handoff.name = "";
+                            state.handoff.size = 0;
+                            stripHandoffUrlParam();
+                            renderHandoffBar();
+                        }
+                        syncDocumentTitle();
                         syncStateFromStorage();
                         renderAll();
+                        if (state.infoSystemId) {
+                            if (systemMap[state.infoSystemId]) {
+                                populateInfoModal(state.infoSystemId);
+                                syncInfoBodyTabIndex();
+                            } else {
+                                closeInfoModal(false);
+                            }
+                        }
                         refreshHandoffStatus();
                         requestAnimationFrame(function () {
                             positionCategoryPill(false);
@@ -4199,23 +5273,63 @@
                     }
                 });
 
-                if (!prefersReducedMotion()) {
-                    document.documentElement.classList.add("hub-intro-anim");
-                    setTimeout(function () {
-                        document.documentElement.classList.remove("hub-intro-anim");
-                    }, 820);
-                }
-
-                updateKbdHintLabel();
+                syncDocumentTitle();
                 renderAll();
                 bindEvents();
-                refreshHandoffStatus();
 
-                global.ClivetShell.reveal();
-
-                requestAnimationFrame(function () {
+                var revealed = false;
+                function revealHub() {
+                    if (revealed) return;
+                    revealed = true;
+                    if (!prefersReducedMotion()) {
+                        document.documentElement.classList.add("hub-intro-anim");
+                        introAnimTimer = setTimeout(cancelIntroAnim, 680);
+                    }
                     positionCategoryPill(false);
-                });
+                    global.ClivetShell.reveal();
+                }
+
+                var initialHandoffPromise = refreshHandoffStatus({ notifyInvalidOnParam: true });
+                if (hasHandoffUrlParam()) {
+                    var revealGuard = setTimeout(revealHub, 140);
+                    initialHandoffPromise.then(function () {
+                        clearTimeout(revealGuard);
+                        revealHub();
+                    }, function () {
+                        clearTimeout(revealGuard);
+                        revealHub();
+                    });
+                } else {
+                    revealHub();
+                }
+
+                if (els.catSegmented && typeof global.ResizeObserver === "function") {
+                    var segResizeRaf = 0;
+                    var lastSegW = Math.round(els.catSegmented.clientWidth);
+                    var lastSegH = Math.round(els.catSegmented.clientHeight);
+                    var segObserver = new global.ResizeObserver(function () {
+                        var nextW = Math.round(els.catSegmented.clientWidth);
+                        var nextH = Math.round(els.catSegmented.clientHeight);
+                        if (nextW === lastSegW && nextH === lastSegH) return;
+                        lastSegW = nextW;
+                        lastSegH = nextH;
+                        if (segResizeRaf) return;
+                        segResizeRaf = requestAnimationFrame(function () {
+                            segResizeRaf = 0;
+                            positionCategoryPill(false);
+                            if (global.ClivetShell && global.ClivetShell.cardFX) {
+                                global.ClivetShell.cardFX.invalidate();
+                            }
+                        });
+                    });
+                    segObserver.observe(els.catSegmented);
+                }
+
+                if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
+                    document.fonts.ready.then(function () {
+                        positionCategoryPill(false);
+                    });
+                }
             }
 
             if (document.readyState === "loading") {

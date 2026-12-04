@@ -9,7 +9,7 @@
     "use strict";
 
     var CLIVET_LOGO_SVG =
-        '<svg width="48" height="48" viewBox="0 0 37 36" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<svg width="37" height="36" viewBox="0 0 37 36" fill="none" xmlns="http://www.w3.org/2000/svg">' +
         '<path d="M18.3028 36.0022C25.1405 36.0022 31.0882 32.1882 34.1369 26.5732H2.46875C5.51744 32.1882 11.4609 36.0022 18.3028 36.0022Z" fill="#949494"/>' +
         '<path d="M18.3001 0C11.296 0 5.23189 3.997 2.25391 9.83653H34.3462C31.3683 3.997 25.3 0 18.3001 0Z" fill="#949494"/>' +
         '<path d="M0.350692 16.6577C0.317418 17.1028 0.300781 17.5478 0.300781 18.0011C0.300781 18.6001 0.329896 19.1948 0.388124 19.7813H15.59C15.016 18.7955 14.4005 17.7308 13.7766 16.6619H0.350692V16.6577Z" fill="#007CB1"/>' +
@@ -24,12 +24,18 @@
         '<polyline points="5 13 9.5 17.5 19 7"/>' +
         "</svg>";
 
+    var GEARSHAPE_PATHS =
+        '<path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/>' +
+        '<circle cx="12" cy="12" r="3"/>';
+
     var MENU_ICON_SVG =
-        '<svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6">' +
-        '<rect x="3" y="4.5" width="18" height="6.5" rx="3.25"/>' +
-        '<circle cx="17.75" cy="7.75" r="1.75" fill="currentColor" stroke="none"/>' +
-        '<rect x="3" y="13" width="18" height="6.5" rx="3.25"/>' +
-        '<circle cx="6.25" cy="16.25" r="1.75" fill="currentColor" stroke="none"/>' +
+        '<svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+        GEARSHAPE_PATHS +
+        "</svg>";
+
+    var MODAL_SETTINGS_ICON_SVG =
+        '<svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' +
+        GEARSHAPE_PATHS +
         "</svg>";
 
     var FLAGS = Object.freeze({
@@ -914,10 +920,15 @@ var CORE_DICT = {
 
             var btnBack = document.getElementById("btn-nav-tools");
             if (btnBack) {
-                btnBack.setAttribute("aria-label", t("navBackToTools"));
                 var backLbl = btnBack.querySelector(".tool-back-label");
-                if (backLbl && !backLbl.hasAttribute("data-i18n")) {
-                    backLbl.textContent = t("navTools");
+                var toolsTxt = t("navTools");
+                if (backLbl) {
+                    if (!backLbl.hasAttribute("data-i18n")) {
+                        backLbl.textContent = toolsTxt;
+                    }
+                    btnBack.removeAttribute("aria-label");
+                } else {
+                    btnBack.setAttribute("aria-label", t("navBackToTools") || toolsTxt);
                 }
             }
 
@@ -2095,12 +2106,7 @@ var CORE_DICT = {
                     '<div class="modal-header">' +
                         '<div class="modal-header-left">' +
                             '<div class="modal-header-icon" aria-hidden="true">' +
-                                '<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">' +
-                                    '<rect x="3" y="4.5" width="18" height="6.5" rx="3.25"/>' +
-                                    '<circle cx="17.75" cy="7.75" r="1.75" fill="currentColor" stroke="none"/>' +
-                                    '<rect x="3" y="13" width="18" height="6.5" rx="3.25"/>' +
-                                    '<circle cx="6.25" cy="16.25" r="1.75" fill="currentColor" stroke="none"/>' +
-                                "</svg>" +
+                                MODAL_SETTINGS_ICON_SVG +
                             "</div>" +
                             '<h2 id="ui-modal-title" class="modal-title">Menu</h2>' +
                         "</div>" +
@@ -2458,6 +2464,12 @@ var CORE_DICT = {
 
             if (m.dataset.shellBound === "1") return m;
             m.dataset.shellBound = "1";
+
+            var modalIconBox = m.querySelector(".modal-header-icon");
+            if (modalIconBox && modalIconBox.dataset.shellIconNormalized !== "1") {
+                modalIconBox.dataset.shellIconNormalized = "1";
+                modalIconBox.innerHTML = MODAL_SETTINGS_ICON_SVG;
+            }
 
             var btnClose = document.getElementById("btn-close-menu");
             if (btnClose) btnClose.addEventListener("click", function () { close(); });
@@ -3490,7 +3502,15 @@ var CORE_DICT = {
             if (typeof shellConfig.isExternalModalOpen === "function" && shellConfig.isExternalModalOpen()) {
                 return;
             }
-            if (!modal.isOpen()) return;
+            if (!modal.isOpen()) {
+                if (!e.defaultPrevented && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && (e.key === "," || e.code === "Comma")) {
+                    if (document.getElementById("btn-open-menu") || document.getElementById("menu-modal")) {
+                        e.preventDefault();
+                        modal.open("lang");
+                    }
+                }
+                return;
+            }
             var menuModal = document.getElementById("menu-modal");
             if (e.key === "Escape") {
                 e.preventDefault();
@@ -3534,6 +3554,9 @@ var CORE_DICT = {
             if (shellConfig.backHref) {
                 btnBack.setAttribute("href", shellConfig.backHref);
             }
+            if (!btnBack.hasAttribute("data-apple-hud")) {
+                btnBack.setAttribute("data-apple-hud", "navBackToTools");
+            }
             if (!btnBack.dataset.shellBound) {
                 btnBack.dataset.shellBound = "1";
                 btnBack.addEventListener("click", function (e) {
@@ -3546,6 +3569,20 @@ var CORE_DICT = {
                 });
             }
         }
+
+        document.querySelectorAll(".site-header .brand-title, .site-header .brand-subtitle").forEach(function (el) {
+            if (!el.hasAttribute("data-hud-if-truncated")) {
+                el.setAttribute("data-hud-if-truncated", "1");
+            }
+        });
+
+        var isTouch = util.isPrimaryTouchDevice();
+        var kbdText = util.isMacPlatform() ? "\u2318K" : "Ctrl+K";
+        document.querySelectorAll("#ui-kbd-hint, .site-header .kbd-hint").forEach(function (hint) {
+            hint.textContent = kbdText;
+            if (isTouch) hint.setAttribute("data-touch-hidden", "1");
+            else hint.removeAttribute("data-touch-hidden");
+        });
     }
 
     function populateAppMeta() {

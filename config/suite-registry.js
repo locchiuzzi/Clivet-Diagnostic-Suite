@@ -256,12 +256,12 @@
             { id: 'rs485',  enabled: true, type: 'proto', match: 'rs485',  label: 'RS-485' },
             { id: 'modbus', enabled: true, type: 'proto', match: 'modbus', label: 'Modbus' },
             { id: 'xml',    enabled: true, type: 'ext',   match: '.xml',   label: '.XML' },
-            { id: 'log',    enabled: true, type: 'ext',   match: '.log',   label: '.LOG' },
-            { id: 'csv',    enabled: true, type: 'ext',   match: '.csv',   label: '.CSV' },
+            { id: 'log',    enabled: true, type: 'ext',   match: 'log',   label: 'LOG' },
+            { id: 'csv',    enabled: false, type: 'ext',   match: '.csv',   label: '.CSV' },
             { id: 'txt',    enabled: true, type: 'ext',   match: '.txt',   label: '.TXT' },
-            { id: 'bacnet', enabled: true, type: 'proto', match: 'bacnet', label: 'BACnet' },
-            { id: 'tcpip',  enabled: true, type: 'proto', match: 'tcpip',  label: 'TCP/IP' },
-            { id: 'json',   enabled: true, type: 'ext',   match: '.json',  label: '.JSON' }
+            { id: 'bacnet', enabled: false, type: 'proto', match: 'bacnet', label: 'BACnet' },
+            { id: 'tcpip',  enabled: false, type: 'proto', match: 'tcpip',  label: 'TCP/IP' },
+            { id: 'json',   enabled: false, type: 'ext',   match: '.json',  label: '.JSON' }
         ],
 
         /**
