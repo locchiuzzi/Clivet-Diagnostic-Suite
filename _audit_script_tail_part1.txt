@@ -1,0 +1,368 @@
+        function analyzeAlarmPatterns(name, datesStrArray) {
+            if (!datesStrArray || datesStrArray.length < 3) return [];
+
+            const insights = [];
+            const dates = datesStrArray
+                .map(d => ({ raw: d, obj: parseCustomDate(d) }))
+                .filter(item => !isNaN(item.obj.getTime()))
+                .sort((a, b) => a.obj - b.obj);
+
+            if (dates.length < 3) return insights;
+
+            // Mappa delle urgenze ricalibrate da CONFIG
+            const pUrgency = ANALYZER_CONFIG.patternUrgency || { burst: 'high', cyclic: 'medium', timeCluster: 'info' };
+
+            // 1. VERIFICA BURST (stesso allarme): finestra mobile con il MASSIMO numero di occorrenze entro la soglia oraria
+            const bCfg = ANALYZER_CONFIG.burstDetection;
+            const burstWindowMs = bCfg.windowMinutes * 60000;
+            let bestBurst = null;
+            for (let lo = 0, hi = 0; lo < dates.length; lo++) {
+                if (hi < lo) hi = lo;
+                while (hi + 1 < dates.length && (dates[hi + 1].obj - dates[lo].obj) <= burstWindowMs) hi++;
+                const cnt = hi - lo + 1;
+                if (cnt >= bCfg.minOccurrences && (!bestBurst || cnt > bestBurst.count)) {
+                    bestBurst = { count: cnt, start: dates[lo].obj.getTime(), end: dates[hi].obj.getTime() };
+                }
+            }
+            const burstDetected = !!bestBurst;
+
+            if (burstDetected) {
+                insights.push({
+                    type: 'burst',
+                    name,
+                    count: bestBurst.count,
+                    urgency: pUrgency.burst || 'high',
+                    text: ClivetI18n.get('insBurst')
+                          .replace('{name}', () => escapeHTML(name))
+                          .replace('{count}', new Intl.NumberFormat().format(bestBurst.count))
+                          .replace('{window}', formatWindowLabel(bCfg.windowMinutes)),
+                    // Range esatto del burst con 1 minuto di margine (deep-link nel Drawer)
+                    timeRange: { start: bestBurst.start - 60000, end: bestBurst.end + 60000 }
+                });
+            }
+
+            // 2. VERIFICA CICLICITÀ GIORNALIERA (Stessa ora +/- tolleranza in giorni diversi)
+            const cCfg = ANALYZER_CONFIG.cyclicDetection;
+            const cyclicWindow = cCfg.windowMinutes;
+            const minDays = cCfg.minDaysSpan;
+
+            const points = dates.map(d => {
+                const totalMinutes = d.obj.getHours() * 60 + d.obj.getMinutes();
+                const dayKey = `${d.obj.getFullYear()}-${d.obj.getMonth() + 1}-${d.obj.getDate()}`;
+                return { totalMinutes, dayKey, dateObj: d.obj };
+            });
+
+            let bestCyclicCluster = null;
+            let cyclicStartTime = null;
+            let cyclicEndTime = null;
+
+            // [O(n log n) Sliding Window] Per ogni centro conta i giorni distinti entro ±finestra (distanza circolare 24h).
+            // Sostituisce il doppio ciclo O(n²); risultato identico (stesso centro scelto: primo massimo in ordine cronologico).
+            const n = points.length;
+            const order = points.map((p, idx) => idx).sort((x, y) => points[x].totalMinutes - points[y].totalMinutes);
+            // Array "srotolato" su tre giri del quadrante (−1440, 0, +1440) per gestire la mezzanotte
+            const ring = [];
+            for (const shift of [-1440, 0, 1440]) for (const idx of order) ring.push({ m: points[idx].totalMinutes + shift, day: points[idx].dayKey });
+            const daysAt = new Array(n);
+            const dayCount = new Map();
+            let lo = 0, hi = 0;
+            for (let k = 0; k < n; k++) {
+                const c = points[order[k]].totalMinutes;
+                while (hi < ring.length && ring[hi].m <= c + cyclicWindow) { dayCount.set(ring[hi].day, (dayCount.get(ring[hi].day) || 0) + 1); hi++; }
+                while (ring[lo].m < c - cyclicWindow) { const dk = ring[lo].day, v = dayCount.get(dk) - 1; v ? dayCount.set(dk, v) : dayCount.delete(dk); lo++; }
+                daysAt[order[k]] = dayCount.size;
+            }
+            let bestIdx = -1;
+            for (let i = 0; i < n; i++) if (daysAt[i] >= minDays && (bestIdx === -1 || daysAt[i] > daysAt[bestIdx])) bestIdx = i;
+
+            if (bestIdx !== -1) {
+                const centerMin = points[bestIdx].totalMinutes;
+                const clusterPoints = points.filter(p => { let diff = Math.abs(p.totalMinutes - centerMin); if (diff > 720) diff = 1440 - diff; return diff <= cyclicWindow; });
+                const avgMin = Math.round(clusterPoints.reduce((acc, curr) => acc + curr.totalMinutes, 0) / clusterPoints.length);
+                bestCyclicCluster = { timeStr: DateFmt.timeOfDay(Math.floor(avgMin / 60) % 24, avgMin % 60), daysCount: daysAt[bestIdx] };
+                // Range temporale assoluto del cluster (per il deep-link)
+                clusterPoints.sort((a, b) => a.dateObj - b.dateObj);
+                cyclicStartTime = clusterPoints[0].dateObj.getTime() - (cyclicWindow * 60000);
+                cyclicEndTime = clusterPoints[clusterPoints.length - 1].dateObj.getTime() + (cyclicWindow * 60000);
+            }
+
+            if (bestCyclicCluster) {
+                // FIX REATTIVO: Iniezione dei parametri ciclici dinamici
+                const cyclicText = ClivetI18n.get('insCyclic')
+                    .replace('{name}', () => escapeHTML(name))
+                    .replace('{time}', bestCyclicCluster.timeStr)
+                    .replace('{window}', cyclicWindow)
+                    .replace('{days}', bestCyclicCluster.daysCount);
+
+                insights.push({ 
+                    type: 'cyclic', name, 
+                    urgency: pUrgency.cyclic || 'medium', 
+                    text: cyclicText,
+                    timeRange: { start: cyclicStartTime, end: cyclicEndTime }
+                });
+            }
+
+            // 3. VERIFICA FASCIA ORARIA GENERICA
+            if (!burstDetected && !bestCyclicCluster) {
+                const tcCfg = ANALYZER_CONFIG.timeCluster;
+                const hours = dates.map(d => d.obj.getHours());
+                let maxCluster = 0, clusterStart = 0;
+                
+                for (let h = 0; h <= 24; h++) {
+                    const count = hours.filter(hour => (hour >= h && hour < h + tcCfg.windowHours) || (h + tcCfg.windowHours > 24 && hour < (h + tcCfg.windowHours) % 24)).length;
+                    if (count > maxCluster) { maxCluster = count; clusterStart = h; }
+                }
+
+                if (maxCluster / dates.length >= (tcCfg.thresholdPercent / 100) && maxCluster >= tcCfg.minOccurrences) {
+                    const perc = Math.round((maxCluster / dates.length) * 100);
+                    // FIX REATTIVO: Iniezione dinamica della percentuale e dell'ora di inizio/fine
+                    const msg = ClivetI18n.get('insTime')
+                        .replace('{name}', () => escapeHTML(name))
+                        .replace('{perc}', perc)
+                        .replace('{start}', DateFmt.timeOfDay(clusterStart))
+                        .replace('{end}', DateFmt.timeOfDay(clusterStart + tcCfg.windowHours));
+
+                    insights.push({ 
+                        type: 'timeCluster', name, 
+                        urgency: pUrgency.timeCluster || 'info', 
+                        text: msg,
+                        timeRange: { start: dates[0].obj.getTime() - 3600000, end: dates[dates.length - 1].obj.getTime() + 3600000 }
+                    });
+                }
+            }
+
+            return insights;
+        }
+        
+        // [Smart Insight: Raffica Mista] Intervalli densi di eventi di allarmi DIVERSI (O(n log n) sliding window + merge)
+        function formatRangeLabel(startMs, endMs) {
+            const sameDay = DateFmt.date(startMs) === DateFmt.date(endMs);
+            return {
+                start: `${DateFmt.date(startMs)} ${DateFmt.time(startMs)}`,
+                end: sameDay ? DateFmt.time(endMs) : `${DateFmt.date(endMs)} ${DateFmt.time(endMs)}`
+            };
+        }
+
+        function analyzeMixedBursts(alarms) {
+            const cfg = ANALYZER_CONFIG.mixedBurstDetection;
+            if (!cfg || !alarms || !alarms.length) return [];
+            const ev = [];
+            for (let k = 0; k < alarms.length; k++) {
+                const t = alarms[k].parsedDate.getTime();
+                if (isNaN(t)) continue;
+                alarms[k].alarmNames.forEach(n => ev.push({ t, n }));
+            }
+            if (ev.length < cfg.minEvents) return [];
+            ev.sort((x, y) => x.t - y.t);
+
+            // 1. Finestre che soddisfano la soglia di eventi, fuse quando si sovrappongono
+            const W = cfg.windowMinutes * 60000;
+            const intervals = [];
+            for (let lo = 0, hi = 0; lo < ev.length; lo++) {
+                if (hi < lo) hi = lo;
+                while (hi + 1 < ev.length && ev[hi + 1].t - ev[lo].t <= W) hi++;
+                if (hi - lo + 1 >= cfg.minEvents) {
+                    const last = intervals[intervals.length - 1];
+                    if (last && ev[lo].t <= last.end) last.end = Math.max(last.end, ev[hi].t);
+                    else intervals.push({ start: ev[lo].t, end: ev[hi].t });
+                }
+            }
+            if (!intervals.length) return [];
+
+            // 2. Statistiche per intervallo (una sola passata: intervalli ordinati e disgiunti)
+            let p = 0;
+            const clusters = intervals.map(iv => {
+                while (p < ev.length && ev[p].t < iv.start) p++;
+                const names = new Set(); let count = 0;
+                for (let q = p; q < ev.length && ev[q].t <= iv.end; q++) { names.add(ev[q].n); count++; }
+                return { ...iv, count, types: names.size };
+            }).filter(c => c.types >= 2); // "mista" per definizione: almeno due allarmi diversi
+
+            // 3. I più significativi (più eventi, poi più tipi di allarme)
+            clusters.sort((a, b) => (b.count - a.count) || (b.types - a.types) || (a.start - b.start));
+            const nf = new Intl.NumberFormat();
+            const urgency = (ANALYZER_CONFIG.patternUrgency && ANALYZER_CONFIG.patternUrgency.mixedBurst) || 'high';
+            return clusters.slice(0, cfg.maxReported).map(c => {
+                const sameDay = DateFmt.date(c.start) === DateFmt.date(c.end);
+                const tpl = ClivetI18n.get(sameDay ? 'insMixedBurst' : 'insMixedBurstSpan') || '';
+                return {
+                    type: 'mixedBurst', name: null, count: c.count, types: c.types, urgency,
+                    text: tpl.replace('{count}', nf.format(c.count)).replace('{types}', nf.format(c.types))
+                        .replace('{t1}', () => escapeHTML(DateFmt.time(c.start))).replace('{t2}', () => escapeHTML(DateFmt.time(c.end)))
+                        .replace('{d1}', () => escapeHTML(DateFmt.date(c.start))).replace('{d2}', () => escapeHTML(DateFmt.date(c.end))),
+                    timeRange: { start: c.start - 60000, end: c.end + 60000 }
+                };
+            });
+        }
+
+		// [Animation Engine: Zero-Layout-Thrashing GPU Accordion (Google RAIL)]
+        function toggleDashboardNotes(wrapperId, btnTextId, btnIconId, totalCount, moreKey = 'showMoreInsights', lessKey = 'showLessInsights') {
+            const wrapper = document.getElementById(wrapperId);
+            const btnText = document.getElementById(btnTextId);
+            const btnIcon = document.getElementById(btnIconId);
+            if (!wrapper || !btnText) return;
+
+            // Rimuove eventuali listener di transizione precedenti in caso di rapid-click/bouncing
+            if (wrapper._transitionCleanup) {
+                wrapper._transitionCleanup();
+                wrapper._transitionCleanup = null;
+            }
+
+            const innerGrid = wrapper.firstElementChild;
+            const isExpanding = !wrapper.classList.contains('is-expanded');
+
+            if (isExpanding) {
+                // 1. SETUP DI PREPARAZIONE (Nessun reflow forzato)
+                wrapper.style.display = 'block';
+                wrapper.classList.remove('hidden');
+                wrapper.style.overflow = 'hidden';
+                wrapper.style.maxHeight = '0px';
+                wrapper.style.opacity = '0';
+                wrapper.style.willChange = 'max-height, opacity';
+
+                if (innerGrid) {
+                    innerGrid.style.transform = 'translate3d(0, -6px, 0)';
+                    innerGrid.style.willChange = 'transform';
+                }
+
+                // 2. FASE DI LETTURA ISOLATA (Misurazione batch)
+                const targetHeight = innerGrid ? innerGrid.scrollHeight : wrapper.scrollHeight;
+
+                // 3. FASE DI SCRITTURA AL FRAME SUCCESSIVO (GPU Compositor Handoff)
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        wrapper.style.transition = 'max-height 0.3s cubic-bezier(0, 0, 0.2, 1), opacity 0.25s ease-out';
+                        wrapper.style.maxHeight = targetHeight + 'px';
+                        wrapper.style.opacity = '1';
+
+                        if (innerGrid) {
+                            innerGrid.style.transition = 'transform 0.3s var(--spring-easing)';
+                            innerGrid.style.transform = 'translate3d(0, 0, 0)';
+                        }
+                        if (btnIcon) {
+                            btnIcon.style.transition = 'transform 0.3s var(--spring-easing)';
+                            btnIcon.style.transform = 'rotate(180deg)';
+                        }
+
+                        wrapper.classList.add('is-expanded');
+                    });
+                });
+
+                // 4. CLEANUP NATIVO BASATO SU EVENTI CON PROTEZIONE BOUNCING
+                const onExpandEnd = (e) => {
+                    if (e.target !== wrapper || e.propertyName !== 'max-height') return;
+                    wrapper.removeEventListener('transitionend', onExpandEnd);
+                    wrapper._transitionCleanup = null;
+                    if (wrapper.classList.contains('is-expanded')) {
+                        wrapper.style.maxHeight = 'none';
+                        wrapper.style.overflow = 'visible';
+                        wrapper.style.willChange = 'auto';
+                        if (innerGrid) innerGrid.style.willChange = 'auto';
+                    }
+                };
+                wrapper.addEventListener('transitionend', onExpandEnd);
+                wrapper._transitionCleanup = () => wrapper.removeEventListener('transitionend', onExpandEnd);
+
+                btnText.innerText = ClivetI18n.get(lessKey) || "Show fewer";
+            } else {
+                // 1. FASE DI LETTURA PER ANCORAGGIO CHIUSURA
+                const currentHeight = wrapper.scrollHeight;
+                wrapper.style.overflow = 'hidden';
+                wrapper.style.maxHeight = currentHeight + 'px';
+                wrapper.style.willChange = 'max-height, opacity';
+                if (innerGrid) innerGrid.style.willChange = 'transform';
+
+                // 2. TRANSIZIONE DI CONTRAZIONE
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        wrapper.style.transition = 'max-height 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease-in';
+                        wrapper.style.maxHeight = '0px';
+                        wrapper.style.opacity = '0';
+
+                        if (innerGrid) {
+                            innerGrid.style.transition = 'transform 0.2s ease-in';
+                            innerGrid.style.transform = 'translate3d(0, -6px, 0)';
+                        }
+                        if (btnIcon) {
+                            btnIcon.style.transition = 'transform 0.28s var(--spring-easing)';
+                            btnIcon.style.transform = 'rotate(0deg)';
+                        }
+
+                        wrapper.classList.remove('is-expanded');
+                    });
+                });
+
+                // 3. CLEANUP E RIPRISTINO DELLO STATO DOM
+                const onCollapseEnd = (e) => {
+                    if (e.target !== wrapper || e.propertyName !== 'max-height') return;
+                    wrapper.removeEventListener('transitionend', onCollapseEnd);
+                    wrapper._transitionCleanup = null;
+                    if (!wrapper.classList.contains('is-expanded')) {
+                        wrapper.classList.add('hidden');
+                        wrapper.style.display = 'none';
+                        wrapper.style.maxHeight = '';
+                        wrapper.style.opacity = '';
+                        wrapper.style.transition = '';
+                        wrapper.style.overflow = '';
+                        wrapper.style.willChange = 'auto';
+                        if (innerGrid) {
+                            innerGrid.style.willChange = 'auto';
+                            innerGrid.style.transform = '';
+                        }
+                    }
+                };
+                wrapper.addEventListener('transitionend', onCollapseEnd);
+                wrapper._transitionCleanup = () => wrapper.removeEventListener('transitionend', onCollapseEnd);
+
+                const template = ClivetI18n.get(moreKey) || "Show all {count}";
+                btnText.innerText = template.replace('{count}', totalCount);
+            }
+        }
+		
+        // Handler per le Note di Analisi (Insights)
+        function toggleAllInsights() {
+            const totalCount = document.querySelectorAll('#insightsList .rounded-lg').length;
+            toggleDashboardNotes('insights-extra-wrapper', 'toggle-insights-btn-text', 'toggle-insights-btn-icon', totalCount);
+        }
+
+        // Handler per le Schede di Riepilogo Allarmi (Summary Cards)
+        function toggleAllSummaryCards() {
+            const totalCards = document.querySelectorAll('.summary-card-node').length;
+            toggleDashboardNotes('summary-extra-wrapper', 'toggle-summary-btn-text', 'toggle-summary-btn-icon', totalCards, 'showMoreAlarms', 'showLessAlarms');
+        }
+		
+		// [Interactive Engine: Resizer Auto-Fit (Double Click)]
+        function handleResizerDblClick(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const handle = e.currentTarget || e.target.closest('.resize-handle') || e.target;
+            const parent = handle.parentElement;
+            let lists = parent ? parent.querySelectorAll('.dynamic-list') : [];
+
+            // Fallback per contesti nidificati (Drawer, Log o Dashboard)
+            if (!lists.length && parent) {
+                const fallback = handle.closest('[id^="details-"], [id^="summary-details-"], #simult-main-details, [id*="drawer"], [id*="drilldown"], .min-h-0, .alarm-card-node') || parent.parentElement;
+                if (fallback) lists = fallback.querySelectorAll('.dynamic-list');
+            }
+            if (!lists || !lists.length) return;
+
+            const isExpanded = Array.from(lists).some(l => l.style.maxHeight === 'none' || parseInt(l.style.maxHeight) > 250);
+
+            requestAnimationFrame(() => {
+                lists.forEach(l => {
+                    l.style.transition = 'max-height 0.28s cubic-bezier(0, 0, 0.2, 1), min-height 0.28s cubic-bezier(0, 0, 0.2, 1)';
+                    if (isExpanded) {
+                        l.style.maxHeight = '180px';
+                        l.style.minHeight = '';
+                    } else {
+                        l.style.maxHeight = 'none';
+                        l.style.minHeight = '';
+                    }
+                    setTimeout(() => {
+                        l.style.transition = '';
+                    }, 300);
+                });
+            });
+        }
+

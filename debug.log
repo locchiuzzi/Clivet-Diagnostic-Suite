@@ -1,0 +1,3 @@
+[1209/161707.639:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:108] CreateFile: Accesso negato. (0x5)
+[1209/162621.226:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:108] CreateFile: Accesso negato. (0x5)
+[1209/163013.232:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:108] CreateFile: Accesso negato. (0x5)

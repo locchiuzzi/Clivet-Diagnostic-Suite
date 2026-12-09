@@ -30,7 +30,7 @@
 uiConfig: {
             defaultView: "grouped",
             maxRecents: 4,
-            acceptedDropExts: [".txt", ".log", ".csv"]
+            acceptedDropExts: [".txt"]
         },
 
         categories: [
@@ -362,7 +362,7 @@ systems: [
                     pl: "Analizuj pliki AlarmSnapshot.txt dla serii WSAT-YSC4 i WSAN-YSC4.",
                     nl: "Analyseer AlarmSnapshot.txt-bestanden voor de series WSAT-YSC4 en WSAN-YSC4.",
                     sv: "Analysera AlarmSnapshot.txt-filer för serierna WSAT-YSC4 och WSAN-YSC4.",
-                    da: "Analyser AlarmSnapshot.txt-filer for serierne WSAT-YSC4 og WSAT-YSC4.",
+                    da: "Analyser AlarmSnapshot.txt-filer for serierne WSAT-YSC4 og WSAN-YSC4.",
                     fi: "Analysoi AlarmSnapshot.txt-tiedostot sarjoille WSAT-YSC4 ja WSAN-YSC4."
                 },
                 supportedUnits: [

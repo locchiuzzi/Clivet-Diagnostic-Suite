@@ -197,6 +197,7 @@
             min-width: 0;
         }
         .handoff-filename {
+            min-width: 0;
             font-size: 0.875rem;
             font-weight: 600;
             letter-spacing: -0.012em;
@@ -205,6 +206,10 @@
             overflow: hidden;
             text-overflow: ellipsis;
             max-width: min(46vw, 340px);
+        }
+        #toast-stack .toast-msg {
+            min-width: 0;
+            overflow-wrap: anywhere;
         }
         .handoff-filesize {
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -1217,7 +1222,7 @@
             </svg>
         </div>
         <h2 id="ui-drop-title" class="drop-title" data-i18n="dragTitle">Drop snapshot file to analyze</h2>
-        <p id="ui-drop-sub" class="drop-sub" data-i18n="dragDesc">Stage AlarmSnapshot.txt, .log or .csv and pick the target Siemens controller.</p>
+        <p id="ui-drop-sub" class="drop-sub" data-i18n="dragDesc">Stage AlarmSnapshot.txt and pick the target Siemens controller.</p>
     </div>
 
     <!-- ZONE 1: HYBRID VIBRANCY HEADER (BACK TO TOOLS + BRAND + SPOTLIGHT + MENU) -->
@@ -1265,7 +1270,7 @@
             </div>
 
             <div class="header-actions">
-                <button id="btn-open-menu" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" class="hit-44 menu-trigger-btn js-only">
+                <button id="btn-open-menu" aria-controls="menu-modal" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" class="hit-44 menu-trigger-btn js-only">
                     <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/>
                         <circle cx="12" cy="12" r="3"/>
@@ -1653,7 +1658,7 @@
                 en: {
                     appTitle: "Alarm Snapshot Analyzer",
                     dragTitle: "Drop snapshot file to analyze",
-                    dragDesc: "Stage AlarmSnapshot.txt, .log or .csv and pick the target Siemens controller.",
+                    dragDesc: "Stage AlarmSnapshot.txt and pick the target Siemens controller.",
                     searchPlaceholder: "Search systems...",
                     clearSearch: "Clear search",
                     toolbarAria: "Control system filters and view options",
@@ -1668,7 +1673,7 @@
                     handoffClear: "Clear",
                     handoffClearedToast: "Staged file cleared",
                     handoffStagedToast: "File staged for analysis",
-                    handoffUnsupportedExt: "Unsupported file type. Drop a .txt, .log or .csv snapshot.",
+                    handoffUnsupportedExt: "Unsupported file type. Drop a .txt snapshot.",
                     handoffPersistWarn: "Unable to persist staged file in browser storage.",
                     quickAccess: "Quick Access",
                     clearRecents: "Clear recents",
@@ -1705,7 +1710,7 @@
                 it: {
                     appTitle: "Analizzatore Snapshot Allarmi",
                     dragTitle: "Trascina qui il file snapshot da analizzare",
-                    dragDesc: "Precarica AlarmSnapshot.txt, .log o .csv e scegli il sistema di controllo Siemens.",
+                    dragDesc: "Precarica AlarmSnapshot.txt e scegli il sistema di controllo Siemens.",
                     searchPlaceholder: "Cerca sistemi...",
                     clearSearch: "Cancella ricerca",
                     toolbarAria: "Filtri sistemi di controllo e modalità vista",
@@ -1720,7 +1725,7 @@
                     handoffClear: "Rimuovi",
                     handoffClearedToast: "File rimosso dall'area di attesa",
                     handoffStagedToast: "File pronto per l'analisi",
-                    handoffUnsupportedExt: "Formato non supportato. Trascina un file .txt, .log o .csv.",
+                    handoffUnsupportedExt: "Formato non supportato. Trascina un file .txt.",
                     handoffPersistWarn: "Impossibile salvare il file temporaneo nello storage del browser.",
                     quickAccess: "Accesso Rapido",
                     clearRecents: "Pulisci recenti",
@@ -1757,7 +1762,7 @@
                 de: {
                     appTitle: "Alarm-Snapshot-Analysator",
                     dragTitle: "Snapshot-Datei zur Analyse ablegen",
-                    dragDesc: "AlarmSnapshot.txt, .log oder .csv ablegen und Siemens-Steuerung wählen.",
+                    dragDesc: "AlarmSnapshot.txt ablegen und Siemens-Steuerung wählen.",
                     searchPlaceholder: "Systeme suchen...",
                     clearSearch: "Suche löschen",
                     toolbarAria: "Steuerungsfilter und Ansichtsoptionen",
@@ -1772,7 +1777,7 @@
                     handoffClear: "Entfernen",
                     handoffClearedToast: "Bereitgestellte Datei entfernt",
                     handoffStagedToast: "Datei zur Analyse bereitgestellt",
-                    handoffUnsupportedExt: "Nicht unterstütztes Dateiformat. Bitte .txt, .log oder .csv ablegen.",
+                    handoffUnsupportedExt: "Nicht unterstütztes Dateiformat. Bitte eine .txt-Datei ablegen.",
                     handoffPersistWarn: "Datei konnte nicht im Browser-Speicher abgelegt werden.",
                     quickAccess: "Schnellzugriff",
                     clearRecents: "Verlauf löschen",
@@ -1809,7 +1814,7 @@
                 fr: {
                     appTitle: "Analyseur d'Alarmes",
                     dragTitle: "Déposez le fichier snapshot à analyser",
-                    dragDesc: "Préparez AlarmSnapshot.txt, .log ou .csv puis sélectionnez le régulateur Siemens.",
+                    dragDesc: "Préparez AlarmSnapshot.txt puis sélectionnez le régulateur Siemens.",
                     searchPlaceholder: "Chercher systèmes...",
                     clearSearch: "Effacer la recherche",
                     toolbarAria: "Filtres de systèmes et options d'affichage",
@@ -1824,7 +1829,7 @@
                     handoffClear: "Retirer",
                     handoffClearedToast: "Fichier retiré de l'attente",
                     handoffStagedToast: "Fichier prêt pour l'analyse",
-                    handoffUnsupportedExt: "Format non pris en charge. Déposez un fichier .txt, .log ou .csv.",
+                    handoffUnsupportedExt: "Format non pris en charge. Déposez un fichier .txt.",
                     handoffPersistWarn: "Impossible de mémoriser le fichier dans le navigateur.",
                     quickAccess: "Accès Rapide",
                     clearRecents: "Effacer récents",
@@ -1861,7 +1866,7 @@
                 es: {
                     appTitle: "Analizador de Alarmas",
                     dragTitle: "Suelte el archivo snapshot para analizar",
-                    dragDesc: "Prepare AlarmSnapshot.txt, .log o .csv y seleccione el controlador Siemens.",
+                    dragDesc: "Prepare AlarmSnapshot.txt y seleccione el controlador Siemens.",
                     searchPlaceholder: "Buscar sistemas...",
                     clearSearch: "Limpiar búsqueda",
                     toolbarAria: "Filtros del sistema de control y opciones de vista",
@@ -1876,7 +1881,7 @@
                     handoffClear: "Quitar",
                     handoffClearedToast: "Archivo retirado",
                     handoffStagedToast: "Archivo listo para analizar",
-                    handoffUnsupportedExt: "Tipo de archivo no compatible. Suelte .txt, .log o .csv.",
+                    handoffUnsupportedExt: "Tipo de archivo no compatible. Suelte un archivo .txt.",
                     handoffPersistWarn: "No se pudo guardar el archivo en el almacenamiento del navegador.",
                     quickAccess: "Acceso Rápido",
                     clearRecents: "Limpiar recientes",
@@ -1913,7 +1918,7 @@
                 zh: {
                     appTitle: "警报快照分析仪",
                     dragTitle: "拖放警报快照文件以进行分析",
-                    dragDesc: "暂存 AlarmSnapshot.txt、.log 或 .csv 文件并选择目标西门子控制器。",
+                    dragDesc: "暂存 AlarmSnapshot.txt 并选择目标西门子控制器。",
                     searchPlaceholder: "搜索控制系统...",
                     clearSearch: "清除搜索",
                     toolbarAria: "控制系统筛选和视图选项",
@@ -1928,7 +1933,7 @@
                     handoffClear: "清除",
                     handoffClearedToast: "已清除暂存文件",
                     handoffStagedToast: "文件已暂存，准备分析",
-                    handoffUnsupportedExt: "不支持的文件格式，请拖入 .txt、.log 或 .csv 文件。",
+                    handoffUnsupportedExt: "不支持的文件格式，请拖入 .txt 文件。",
                     handoffPersistWarn: "无法将暂存文件保存到浏览器存储。",
                     quickAccess: "快速访问",
                     clearRecents: "清除最近使用",
@@ -1965,7 +1970,7 @@
                 pt: {
                     appTitle: "Analisador de Alarmes",
                     dragTitle: "Largue o ficheiro snapshot para analisar",
-                    dragDesc: "Prepare AlarmSnapshot.txt, .log ou .csv e escolha o controlador Siemens.",
+                    dragDesc: "Prepare AlarmSnapshot.txt e escolha o controlador Siemens.",
                     searchPlaceholder: "Procurar sistemas...",
                     clearSearch: "Limpar pesquisa",
                     toolbarAria: "Filtros de sistemas e opções de vista",
@@ -1980,7 +1985,7 @@
                     handoffClear: "Limpar",
                     handoffClearedToast: "Ficheiro removido",
                     handoffStagedToast: "Ficheiro pronto para análise",
-                    handoffUnsupportedExt: "Tipo não suportado. Largue .txt, .log ou .csv.",
+                    handoffUnsupportedExt: "Tipo não suportado. Largue um ficheiro .txt.",
                     handoffPersistWarn: "Não foi possível guardar o ficheiro no navegador.",
                     quickAccess: "Acesso Rápido",
                     clearRecents: "Limpar recentes",
@@ -2017,7 +2022,7 @@
                 ru: {
                     appTitle: "Анализатор снимков аварий",
                     dragTitle: "Перетащите файл снимка для анализа",
-                    dragDesc: "Подготовьте AlarmSnapshot.txt, .log или .csv и выберите контроллер Siemens.",
+                    dragDesc: "Подготовьте AlarmSnapshot.txt и выберите контроллер Siemens.",
                     searchPlaceholder: "Поиск систем...",
                     clearSearch: "Очистить поиск",
                     toolbarAria: "Фильтры систем и режим отображения",
@@ -2032,7 +2037,7 @@
                     handoffClear: "Очистить",
                     handoffClearedToast: "Файл удалён из ожидания",
                     handoffStagedToast: "Файл подготовлен к анализу",
-                    handoffUnsupportedExt: "Неподдерживаемый формат. Используйте .txt, .log или .csv.",
+                    handoffUnsupportedExt: "Неподдерживаемый формат. Используйте файл .txt.",
                     handoffPersistWarn: "Не удалось сохранить файл в хранилище браузера.",
                     quickAccess: "Быстрый доступ",
                     clearRecents: "Очистить недавние",
@@ -2071,7 +2076,7 @@
                 ja: {
                     appTitle: "アラームスナップショット分析",
                     dragTitle: "スナップショットファイルをドロップして分析",
-                    dragDesc: "AlarmSnapshot.txt、.log または .csv を読み込んで対象の Siemens 制御を選択してください。",
+                    dragDesc: "AlarmSnapshot.txt を読み込んで対象の Siemens 制御を選択してください。",
                     searchPlaceholder: "システムを検索...",
                     clearSearch: "検索をクリア",
                     toolbarAria: "制御システムフィルターと表示オプション",
@@ -2086,7 +2091,7 @@
                     handoffClear: "クリア",
                     handoffClearedToast: "準備ファイルをクリアしました",
                     handoffStagedToast: "分析の準備ができました",
-                    handoffUnsupportedExt: "非対応の形式です。.txt、.log または .csv をドロップしてください。",
+                    handoffUnsupportedExt: "非対応の形式です。.txt ファイルをドロップしてください。",
                     handoffPersistWarn: "ブラウザストレージにファイルを保存できませんでした。",
                     quickAccess: "クイックアクセス",
                     clearRecents: "履歴をクリア",
@@ -2123,7 +2128,7 @@
                 ko: {
                     appTitle: "알람 스냅샷 분석기",
                     dragTitle: "분석할 스냅샷 파일을 놓으세요",
-                    dragDesc: "AlarmSnapshot.txt, .log 또는 .csv 파일을 준비하고 대상 Siemens 제어기를 선택하세요.",
+                    dragDesc: "AlarmSnapshot.txt 파일을 준비하고 대상 Siemens 제어기를 선택하세요.",
                     searchPlaceholder: "시스템 검색...",
                     clearSearch: "검색 지우기",
                     toolbarAria: "제어 시스템 필터 및 보기 옵션",
@@ -2138,7 +2143,7 @@
                     handoffClear: "지우기",
                     handoffClearedToast: "준비된 파일을 지웠습니다",
                     handoffStagedToast: "분석 준비 완료",
-                    handoffUnsupportedExt: "지원하지 않는 형식입니다. .txt, .log 또는 .csv 파일을 놓으세요.",
+                    handoffUnsupportedExt: "지원하지 않는 형식입니다. .txt 파일을 놓으세요.",
                     handoffPersistWarn: "브라우저 저장소에 파일을 저장할 수 없습니다.",
                     quickAccess: "빠른 액세스",
                     clearRecents: "최근 항목 지우기",
@@ -2175,7 +2180,7 @@
                 tr: {
                     appTitle: "Alarm Anlık Görüntü Analizörü",
                     dragTitle: "Analiz için anlık görüntü dosyasını bırakın",
-                    dragDesc: "AlarmSnapshot.txt, .log veya .csv dosyasını hazırlayın ve hedef Siemens kontrolörünü seçin.",
+                    dragDesc: "AlarmSnapshot.txt dosyasını hazırlayın ve hedef Siemens kontrolörünü seçin.",
                     searchPlaceholder: "Sistemlerde ara...",
                     clearSearch: "Aramayı temizle",
                     toolbarAria: "Kontrol sistemi filtreleri ve görünüm seçenekleri",
@@ -2190,7 +2195,7 @@
                     handoffClear: "Temizle",
                     handoffClearedToast: "Hazırlanan dosya temizlendi",
                     handoffStagedToast: "Dosya analize hazır",
-                    handoffUnsupportedExt: "Desteklenmeyen dosya türü. .txt, .log veya .csv bırakın.",
+                    handoffUnsupportedExt: "Desteklenmeyen dosya türü. Bir .txt dosyası bırakın.",
                     handoffPersistWarn: "Dosya tarayıcı depolamasına kaydedilemedi.",
                     quickAccess: "Hızlı Erişim",
                     clearRecents: "Son kullanılanları temizle",
@@ -2227,7 +2232,7 @@
                 pl: {
                     appTitle: "Analizator Zrzutów Alarmów",
                     dragTitle: "Upuść plik zrzutu do analizy",
-                    dragDesc: "Przygotuj AlarmSnapshot.txt, .log lub .csv i wybierz docelowy sterownik Siemens.",
+                    dragDesc: "Przygotuj AlarmSnapshot.txt i wybierz docelowy sterownik Siemens.",
                     searchPlaceholder: "Szukaj systemów...",
                     clearSearch: "Wyczyść wyszukiwanie",
                     toolbarAria: "Filtry systemów i opcje widoku",
@@ -2242,7 +2247,7 @@
                     handoffClear: "Usuń",
                     handoffClearedToast: "Usunięto przygotowany plik",
                     handoffStagedToast: "Plik gotowy do analizy",
-                    handoffUnsupportedExt: "Nieobsługiwany typ pliku. Upuść .txt, .log lub .csv.",
+                    handoffUnsupportedExt: "Nieobsługiwany typ pliku. Upuść plik .txt.",
                     handoffPersistWarn: "Nie udało się zapisać pliku w pamięci przeglądarki.",
                     quickAccess: "Szybki dostęp",
                     clearRecents: "Wyczyść ostatnie",
@@ -2281,7 +2286,7 @@
                 nl: {
                     appTitle: "Alarmsnapshot-analyser",
                     dragTitle: "Sleep snapshotbestand om te analyseren",
-                    dragDesc: "Zet AlarmSnapshot.txt, .log of .csv klaar en kies het Siemens-besturingssysteem.",
+                    dragDesc: "Zet AlarmSnapshot.txt klaar en kies het Siemens-besturingssysteem.",
                     searchPlaceholder: "Zoek systemen...",
                     clearSearch: "Zoekopdracht wissen",
                     toolbarAria: "Systeemfilters en weergaveopties",
@@ -2296,7 +2301,7 @@
                     handoffClear: "Wissen",
                     handoffClearedToast: "Klaargezet bestand gewist",
                     handoffStagedToast: "Bestand klaargezet voor analyse",
-                    handoffUnsupportedExt: "Niet-ondersteund bestandstype. Sleep een .txt, .log of .csv.",
+                    handoffUnsupportedExt: "Niet-ondersteund bestandstype. Sleep een .txt-bestand.",
                     handoffPersistWarn: "Kan bestand niet opslaan in browseropslag.",
                     quickAccess: "Snelle toegang",
                     clearRecents: "Recente wissen",
@@ -2333,7 +2338,7 @@
                 sv: {
                     appTitle: "Larmögonblicksanalysator",
                     dragTitle: "Släpp ögonblicksfil för att analysera",
-                    dragDesc: "Förbered AlarmSnapshot.txt, .log eller .csv och välj rätt Siemens-styrsystem.",
+                    dragDesc: "Förbered AlarmSnapshot.txt och välj rätt Siemens-styrsystem.",
                     searchPlaceholder: "Sök system...",
                     clearSearch: "Rensa sökning",
                     toolbarAria: "Systemfilter och visningsalternativ",
@@ -2348,7 +2353,7 @@
                     handoffClear: "Rensa",
                     handoffClearedToast: "Förberedd fil rensad",
                     handoffStagedToast: "Fil förberedd för analys",
-                    handoffUnsupportedExt: "Filtypen stöds inte. Släpp en .txt, .log eller .csv.",
+                    handoffUnsupportedExt: "Filtypen stöds inte. Släpp en .txt-fil.",
                     handoffPersistWarn: "Kunde inte spara filen i webbläsarens lagring.",
                     quickAccess: "Snabbåtkomst",
                     clearRecents: "Rensa senaste",
@@ -2385,7 +2390,7 @@
                 da: {
                     appTitle: "Alarmsnapshot-analysator",
                     dragTitle: "Slip snapshot-fil for at analysere",
-                    dragDesc: "Klargør AlarmSnapshot.txt, .log eller .csv, og vælg mål-Siemens-styresystemet.",
+                    dragDesc: "Klargør AlarmSnapshot.txt, og vælg mål-Siemens-styresystemet.",
                     searchPlaceholder: "Søg systemer...",
                     clearSearch: "Ryd søgning",
                     toolbarAria: "Styresystemfiltre og visningsindstillinger",
@@ -2400,7 +2405,7 @@
                     handoffClear: "Ryd",
                     handoffClearedToast: "Klargjort fil ryddet",
                     handoffStagedToast: "Fil klargjort til analyse",
-                    handoffUnsupportedExt: "Ikke-understøttet filtype. Slip .txt, .log eller .csv.",
+                    handoffUnsupportedExt: "Ikke-understøttet filtype. Slip en .txt-fil.",
                     handoffPersistWarn: "Kunne ikke gemme filen i browserlageret.",
                     quickAccess: "Hurtig adgang",
                     clearRecents: "Ryd seneste",
@@ -2437,7 +2442,7 @@
                 fi: {
                     appTitle: "Hälytystilannekuva-analysaattori",
                     dragTitle: "Pudota tilannekuvatiedosto analysoitavaksi",
-                    dragDesc: "Valmistele AlarmSnapshot.txt, .log tai .csv ja valitse kohde-Siemens-ohjain.",
+                    dragDesc: "Valmistele AlarmSnapshot.txt ja valitse kohde-Siemens-ohjain.",
                     searchPlaceholder: "Etsi järjestelmiä...",
                     clearSearch: "Tyhjennä haku",
                     toolbarAria: "Ohjausjärjestelmien suodattimet ja näkymä",
@@ -2452,7 +2457,7 @@
                     handoffClear: "Tyhjennä",
                     handoffClearedToast: "Valmisteltu tiedosto poistettu",
                     handoffStagedToast: "Tiedosto valmiina analyysiin",
-                    handoffUnsupportedExt: "Tiedostotyyppiä ei tueta. Pudota .txt, .log tai .csv.",
+                    handoffUnsupportedExt: "Tiedostotyyppiä ei tueta. Pudota .txt-tiedosto.",
                     handoffPersistWarn: "Tiedoston tallentaminen selaimen muistiin epäonnistui.",
                     quickAccess: "Pikakäyttö",
                     clearRecents: "Tyhjennä viimeisimmät",
@@ -2528,7 +2533,7 @@
                     uiConfig: {
                         defaultView: "grouped",
                         maxRecents: 4,
-                        acceptedDropExts: [".txt", ".log", ".csv"]
+                        acceptedDropExts: [".txt"]
                     },
                     categories: [
                         { id: "air", order: 1, tone: "blue", icon: "air", i18nKey: "catAir", titleKey: "catAirTitle" },
@@ -3628,7 +3633,7 @@
             function getAllowedDropExts() {
                 var list = Array.isArray(uiConfig.acceptedDropExts) && uiConfig.acceptedDropExts.length
                     ? uiConfig.acceptedDropExts
-                    : [".txt", ".log", ".csv"];
+                    : [".txt"];
                 return list.map(function (e) { return String(e || "").toLowerCase(); });
             }
 
@@ -3640,9 +3645,9 @@
                 if (!record || !record.blob) {
                     return { valid: false, reason: "missing" };
                 }
-                var rawName = String(record.name || (record.blob && record.blob.name) || "");
-                var ext = String(record.ext || getFileExtension(rawName)).toLowerCase();
-                if (!isAcceptedSnapshotExt(ext)) {
+                var rawName = String(record.name || "");
+                var ext = getFileExtension(rawName);
+                if (ext !== ".txt" || (record.ext !== undefined && String(record.ext).toLowerCase() !== ".txt")) {
                     return { valid: false, reason: "unsupported" };
                 }
                 var size = typeof record.size === "number"

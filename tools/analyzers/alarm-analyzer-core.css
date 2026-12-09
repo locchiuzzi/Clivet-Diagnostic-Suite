@@ -1,0 +1,4434 @@
+/* ============================================================================
+ * CLIVET DIAGNOSTIC SUITE — ALARM SNAPSHOT ANALYZER CORE STYLESHEET
+ * File: tools/analyzers/alarm-analyzer-core.css
+ * 100% Offline, Zero-CDN, Vanilla CSS on shared/clivet-shell.css Tokens
+ * Apple HIG (macOS Sequoia / iPadOS 18), 120Hz+ GPU Compositor Motion
+ * ============================================================================ */
+
+/* === 1. ANALYZER SEMANTIC TOKENS (LIGHT / DARK) === */
+:root {
+    --ana-indigo: #5856D6;
+    --ana-indigo-bg: rgba(88, 86, 214, 0.11);
+    --ana-indigo-fg: #4338CA;
+    --ana-indigo-ring: rgba(88, 86, 214, 0.24);
+
+    --ana-orange: #FF6B22;
+    --ana-orange-bg: rgba(255, 107, 34, 0.11);
+    --ana-orange-fg: #B84209;
+    --ana-orange-ring: rgba(255, 107, 34, 0.26);
+
+    --ana-emerald: #34C759;
+    --ana-emerald-bg: rgba(52, 199, 89, 0.12);
+    --ana-emerald-fg: #1E7E34;
+
+    --ana-surface-hover: rgba(118, 118, 128, 0.065);
+    --ana-surface-active: rgba(118, 118, 128, 0.12);
+
+    --ana-simult-bg: rgba(255, 149, 0, 0.055);
+    --ana-simult-header-bg: rgba(255, 149, 0, 0.095);
+    --ana-simult-hover: rgba(255, 149, 0, 0.13);
+    --ana-simult-border: rgba(255, 149, 0, 0.26);
+
+    --ana-hl-bg: rgba(255, 214, 10, 0.42);
+    --ana-hl-fg: #1D1D1F;
+    --ana-hl-active-bg: #FFCC00;
+    --ana-hl-active-fg: #1D1D1F;
+    --ana-hl-active-ring: #D97706;
+
+    --ana-backdrop: rgba(0, 0, 0, 0.42);
+    --ana-input-bg: #FFFFFF;
+    --ana-input-border: rgba(0, 0, 0, 0.14);
+
+    --ana-viz-bg: rgba(29, 29, 31, 0.94);
+    --ana-viz-fg: #FFFFFF;
+    --ana-viz-sub: rgba(255, 255, 255, 0.78);
+    --ana-viz-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.36), 0 2px 6px rgba(0, 0, 0, 0.14);
+
+    --ana-interp-line: rgba(29, 29, 31, 0.30);
+    --ana-interp-line-hover: rgba(0, 122, 255, 0.65);
+    --ana-interp-hover-bg: rgba(0, 122, 255, 0.085);
+
+    --ana-sem-bg: rgba(28, 28, 31, 0.94);
+    --ana-sem-border: rgba(255, 255, 255, 0.12);
+    --ana-sem-fg: #FFFFFF;
+    --ana-sem-raw-bg: rgba(255, 255, 255, 0.09);
+    --ana-sem-raw-fg: rgba(255, 255, 255, 0.88);
+    --ana-sem-badge-bg: rgba(255, 255, 255, 0.16);
+    --ana-sem-badge-fg: rgba(255, 255, 255, 0.92);
+    --ana-sem-en-bg: rgba(10, 132, 255, 0.28);
+    --ana-sem-en-fg: #93C5FD;
+    --ana-sem-shadow: 0 16px 38px -8px rgba(0, 0, 0, 0.42), 0 3px 8px rgba(0, 0, 0, 0.16);
+}
+
+html.dark {
+    --ana-indigo: #5E5CE6;
+    --ana-indigo-bg: rgba(94, 92, 230, 0.20);
+    --ana-indigo-fg: #A5B4FC;
+    --ana-indigo-ring: rgba(94, 92, 230, 0.36);
+
+    --ana-orange: #FF7A38;
+    --ana-orange-bg: rgba(255, 122, 56, 0.18);
+    --ana-orange-fg: #FDBA74;
+    --ana-orange-ring: rgba(255, 122, 56, 0.34);
+
+    --ana-emerald: #30D158;
+    --ana-emerald-bg: rgba(48, 209, 88, 0.18);
+    --ana-emerald-fg: #6EE7B7;
+
+    --ana-surface-hover: rgba(255, 255, 255, 0.055);
+    --ana-surface-active: rgba(255, 255, 255, 0.10);
+
+    --ana-simult-bg: rgba(255, 159, 10, 0.065);
+    --ana-simult-header-bg: rgba(255, 159, 10, 0.115);
+    --ana-simult-hover: rgba(255, 159, 10, 0.17);
+    --ana-simult-border: rgba(255, 159, 10, 0.28);
+
+    --ana-hl-bg: rgba(255, 214, 10, 0.34);
+    --ana-hl-fg: #FFFFFF;
+    --ana-hl-active-bg: #FFB340;
+    --ana-hl-active-fg: #1D1D1F;
+    --ana-hl-active-ring: #FF9F0A;
+
+    --ana-backdrop: rgba(0, 0, 0, 0.62);
+    --ana-input-bg: #2C2C2E;
+    --ana-input-border: rgba(255, 255, 255, 0.14);
+
+    --ana-viz-bg: rgba(242, 242, 247, 0.96);
+    --ana-viz-fg: #1D1D1F;
+    --ana-viz-sub: rgba(29, 29, 31, 0.72);
+    --ana-viz-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.62), 0 2px 6px rgba(0, 0, 0, 0.36);
+
+    --ana-interp-line: rgba(245, 245, 247, 0.32);
+    --ana-interp-line-hover: rgba(10, 132, 255, 0.72);
+    --ana-interp-hover-bg: rgba(10, 132, 255, 0.16);
+
+    --ana-sem-bg: rgba(38, 38, 42, 0.96);
+    --ana-sem-border: rgba(255, 255, 255, 0.16);
+    --ana-sem-fg: #F5F5F7;
+    --ana-sem-raw-bg: rgba(0, 0, 0, 0.34);
+    --ana-sem-raw-fg: rgba(245, 245, 247, 0.88);
+    --ana-sem-badge-bg: rgba(255, 255, 255, 0.14);
+    --ana-sem-badge-fg: rgba(245, 245, 247, 0.92);
+    --ana-sem-en-bg: rgba(10, 132, 255, 0.30);
+    --ana-sem-en-fg: #BFDBFE;
+    --ana-sem-shadow: 0 20px 44px -8px rgba(0, 0, 0, 0.76), 0 4px 10px rgba(0, 0, 0, 0.42);
+}
+
+/* === 2. FULL-BLEED MAIN SHELL & GPU VIEW LAYERS (1:1 SWRBC-FLASHER.HTML) === */
+.ana-main {
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+}
+
+.view-layer {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
+    transition: opacity 240ms var(--smooth-easing), transform 300ms var(--spring-easing);
+}
+
+.view-hidden {
+    display: none !important;
+}
+
+.view-active {
+    opacity: 1;
+    position: relative;
+    z-index: 10;
+    visibility: visible;
+    transform: none;
+}
+
+.view-pre-next {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+}
+
+.view-pre-prev {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+}
+
+.view-leaving {
+    position: absolute !important;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale3d(0.985, 0.985, 1);
+}
+
+.ana-noscript-banner {
+    margin: 0.875rem max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
+    padding: 10px 14px;
+    border-radius: 12px;
+    background-color: var(--btn-amber-bg);
+    color: var(--btn-amber-fg);
+    box-shadow: inset 0 0 0 1px var(--btn-amber-ring);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.ana-dropzone-host {
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* === 3. WORKSPACE TOOLBAR (SEGMENTED TABS + DOCUMENT SWITCHER + ACTIONS) === */
+.ana-toolbar-wrap {
+    flex: none;
+    width: 100%;
+    user-select: none;
+    border-bottom: var(--hairline) solid var(--header-border);
+    background-color: var(--bg-page);
+}
+
+.ana-toolbar {
+    container-type: inline-size;
+    max-width: 1600px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0.625rem max(1rem, env(safe-area-inset-right)) 0.625rem max(1rem, env(safe-area-inset-left));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 10px;
+}
+
+@media (min-width: 768px) {
+    .ana-toolbar {
+        padding: 0.6875rem max(1.5rem, env(safe-area-inset-right)) 0.6875rem max(1.5rem, env(safe-area-inset-left));
+        flex-wrap: nowrap;
+        gap: 10px 12px;
+    }
+}
+
+.ana-seg-btn {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 7px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: color 150ms var(--smooth-easing), background-color 150ms var(--smooth-easing), box-shadow 150ms var(--smooth-easing);
+}
+
+.ana-seg-btn:hover {
+    color: var(--text-primary);
+}
+
+.ana-seg-btn[aria-selected="true"] {
+    color: var(--text-primary);
+    background: var(--seg-active-bg);
+    box-shadow: var(--seg-active-shadow);
+}
+
+.segmented-track.seg-js-ready .ana-seg-btn {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.segmented-track .ana-seg-btn:focus-visible {
+    outline-offset: 0;
+}
+
+.ana-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 9999px;
+    background-color: var(--badge-neutral-bg);
+    color: var(--text-muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.ana-seg-btn[aria-selected="true"] .ana-tab-count {
+    background-color: var(--btn-tint-bg);
+    color: var(--btn-tint-fg);
+}
+
+.ana-toolbar-tabs {
+    order: 1;
+    flex-shrink: 0;
+}
+
+.ana-toolbar-btns {
+    order: 2;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.ana-shelf-group {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: 100%;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    border-radius: 9px;
+    background-color: var(--btn-sec-bg);
+    box-shadow: inset 0 0 0 var(--hairline) var(--btn-sec-ring);
+}
+
+@media (min-width: 768px) {
+    .ana-toolbar-tabs {
+        order: 0;
+    }
+
+    .ana-shelf-group {
+        order: 0;
+        margin-left: auto;
+        flex: 0 1 auto;
+        max-width: min(440px, 42cqw);
+    }
+
+    .ana-shelf-trigger {
+        flex: 1 1 auto;
+    }
+
+    .ana-shelf-name {
+        flex: 0 1 auto;
+    }
+
+    .ana-toolbar-btns {
+        order: 0;
+        margin-left: 0;
+    }
+}
+
+.ana-shelf-trigger {
+    flex: 1 1 0%;
+    min-width: 0;
+    height: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 10px;
+    border-radius: 9px 0 0 9px;
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    text-align: left;
+    transition: background-color 150ms var(--smooth-easing), color 150ms var(--smooth-easing);
+}
+
+.ana-shelf-group:has(.ana-shelf-stepper.hidden) .ana-shelf-trigger {
+    border-radius: 9px;
+}
+
+.ana-shelf-trigger:hover {
+    background-color: var(--btn-sec-bg-hover);
+    color: var(--text-primary);
+}
+
+.ana-shelf-trigger:active {
+    background-color: var(--ana-surface-active);
+}
+
+.ana-shelf-trigger:focus-visible {
+    outline-offset: -2px;
+    z-index: 1;
+}
+
+.ana-shelf-trigger-icon {
+    width: 15px;
+    height: 15px;
+    color: var(--hig-blue);
+    flex-shrink: 0;
+    display: block;
+}
+
+.ana-shelf-name {
+    flex: 1 1 0%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 550;
+    color: var(--text-primary);
+}
+
+.ana-shelf-name.is-slide-next {
+    will-change: transform, opacity;
+    animation: anaChipNext 340ms var(--spring-easing) both;
+}
+
+.ana-shelf-name.is-slide-prev {
+    will-change: transform, opacity;
+    animation: anaChipPrev 340ms var(--spring-easing) both;
+}
+
+@keyframes anaChipNext {
+    from {
+        opacity: 0;
+        transform: translate3d(14px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes anaChipPrev {
+    from {
+        opacity: 0;
+        transform: translate3d(-14px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.ana-shelf-badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    color: var(--text-muted);
+    white-space: nowrap;
+    transition: background-color 180ms var(--smooth-easing), color 180ms var(--smooth-easing);
+}
+
+.ana-shelf-badge.is-multi {
+    padding: 0 7px;
+    background-color: var(--btn-tint-bg);
+    color: var(--btn-tint-fg);
+    box-shadow: inset 0 0 0 1px var(--btn-tint-ring);
+}
+
+.ana-shelf-badge.is-bump {
+    animation: anaBadgeBump 340ms var(--hig-spring-snappy) both;
+}
+
+@keyframes anaBadgeBump {
+    0% {
+        transform: scale3d(1, 1, 1);
+    }
+    45% {
+        transform: scale3d(1.16, 1.16, 1);
+    }
+    100% {
+        transform: scale3d(1, 1, 1);
+    }
+}
+
+.ana-shelf-chevron {
+    width: 13px;
+    height: 13px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    opacity: 0.78;
+    display: block;
+}
+
+.ana-shelf-stepper {
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+    border-left: var(--hairline) solid var(--divider-hairline);
+    flex-shrink: 0;
+}
+
+.ana-shelf-step-btn {
+    width: 30px;
+    height: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    transition: background-color 140ms ease, color 140ms ease, transform 150ms var(--hig-spring-snappy);
+}
+
+.ana-shelf-step-btn + .ana-shelf-step-btn {
+    border-left: var(--hairline) solid var(--divider-hairline);
+    border-radius: 0 9px 9px 0;
+}
+
+.ana-shelf-step-btn:hover {
+    background-color: var(--btn-sec-bg-hover);
+    color: var(--text-primary);
+}
+
+.ana-shelf-step-btn:active {
+    transform: scale3d(0.9, 0.9, 1);
+}
+
+.ana-shelf-step-btn:focus-visible {
+    outline-offset: -2px;
+    z-index: 1;
+}
+
+.ana-shelf-step-btn svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+}
+
+.ana-toolbar-btn {
+    width: 34px;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.ana-toolbar-btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.ana-toolbar-btn-label {
+    display: none;
+}
+
+@media (min-width: 640px) {
+    .ana-toolbar-btn {
+        width: auto;
+        padding: 0 13px;
+    }
+
+    .ana-toolbar-btn-label {
+        display: inline;
+    }
+}
+
+.ana-raw-toggle-btn {
+    width: auto;
+    padding: 0 10px;
+    gap: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+}
+
+.ana-raw-toggle-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: var(--text-muted);
+    opacity: 0.55;
+    flex-shrink: 0;
+    transition: background-color 150ms var(--smooth-easing), opacity 150ms var(--smooth-easing), box-shadow 180ms var(--smooth-easing);
+}
+
+.ana-raw-toggle-btn[aria-pressed="true"] {
+    background-color: var(--btn-amber-bg);
+    color: var(--btn-amber-fg);
+    box-shadow: inset 0 0 0 1px var(--btn-amber-ring);
+}
+
+.ana-raw-toggle-btn[aria-pressed="true"]:hover {
+    background-color: var(--btn-amber-bg-hover);
+    color: var(--btn-amber-fg);
+}
+
+.ana-raw-toggle-btn[aria-pressed="true"] .ana-raw-toggle-dot {
+    background-color: var(--hig-amber);
+    opacity: 1;
+    box-shadow: 0 0 0 3px var(--btn-amber-bg-hover);
+}
+
+/* === 4. TAB PANELS & ORGANIC GPU BOOK-PAGE STAGE (120HZ+) === */
+.ana-workspace-stage {
+    position: relative;
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.ana-tab-panel {
+    position: relative;
+    display: none;
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    contain: layout style;
+}
+
+.ana-tab-panel.is-active {
+    display: block;
+}
+
+.ana-tab-panel.is-tab-entering {
+    animation: anaTabIn 220ms var(--hig-spring-soft) both;
+}
+
+@keyframes anaTabIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.ana-page-ghost {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    background-color: var(--bg-page);
+    contain: layout style paint;
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+}
+
+.ana-page-ghost-viewport {
+    width: 100%;
+    min-height: 100%;
+}
+
+.ana-page-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-color: rgba(0, 0, 0, 0.11);
+    opacity: 0;
+    z-index: 40;
+}
+
+html.dark .ana-page-scrim {
+    background-color: rgba(0, 0, 0, 0.34);
+}
+
+.ana-tab-panel.is-page-animating {
+    background-color: var(--bg-page);
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+}
+
+/* Avanti (>): nuovo foglio entra sopra da destra con ombra auto-uscente; vecchio foglio arretra sotto */
+.ana-page-enter-next {
+    z-index: 20;
+    box-shadow: -24px 0 32px -12px rgba(0, 0, 0, 0.22);
+    animation: anaBookEnterNext 440ms var(--spring-easing) both;
+}
+
+html.dark .ana-page-enter-next {
+    box-shadow: -24px 0 32px -12px rgba(0, 0, 0, 0.65);
+}
+
+.ana-page-leave-next {
+    z-index: 10;
+    transform-origin: 40% 50%;
+    animation: anaBookLeaveNext 440ms var(--spring-easing) both;
+}
+
+.ana-page-leave-next .ana-page-scrim {
+    animation: anaBookScrimIn 440ms var(--spring-easing) both;
+}
+
+/* Indietro (<): speculare a (>), nuovo foglio entra sopra da sinistra a scala pura 1:1; vecchio arretra sotto a destra */
+.ana-page-enter-prev {
+    z-index: 20;
+    box-shadow: 24px 0 32px -12px rgba(0, 0, 0, 0.22);
+    animation: anaBookEnterPrev 440ms var(--spring-easing) both;
+}
+
+html.dark .ana-page-enter-prev {
+    box-shadow: 24px 0 32px -12px rgba(0, 0, 0, 0.65);
+}
+
+.ana-page-leave-prev {
+    z-index: 10;
+    transform-origin: 60% 50%;
+    animation: anaBookLeavePrev 440ms var(--spring-easing) both;
+}
+
+.ana-page-leave-prev .ana-page-scrim {
+    animation: anaBookScrimIn 440ms var(--spring-easing) both;
+}
+
+@keyframes anaBookEnterNext {
+    0% {
+        opacity: 0.22;
+        transform: translate3d(38%, 0, 0);
+    }
+    24% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes anaBookLeaveNext {
+    0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(-10%, 0, 0) scale3d(0.968, 0.968, 1);
+    }
+}
+
+@keyframes anaBookEnterPrev {
+    0% {
+        opacity: 0.22;
+        transform: translate3d(-38%, 0, 0);
+    }
+    24% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes anaBookLeavePrev {
+    0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(10%, 0, 0) scale3d(0.968, 0.968, 1);
+    }
+}
+
+@keyframes anaBookScrimIn {
+    0% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+.ana-dash-stack {
+    max-width: 1600px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0.875rem max(1rem, env(safe-area-inset-right)) max(3.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.ana-log-stack {
+    max-width: 1600px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 max(1rem, env(safe-area-inset-right)) max(3.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+}
+
+@media (min-width: 768px) {
+    .ana-dash-stack {
+        padding: 1rem max(1.5rem, env(safe-area-inset-right)) max(3.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+    }
+
+    .ana-log-stack {
+        padding: 0 max(1.5rem, env(safe-area-inset-right)) max(3.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+    }
+}
+
+/* === 5. SHARED SMALL CONTROLS (INFO ICON, ACTION ICON BUTTON, RESIZE HANDLE) === */
+.ana-info-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    transition: color 140ms var(--smooth-easing), background-color 140ms var(--smooth-easing), transform 160ms var(--hig-spring-snappy);
+}
+
+.ana-info-btn:hover {
+    color: var(--hig-blue);
+    background-color: var(--btn-tint-bg);
+}
+
+.ana-info-btn:active {
+    transform: scale3d(0.92, 0.92, 1);
+}
+
+.ana-info-btn svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+}
+
+.ana-icon-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    transition: color 150ms var(--smooth-easing), background-color 150ms var(--smooth-easing), transform 160ms var(--hig-spring-snappy);
+}
+
+.ana-icon-action-btn:hover {
+    color: var(--btn-tint-fg);
+    background-color: var(--btn-tint-bg);
+}
+
+.ana-icon-action-btn:active {
+    transform: scale3d(0.92, 0.92, 1);
+}
+
+.ana-icon-action-btn svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+}
+
+.ana-icon-action-btn.is-amber {
+    color: var(--btn-amber-fg);
+}
+
+.ana-icon-action-btn.is-amber:hover {
+    background-color: var(--btn-amber-bg-hover);
+    color: var(--btn-amber-fg);
+}
+
+.dynamic-list {
+    max-height: var(--list-max-h, 220px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    contain: content;
+}
+
+.resize-handle {
+    width: 100%;
+    height: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--btn-sec-bg);
+    border-top: var(--hairline) solid var(--border-subtle);
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+    transition: background-color 150ms ease;
+}
+
+.resize-handle:hover {
+    background-color: var(--btn-sec-bg-hover);
+}
+
+.resize-handle-bar {
+    width: 34px;
+    height: 4px;
+    border-radius: 9999px;
+    background-color: var(--text-muted);
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+@media (pointer: coarse) {
+    .resize-handle {
+        height: 22px;
+    }
+}
+
+/* === 6. KPI STRIP === */
+.ana-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+@media (min-width: 1024px) {
+    .ana-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+
+.ana-kpi-card {
+    padding: 13px 15px;
+    min-width: 0;
+}
+
+.ana-kpi-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    user-select: none;
+}
+
+.ana-kpi-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ana-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    flex-shrink: 0;
+}
+
+.ana-dot-blue { background-color: var(--hig-blue); }
+.ana-dot-indigo { background-color: var(--ana-indigo); }
+.ana-dot-amber { background-color: var(--hig-amber); }
+.ana-dot-orange { background-color: var(--ana-orange); }
+.ana-dot-emerald { background-color: var(--ana-emerald); }
+.ana-dot-muted { background-color: var(--text-muted); }
+
+.ana-kpi-val {
+    margin-top: 5px;
+    font-size: clamp(1.25rem, 0.45vw + 1.1rem, 1.5rem);
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.ana-kpi-sub {
+    margin-top: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+}
+
+/* === 7. DASHBOARD SECTION CARDS (SMART INSIGHTS & ALARM SUMMARY) === */
+.ana-section-card {
+    padding: 1.125rem 1.25rem 1rem;
+    transition: box-shadow 260ms var(--hig-spring-snappy), transform 260ms var(--hig-spring-snappy);
+}
+
+.ana-section-card.is-pulse-accent {
+    box-shadow: 0 0 0 2px var(--ana-indigo), var(--card-hover-shadow);
+}
+
+.ana-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 0.875rem;
+    margin-bottom: 0.875rem;
+    border-bottom: var(--hairline) solid var(--border-subtle);
+    user-select: none;
+}
+
+.ana-section-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.ana-section-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ana-section-icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+.ana-section-icon.is-indigo {
+    background-color: var(--ana-indigo-bg);
+    color: var(--ana-indigo);
+}
+
+.ana-section-icon.is-blue {
+    background-color: var(--btn-tint-bg);
+    color: var(--hig-blue);
+}
+
+.ana-section-title-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ana-section-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.ana-section-title {
+    margin: 0;
+    font-size: 0.96875rem;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+    color: var(--text-primary);
+    line-height: 1.25;
+}
+
+.ana-period-line {
+    margin-top: 2px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ana-period-line:empty {
+    display: none;
+}
+
+.ana-period-arrow {
+    margin: 0 4px;
+    opacity: 0.55;
+}
+
+/* === 8. SMART INSIGHTS GRID & CARDS === */
+.ana-insights-stack {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.ana-insights-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+@media (min-width: 768px) {
+    .ana-insights-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.ana-insights-extra-grid {
+    padding-top: 10px;
+}
+
+.ana-insight-card {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-left-width: 3.5px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025);
+    cursor: pointer;
+    text-align: left;
+    transition:
+        background-color 160ms var(--smooth-easing),
+        box-shadow 180ms var(--smooth-easing),
+        border-color 160ms var(--smooth-easing),
+        transform 180ms var(--hig-spring-snappy);
+}
+
+.ana-insight-card.is-high {
+    border-left-color: var(--hig-amber);
+}
+
+.ana-insight-card.is-medium {
+    border-left-color: var(--ana-indigo);
+}
+
+.ana-insight-card.is-info {
+    border-left-color: var(--text-muted);
+}
+
+.ana-insight-card.ana-insight-full {
+    grid-column: 1 / -1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .ana-insight-card:hover {
+        background-color: var(--ana-surface-hover);
+        box-shadow: var(--card-shadow);
+    }
+}
+
+.ana-insight-card:active {
+    transform: scale3d(0.99, 0.99, 1);
+    transition-duration: 80ms;
+}
+
+.ana-insight-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    pointer-events: none;
+}
+
+.ana-insight-icon {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.ana-insight-card.is-high .ana-insight-icon { color: var(--hig-amber); }
+.ana-insight-card.is-medium .ana-insight-icon { color: var(--ana-indigo); }
+.ana-insight-card.is-info .ana-insight-icon { color: var(--text-muted); }
+
+.ana-insight-text {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 0.845rem;
+    line-height: 1.44;
+    color: var(--text-secondary);
+}
+
+.ana-insight-text b {
+    font-weight: 650;
+    color: var(--text-primary);
+}
+
+.ana-urgency-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 21px;
+    padding: 0 8px;
+    border-radius: 9999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+    user-select: none;
+    pointer-events: none;
+}
+
+.ana-urgency-badge.is-high {
+    background-color: var(--btn-amber-bg);
+    color: var(--btn-amber-fg);
+    box-shadow: inset 0 0 0 1px var(--btn-amber-ring);
+}
+
+.ana-urgency-badge.is-medium {
+    background-color: var(--ana-indigo-bg);
+    color: var(--ana-indigo-fg);
+    box-shadow: inset 0 0 0 1px var(--ana-indigo-ring);
+}
+
+.ana-urgency-badge.is-info {
+    background-color: var(--badge-neutral-bg);
+    color: var(--badge-neutral-fg);
+    box-shadow: inset 0 0 0 1px var(--badge-neutral-ring);
+}
+
+.ana-insights-empty {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background-color: var(--inset-bg);
+    box-shadow: inset 0 0 0 1px var(--inset-ring);
+    color: var(--text-muted);
+    font-size: 0.845rem;
+    font-weight: 500;
+}
+
+.ana-insights-empty svg {
+    width: 18px;
+    height: 18px;
+    color: var(--ana-emerald);
+    flex-shrink: 0;
+}
+
+.ana-extra-wrapper {
+    overflow: hidden;
+    width: 100%;
+}
+
+.ana-expand-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.875rem;
+}
+
+.ana-expand-chevron {
+    width: 14px;
+    height: 14px;
+    transition: transform 260ms var(--hig-spring-snappy);
+}
+
+/* === 9. SIMULTANEOUS EVENTS CARD & ALARM SUMMARY LIST === */
+.ana-simult-slot {
+    margin-bottom: 0.875rem;
+}
+
+.ana-simult-slot:empty {
+    display: none;
+    margin-bottom: 0;
+}
+
+.ana-simult-card {
+    border-radius: 13px;
+    background-color: var(--ana-simult-bg);
+    border: 1px solid var(--ana-simult-border);
+    overflow: hidden;
+}
+
+.ana-simult-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 46px;
+    padding: 8px 12px 8px 14px;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 150ms var(--smooth-easing);
+}
+
+.ana-simult-head:hover {
+    background-color: var(--ana-simult-hover);
+}
+
+.ana-simult-head-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.ana-simult-head-left svg {
+    width: 16px;
+    height: 16px;
+    color: var(--hig-amber);
+    flex-shrink: 0;
+}
+
+.ana-simult-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    color: var(--btn-amber-fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ana-simult-head-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.ana-amber-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 9999px;
+    background-color: var(--btn-amber-bg-hover);
+    color: var(--btn-amber-fg);
+    box-shadow: inset 0 0 0 1px var(--btn-amber-ring);
+    font-size: 11px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ana-simult-empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    min-height: 46px;
+    padding: 10px 14px;
+    border-radius: 13px;
+    background-color: var(--inset-bg);
+    box-shadow: inset 0 0 0 1px var(--inset-ring);
+    font-size: 0.845rem;
+    color: var(--text-muted);
+}
+
+.ana-simult-empty-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.ana-simult-empty-left svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.ana-simult-empty-note {
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+.ana-simult-details-inner {
+    border-top: var(--hairline) solid var(--ana-simult-border);
+    background-color: var(--card-bg);
+}
+
+.ana-simult-group {
+    border-bottom: var(--hairline) solid var(--border-subtle);
+}
+
+.ana-simult-group:last-child {
+    border-bottom: 0;
+}
+
+.ana-simult-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: background-color 140ms ease;
+}
+
+.ana-simult-row:hover {
+    background-color: var(--ana-surface-hover);
+}
+
+.ana-simult-ts {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+}
+
+.ana-simult-sub-inner {
+    padding: 2px 18px 10px;
+}
+
+.ana-simult-ul {
+    margin: 0;
+    padding-left: 1.125rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.ana-list-surface {
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    overflow: hidden;
+}
+
+.summary-card-node {
+    border-bottom: var(--hairline) solid var(--border-subtle);
+}
+
+.summary-card-node:last-child {
+    border-bottom: 0;
+}
+
+.ana-summary-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 48px;
+    padding: 8px 12px 8px 14px;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 140ms var(--smooth-easing);
+}
+
+.ana-summary-row-head:hover {
+    background-color: var(--ana-surface-hover);
+}
+
+.ana-summary-row-head:active {
+    background-color: var(--ana-surface-active);
+}
+
+.ana-summary-name-wrap {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+}
+
+.ana-alarm-link {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    color: var(--btn-tint-fg);
+    text-align: left;
+    padding: 2px 0;
+    border-radius: 4px;
+    transition: color 140ms ease;
+}
+
+.ana-alarm-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.ana-sparkline-wrap {
+    display: none;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    width: 92px;
+    height: 22px;
+    cursor: help;
+    opacity: 0.85;
+    transition: opacity 150ms ease;
+}
+
+@media (min-width: 640px) {
+    .ana-sparkline-wrap {
+        display: inline-flex;
+    }
+}
+
+.ana-sparkline-wrap:hover {
+    opacity: 1;
+}
+
+.ana-sparkline-svg {
+    width: 100%;
+    height: 16px;
+    color: var(--hig-blue);
+    display: block;
+}
+
+.ana-summary-row-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.ana-occ-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 9999px;
+    background-color: var(--btn-tint-bg);
+    color: var(--btn-tint-fg);
+    box-shadow: inset 0 0 0 1px var(--btn-tint-ring);
+    font-size: 11px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ana-accordion-body {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    position: relative;
+}
+
+.ana-summary-details-inner {
+    border-top: var(--hairline) solid var(--border-subtle);
+    background-color: var(--inset-bg);
+}
+
+.ana-dates-pad {
+    padding: 8px 12px 12px;
+}
+
+.ana-dates-box {
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background-color: var(--card-bg);
+    max-height: 176px;
+}
+
+.ana-dates-ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ana-date-item {
+    padding: 7px 12px;
+    border-bottom: var(--hairline) solid var(--border-subtle);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    transition: background-color 140ms ease;
+}
+
+.ana-date-item:last-child {
+    border-bottom: 0;
+}
+
+.ana-date-item:hover {
+    background-color: var(--ana-surface-hover);
+}
+
+.ana-date-item.is-zoom-in {
+    animation: anaDateFadeIn 260ms var(--hig-spring-soft) both;
+}
+
+@keyframes anaDateFadeIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -3px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* === 10. SEMANTIC ZOOM HISTOGRAM === */
+.ana-hist-wrapper {
+    padding: 10px 12px 2px;
+    user-select: none;
+}
+
+.ana-hist-wrapper.is-pending {
+    min-height: 150px;
+}
+
+.ana-hist-canvas {
+    position: relative;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background-color: var(--card-bg);
+    padding: 10px 12px 8px;
+    overflow: visible;
+}
+
+.ana-hist-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 22px;
+    margin-bottom: 8px;
+}
+
+.ana-hist-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.ana-hist-eyebrow svg {
+    width: 13px;
+    height: 13px;
+    opacity: 0.8;
+}
+
+.ana-zoom-hud {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 21px;
+    padding: 0 9px;
+    border-radius: 9999px;
+    background-color: var(--btn-tint-bg);
+    color: var(--btn-tint-fg);
+    box-shadow: inset 0 0 0 1px var(--btn-tint-ring);
+    font-size: 10.5px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+.ana-zoom-hud svg {
+    width: 11px;
+    height: 11px;
+}
+
+.ana-hist-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 82px;
+    width: 100%;
+    border-bottom: 1px solid var(--divider-hairline);
+    padding-bottom: 4px;
+    overflow: visible;
+}
+
+.ana-hist-col {
+    position: relative;
+    flex: 1 1 0%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    border-radius: 4px 4px 0 0;
+    touch-action: manipulation;
+    transition: background-color 140ms ease;
+}
+
+.ana-hist-col.is-interactive {
+    cursor: pointer;
+}
+
+.ana-hist-col.is-interactive:hover {
+    background-color: var(--btn-tint-bg);
+}
+
+.ana-hist-col.is-empty {
+    cursor: default;
+    pointer-events: none;
+}
+
+.ana-hist-bar {
+    width: 100%;
+    max-width: 14px;
+    margin: 0 auto;
+    min-height: 2px;
+    border-radius: 3px 3px 0 0;
+    transform-origin: 50% 100%;
+    transition: background-color 140ms ease;
+}
+
+.ana-hist-bar.is-zero {
+    background-color: var(--border-subtle);
+}
+
+.ana-hist-bar.is-filled {
+    background-color: var(--hig-blue);
+    opacity: 0.86;
+}
+
+.ana-hist-col.is-interactive:hover .ana-hist-bar.is-filled {
+    opacity: 1;
+}
+
+.ana-hist-col.is-exact-leaf:hover .ana-hist-bar.is-filled {
+    background-color: var(--ana-indigo);
+}
+
+@keyframes anaHistGrow {
+    from {
+        transform: scaleY(0);
+    }
+    to {
+        transform: scaleY(1);
+    }
+}
+
+.ana-hist-axis {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 7px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+.ana-hist-axis-edge {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ana-hist-axis-mid {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.78;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ana-hist-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 28px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: var(--hairline) solid var(--border-subtle);
+}
+
+.ana-hist-affordance {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    font-size: 11px;
+    font-style: italic;
+    color: var(--text-muted);
+}
+
+.ana-hist-affordance svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    opacity: 0.78;
+}
+
+.ana-hist-affordance span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ana-hist-btn-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.ana-hist-ctrl-label {
+    display: none;
+}
+
+@media (min-width: 640px) {
+    .ana-hist-ctrl-label {
+        display: inline;
+    }
+}
+
+/* === 11. EVENT LOG & STICKY SPOTLIGHT SEARCH BAR === */
+.ana-search-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 0.75rem 0;
+    background-color: var(--bg-page);
+    user-select: none;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+    .ana-search-bar {
+        background-color: color-mix(in srgb, var(--bg-page) 86%, transparent);
+        -webkit-backdrop-filter: saturate(180%) blur(18px);
+        backdrop-filter: saturate(180%) blur(18px);
+    }
+}
+
+.ana-search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ana-search-field {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 6px 0 11px;
+    border-radius: 11px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--card-shadow);
+    transition: box-shadow 180ms var(--smooth-easing), border-color 180ms var(--smooth-easing);
+}
+
+.ana-search-field:focus-within {
+    border-color: var(--hig-blue);
+    box-shadow: var(--search-focus-ring);
+}
+
+.ana-search-field-icon {
+    width: 15px;
+    height: 15px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    transition: color 150ms ease;
+}
+
+.ana-search-field:focus-within .ana-search-field-icon {
+    color: var(--hig-blue);
+}
+
+.ana-search-input {
+    flex: 1 1 0%;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    font-family: inherit;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    outline: none;
+}
+
+@media (pointer: coarse) {
+    .ana-search-input {
+        font-size: max(16px, 0.875rem);
+    }
+}
+
+.ana-search-input:focus-visible {
+    outline: none !important;
+}
+
+.ana-search-input::placeholder {
+    color: var(--search-ph);
+}
+
+.ana-search-input::-webkit-search-cancel-button,
+.ana-search-input::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+}
+
+.ana-search-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.ana-search-nav-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale3d(0.95, 0.95, 1);
+    transition: opacity 160ms var(--smooth-easing), transform 200ms var(--hig-spring-snappy);
+}
+
+.ana-search-nav-group.is-shown {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale3d(1, 1, 1);
+}
+
+.ana-search-counter {
+    padding: 0 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.ana-search-mini-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    transition: background-color 140ms ease, color 140ms ease, transform 150ms var(--hig-spring-snappy);
+}
+
+.ana-search-mini-btn:hover {
+    background-color: var(--btn-sec-bg);
+    color: var(--text-primary);
+}
+
+.ana-search-mini-btn:active {
+    transform: scale3d(0.9, 0.9, 1);
+}
+
+.ana-search-mini-btn svg {
+    width: 15px;
+    height: 15px;
+}
+
+.ana-search-clear-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    opacity: 0;
+    pointer-events: none;
+    transform: scale3d(0.9, 0.9, 1);
+    transition: opacity 150ms ease, transform 180ms var(--hig-spring-snappy), color 140ms ease, background-color 140ms ease;
+}
+
+.ana-search-clear-btn.is-shown {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale3d(1, 1, 1);
+}
+
+.ana-search-clear-btn:hover {
+    background-color: var(--btn-sec-bg);
+    color: var(--text-primary);
+}
+
+.ana-search-clear-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.ana-tool-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 11px;
+    border-radius: 11px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--card-shadow);
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease, transform 160ms var(--hig-spring-snappy);
+}
+
+.ana-tool-chip:hover:not(:disabled) {
+    background-color: var(--ana-surface-hover);
+    color: var(--text-primary);
+}
+
+.ana-tool-chip:active:not(:disabled) {
+    transform: scale3d(0.96, 0.96, 1);
+    transition-duration: 75ms;
+}
+
+.ana-tool-chip:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+    cursor: not-allowed;
+}
+
+.ana-tool-chip svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.ana-tool-chip.is-icon-only {
+    width: 38px;
+    padding: 0;
+}
+
+#chip-simult svg {
+    color: var(--hig-amber);
+}
+
+#chip-simult[aria-pressed="true"] {
+    background-color: var(--btn-amber-bg);
+    border-color: var(--btn-amber-ring);
+    color: var(--btn-amber-fg);
+}
+
+.ana-chip-label-md,
+.ana-chip-label-lg {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .ana-chip-label-md {
+        display: inline;
+    }
+}
+
+@media (min-width: 1024px) {
+    .ana-chip-label-lg {
+        display: inline;
+    }
+}
+
+.ana-dropdown-anchor {
+    position: relative;
+    flex-shrink: 0;
+}
+
+#searchSettingsBtn[aria-expanded="true"],
+#searchSettingsBtn.has-active-opts {
+    background-color: var(--btn-tint-bg);
+    border-color: var(--btn-tint-ring);
+    color: var(--btn-tint-fg);
+}
+
+#searchSettingsBtn[aria-expanded="true"]:hover,
+#searchSettingsBtn.has-active-opts:hover {
+    background-color: var(--btn-tint-bg-hover);
+    color: var(--btn-tint-fg);
+}
+
+.ana-gear-svg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 300ms var(--hig-spring-snappy);
+}
+
+.ana-gear-svg svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+}
+
+.ana-gear-svg.is-rotated {
+    transform: rotate(60deg);
+}
+
+.ana-status-dot-sm {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background-color: var(--hig-blue);
+    box-shadow: 0 0 0 2px var(--card-bg);
+    pointer-events: none;
+}
+
+#searchSettingsBtn[aria-expanded="true"] .ana-status-dot-sm,
+#searchSettingsBtn.has-active-opts .ana-status-dot-sm {
+    box-shadow: 0 0 0 2px var(--bg-page);
+}
+
+.ana-dropdown-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 50;
+    width: 15.5rem;
+    padding: 6px;
+    border-radius: 14px;
+    background: var(--popover-bg);
+    -webkit-backdrop-filter: saturate(180%) blur(26px);
+    backdrop-filter: saturate(180%) blur(26px);
+    border: 1px solid var(--header-border);
+    box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.22), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.7);
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, -4px, 0) scale3d(0.97, 0.97, 1);
+    transform-origin: top right;
+    transition: opacity 140ms var(--hig-exit-easing), transform 160ms var(--hig-exit-easing), visibility 0s linear 160ms;
+}
+
+html.dark .ana-dropdown-menu {
+    box-shadow: 0 22px 48px -10px rgba(0, 0, 0, 0.72), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.12);
+}
+
+.ana-dropdown-menu.is-open {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    transition: opacity 160ms var(--smooth-easing), transform 240ms var(--hig-spring-soft), visibility 0s linear 0s;
+}
+
+.ana-dropdown-eyebrow {
+    padding: 6px 10px 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.ana-check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: 9px;
+    font-size: 0.845rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background-color 140ms ease;
+}
+
+.ana-check-row:hover {
+    background-color: var(--ana-surface-hover);
+}
+
+.ana-check-row:has(input:focus-visible) {
+    outline: 2px solid var(--hig-blue);
+    outline-offset: -2px;
+}
+
+.ana-mini-switch {
+    position: relative;
+    display: inline-block;
+    width: 36px;
+    height: 22px;
+    border-radius: 9999px;
+    background-color: rgba(120, 120, 128, 0.28);
+    flex-shrink: 0;
+    transition: background-color 200ms var(--smooth-easing);
+}
+
+html.dark .ana-mini-switch {
+    background-color: rgba(120, 120, 128, 0.42);
+}
+
+.ana-mini-switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background-color: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
+    transform: translate3d(0, 0, 0);
+    transition: transform 240ms var(--hig-spring-snappy);
+}
+
+.ana-check-row input:checked + span + .ana-mini-switch {
+    background-color: var(--hig-green);
+}
+
+.ana-check-row input:checked + span + .ana-mini-switch .ana-mini-switch-thumb {
+    transform: translate3d(14px, 0, 0);
+}
+
+/* === 12. EVENT LOG CARDS & TELEMETRY GRID === */
+.ana-log-surface {
+    width: 100%;
+    border-radius: 16px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+}
+
+.ana-log-surface.is-simult-mode {
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.simultaneous-cluster-node {
+    border-bottom: var(--hairline) solid var(--border-subtle);
+    border-left: 3px solid var(--hig-amber);
+    background-color: var(--card-bg);
+}
+
+.simultaneous-cluster-node:last-child {
+    border-bottom: 0;
+}
+
+.ana-log-surface.is-simult-mode > .simultaneous-cluster-node {
+    border: 1px solid var(--card-border);
+    border-left: 3px solid var(--hig-amber);
+    border-radius: 14px;
+    background-color: var(--card-bg);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    animation: anaClusterIn 240ms var(--hig-spring-soft) both;
+}
+
+@keyframes anaClusterIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.ana-cluster-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    background-color: var(--ana-simult-header-bg);
+    border-bottom: var(--hairline) solid var(--ana-simult-border);
+    user-select: none;
+}
+
+.ana-cluster-ts-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    color: var(--btn-amber-fg);
+}
+
+.ana-cluster-pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background-color: var(--hig-amber);
+    box-shadow: 0 0 0 3px var(--btn-amber-bg);
+    flex-shrink: 0;
+}
+
+.ana-cluster-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 21px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background-color: var(--btn-amber-bg);
+    color: var(--btn-amber-fg);
+    box-shadow: inset 0 0 0 1px var(--btn-amber-ring);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.alarm-wrapper-node {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 52px;
+    contain: layout style;
+    border-bottom: var(--hairline) solid var(--border-subtle);
+}
+
+.alarm-wrapper-node:last-child {
+    border-bottom: 0;
+}
+
+.alarm-wrapper-node.is-stagger-in {
+    animation: anaCardIn 260ms var(--hig-spring-soft) var(--ana-delay, 0ms) backwards;
+}
+
+@keyframes anaCardIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.alarm-card-node {
+    position: relative;
+    transition: background-color 160ms ease, box-shadow 300ms var(--hig-spring-soft);
+}
+
+.alarm-card-node.is-simult-hl {
+    background-color: var(--ana-simult-bg);
+}
+
+.alarm-card-node.is-commit-flash {
+    box-shadow: inset 0 2px 0 0 var(--hig-blue), inset 0 -2px 0 0 var(--hig-blue);
+}
+
+.ana-event-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    min-height: 48px;
+    padding: 10px 14px;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    transition: background-color 140ms var(--smooth-easing);
+}
+
+@media (min-width: 640px) {
+    .ana-event-head:not(.is-wrap-name) {
+        flex-wrap: nowrap;
+    }
+}
+
+.ana-event-head:hover {
+    background-color: var(--ana-surface-hover);
+}
+
+.ana-event-head:active {
+    background-color: var(--ana-surface-active);
+}
+
+.ana-event-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 21px;
+    padding: 0 7px;
+    border-radius: 9999px;
+    background-color: var(--badge-neutral-bg);
+    box-shadow: inset 0 0 0 1px var(--badge-neutral-ring);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    flex-shrink: 0;
+}
+
+.ana-event-ts {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 6px;
+    background-color: var(--inset-bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.search-target-title {
+    flex: 1 1 100%;
+    order: 4;
+    min-width: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.32;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    user-select: text;
+    cursor: pointer;
+}
+
+@media (min-width: 640px) {
+    .ana-event-head:not(.is-wrap-name) .search-target-title {
+        flex: 1 1 0%;
+        order: 0;
+    }
+}
+
+.ana-event-head.is-wrap-name .search-target-title {
+    flex: 1 1 100%;
+    order: 4;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+}
+
+.ana-delta-badge {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 6px;
+    background-color: var(--inset-bg);
+    box-shadow: inset 0 0 0 1px var(--inset-ring);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.ana-delta-badge.is-always-shown {
+    display: inline-flex;
+}
+
+@media (min-width: 640px) {
+    .ana-delta-badge {
+        display: inline-flex;
+    }
+}
+
+.ana-delta-badge svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+}
+
+.ana-delta-badge.is-simult {
+    background-color: var(--btn-amber-bg);
+    box-shadow: inset 0 0 0 1px var(--btn-amber-ring);
+    color: var(--btn-amber-fg);
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.ana-simult-badge-lbl {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .ana-simult-badge-lbl {
+        display: inline;
+    }
+}
+
+.ana-event-chevron {
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    margin-left: auto;
+    transition: transform 260ms var(--hig-spring-snappy);
+}
+
+@media (min-width: 640px) {
+    .ana-event-head:not(.is-wrap-name):not(.is-hide-name) .ana-event-chevron {
+        margin-left: 0;
+    }
+}
+
+.ana-event-details-inner {
+    border-top: var(--hairline) solid var(--border-subtle);
+    background-color: var(--inset-bg);
+}
+
+.ana-params-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 12px 14px 10px;
+}
+
+@media (min-width: 768px) {
+    .ana-params-grid:not(.is-single-col) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1120px) {
+    .ana-params-grid:not(.is-single-col) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.ana-param-card {
+    padding: 10px 11px;
+    border-radius: 10px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    min-width: 0;
+}
+
+.ana-param-cat {
+    margin: 0 0 7px;
+    padding-bottom: 6px;
+    border-bottom: var(--hairline) solid var(--border-subtle);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    user-select: none;
+}
+
+.ana-param-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 235px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.48;
+    color: var(--text-secondary);
+}
+
+.ana-param-row {
+    padding: 2px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ana-p-id {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.ana-p-name {
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.ana-p-val {
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-left: 4px;
+}
+
+/* Matrix Search Highlight (overrides generic shell mark inside event log) */
+#alarmsContainer mark.search-hl {
+    background-color: var(--ana-hl-bg);
+    color: var(--ana-hl-fg);
+    padding: 0 2px;
+    border-radius: 3px;
+}
+
+#alarmsContainer mark.search-hl.is-raw-match {
+    background-color: var(--btn-tint-bg);
+    color: var(--text-primary);
+    box-shadow: inset 0 0 0 1px var(--btn-tint-ring);
+}
+
+#alarmsContainer mark.search-hl.active-match,
+#alarmsContainer mark.search-hl.is-raw-match.active-match {
+    background-color: var(--ana-hl-active-bg);
+    color: var(--ana-hl-active-fg);
+    font-weight: 700;
+    box-shadow: 0 0 0 2px var(--ana-hl-active-ring);
+    position: relative;
+    z-index: 4;
+}
+
+/* === 12B. SEMANTIC INTERPRETATION AFFORDANCE (APPLE DICTIONARY STYLE) === */
+.ana-interp {
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--ana-interp-line);
+    border-radius: 3px;
+    transition: text-decoration-color 140ms var(--smooth-easing), background-color 140ms var(--smooth-easing);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+    .ana-interp {
+        text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+    }
+}
+
+.ana-interp:hover,
+.ana-interp.is-inspecting {
+    text-decoration-color: var(--ana-interp-line-hover);
+    background-color: var(--ana-interp-hover-bg);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+    .ana-interp:hover,
+    .ana-interp.is-inspecting {
+        text-decoration-color: color-mix(in srgb, currentColor 65%, transparent);
+    }
+}
+
+.ana-alarm-link:hover .ana-interp {
+    text-decoration-style: solid;
+    text-decoration-color: currentColor;
+    background-color: transparent;
+}
+
+.ana-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+    margin-top: 8px;
+    border-radius: 16px;
+    background-color: var(--card-bg);
+    border: 1px dashed var(--divider-hairline);
+}
+
+.ana-empty-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background-color: var(--btn-tint-bg);
+    color: var(--btn-tint-fg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+
+.ana-empty-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.ana-empty-state h3 {
+    margin: 0 0 4px;
+    font-size: 0.96875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.ana-empty-state p {
+    margin: 0 0 14px;
+    max-width: 22rem;
+    font-size: 0.8125rem;
+    line-height: 1.48;
+    color: var(--text-muted);
+}
+
+/* === 13. ANALYZER CONFIG TAB (INSIDE #menu-modal — MACOS SEQUOIA INSET GROUPED) === */
+.ana-cfg-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    user-select: none;
+}
+
+.ana-cfg-intro-desc {
+    margin-bottom: 0.125rem;
+}
+
+.ana-cfg-card {
+    border-radius: 14px;
+    background-color: var(--inset-bg);
+    box-shadow: inset 0 0 0 1px var(--inset-ring), var(--inset-shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.ana-cfg-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0.75rem 0.875rem 0.6875rem 1rem;
+}
+
+.ana-cfg-card-meta {
+    min-width: 0;
+    flex: 1 1 0%;
+}
+
+.ana-cfg-card-title-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.ana-cfg-card-title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.014em;
+    line-height: 1.3;
+    color: var(--text-primary);
+}
+
+.ana-cfg-desc {
+    margin: 3px 0 0;
+    padding-left: 14px;
+    font-size: 0.78rem;
+    line-height: 1.42;
+    color: var(--text-muted);
+}
+
+.ana-cfg-inputs {
+    display: grid;
+    grid-template-columns: 1fr;
+    border-top: var(--hairline) solid var(--divider-hairline);
+}
+
+@media (min-width: 560px) {
+    .ana-cfg-inputs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.ana-cfg-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0.4375rem 1rem;
+    min-width: 0;
+}
+
+.ana-cfg-field + .ana-cfg-field {
+    border-top: var(--hairline) solid var(--divider-hairline);
+}
+
+@media (min-width: 560px) {
+    .ana-cfg-field + .ana-cfg-field {
+        border-top: 0;
+        border-left: var(--hairline) solid var(--divider-hairline);
+    }
+}
+
+.ana-cfg-label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.3;
+    min-width: 0;
+}
+
+.ana-cfg-num-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.ana-num-input {
+    width: 68px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid var(--ana-input-border);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.845rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.03);
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+html.dark .ana-num-input {
+    background-color: var(--bg-surface);
+    box-shadow: inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.05);
+}
+
+.ana-num-input:focus {
+    outline: none;
+    border-color: var(--hig-blue);
+    background-color: var(--ana-input-bg);
+    box-shadow: var(--search-focus-ring);
+}
+
+.ana-cfg-unit {
+    min-width: 24px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.ana-cfg-preview {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 0.5625rem 1rem;
+    border-top: var(--hairline) solid var(--divider-hairline);
+    background-color: rgba(0, 0, 0, 0.025);
+    font-size: 0.75rem;
+    line-height: 1.44;
+    color: var(--text-muted);
+}
+
+html.dark .ana-cfg-preview {
+    background-color: rgba(0, 0, 0, 0.18);
+}
+
+.ana-cfg-preview-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.ana-cfg-preview-icon svg {
+    width: 13px;
+    height: 13px;
+    display: block;
+}
+
+.ana-cfg-preview.is-amber .ana-cfg-preview-icon { color: var(--hig-amber); }
+.ana-cfg-preview.is-orange .ana-cfg-preview-icon { color: var(--ana-orange); }
+.ana-cfg-preview.is-indigo .ana-cfg-preview-icon { color: var(--ana-indigo); }
+.ana-cfg-preview.is-neutral .ana-cfg-preview-icon { color: var(--text-muted); }
+
+.ana-cfg-preview-copy {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ana-cfg-preview-lbl {
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.ana-cfg-preview-text {
+    color: var(--text-muted);
+}
+
+.ana-cfg-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 0.375rem;
+}
+
+.ana-cfg-saved-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 9999px;
+    background-color: var(--copy-succ-bg);
+    color: var(--copy-succ-fg);
+    box-shadow: inset 0 0 0 1px var(--copy-succ-ring);
+    font-size: 11px;
+    font-weight: 650;
+    opacity: 0;
+    transform: translate3d(0, 3px, 0);
+    pointer-events: none;
+    transition: opacity 180ms var(--smooth-easing), transform 220ms var(--hig-spring-soft);
+}
+
+.ana-cfg-saved-pill.is-shown {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+.ana-cfg-saved-pill svg {
+    width: 13px;
+    height: 13px;
+}
+
+/* === 14. EXPORT PDF SHEET (#export-modal — PRE-CALCULATED OVERLAY) === */
+.ana-sheet-root {
+    position: fixed;
+    inset: 0;
+    z-index: 155;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0s linear 190ms;
+}
+
+@media (min-width: 640px) {
+    .ana-sheet-root {
+        align-items: center;
+        padding: 16px;
+    }
+}
+
+.ana-sheet-root.is-open {
+    visibility: visible;
+    pointer-events: auto;
+    transition: visibility 0s linear 0s;
+}
+
+.ana-overlay-backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--ana-backdrop);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    transition: opacity 190ms var(--hig-exit-easing);
+}
+
+.ana-sheet-root.is-open .ana-overlay-backdrop,
+.ana-drawer-root.is-open .ana-overlay-backdrop {
+    opacity: 1;
+    transition: opacity 220ms var(--smooth-easing);
+}
+
+.ana-sheet-dialog {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 33rem;
+    max-height: calc(100dvh - 1rem);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    contain: layout paint style;
+    border-radius: 22px 22px 0 0;
+    background-color: var(--modal-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.26), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.85);
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    backface-visibility: hidden;
+    transition: transform 190ms var(--hig-exit-easing), opacity 165ms var(--hig-exit-easing);
+}
+
+html.dark .ana-sheet-dialog {
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 28px 68px -12px rgba(0, 0, 0, 0.78), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.10);
+}
+
+@media (min-width: 640px) {
+    .ana-sheet-dialog {
+        border-radius: 20px;
+        max-height: min(86dvh, 44rem);
+    }
+}
+
+.ana-sheet-root.is-open .ana-sheet-dialog {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition: transform 260ms var(--hig-spring-soft), opacity 180ms var(--smooth-easing);
+}
+
+.ana-sheet-root[data-closing="1"] .ana-sheet-dialog {
+    transform: translate3d(0, 8px, 0) scale3d(0.985, 0.985, 1);
+}
+
+.ana-sheet-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 1.125rem 1.25rem 0.875rem;
+    border-bottom: var(--hairline) solid var(--header-border);
+    background: rgba(245, 245, 247, 0.72);
+    user-select: none;
+    flex-shrink: 0;
+}
+
+html.dark .ana-sheet-header {
+    background: rgba(28, 28, 30, 0.72);
+}
+
+.ana-sheet-head-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.ana-sheet-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background-color: var(--btn-tint-bg);
+    color: var(--hig-blue);
+    box-shadow: inset 0 0 0 1px var(--btn-tint-ring);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ana-sheet-icon svg {
+    width: 19px;
+    height: 19px;
+}
+
+.ana-sheet-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+    color: var(--text-primary);
+    line-height: 1.25;
+}
+
+.ana-sheet-subtitle {
+    margin: 3px 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+
+.ana-sheet-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+}
+
+.ana-fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+
+.ana-legend {
+    display: block;
+    padding: 0;
+    margin: 0 0 0.5rem;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    user-select: none;
+}
+
+.ana-input-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+@media (min-width: 520px) {
+    .ana-input-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.ana-field-label {
+    display: block;
+}
+
+.ana-field-label-txt {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    user-select: none;
+}
+
+.ana-text-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 1px solid var(--ana-input-border);
+    background-color: var(--inset-bg);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.015em;
+    text-transform: uppercase;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.ana-text-input::placeholder {
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 400;
+    color: var(--search-ph);
+}
+
+.ana-text-input:focus {
+    outline: none;
+    border-color: var(--hig-blue);
+    background-color: var(--ana-input-bg);
+    box-shadow: var(--search-focus-ring);
+}
+
+.ana-switch-list {
+    border-radius: 13px;
+    background-color: var(--inset-bg);
+    box-shadow: inset 0 0 0 1px var(--inset-ring), var(--inset-shadow);
+    overflow: hidden;
+}
+
+.ana-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 11px 14px;
+    border-bottom: var(--hairline) solid var(--border-subtle);
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 160ms ease, background-color 140ms ease;
+}
+
+.ana-switch-row:last-child {
+    border-bottom: 0;
+}
+
+.ana-switch-row:hover:not(.is-disabled) {
+    background-color: var(--ana-surface-hover);
+}
+
+.ana-switch-row.is-disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+}
+
+.ana-switch-meta {
+    min-width: 0;
+}
+
+.ana-switch-title {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.3;
+}
+
+.ana-switch-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.ana-pdf-hint {
+    margin: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+    user-select: none;
+}
+
+.ana-pdf-hint svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.ana-sheet-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 0.875rem 1.25rem max(0.875rem, env(safe-area-inset-bottom));
+    border-top: var(--hairline) solid var(--border-subtle);
+    background-color: var(--modal-bg);
+    user-select: none;
+    flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+    .ana-sheet-footer {
+        padding-bottom: 0.875rem;
+    }
+}
+
+.ana-spinner {
+    width: 16px;
+    height: 16px;
+    animation: anaSpin 0.9s linear infinite;
+}
+
+@keyframes anaSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* === 15. DRILL-DOWN SIDE DRAWER (PRE-CALCULATED OVERLAY) === */
+.ana-drawer-root {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0s linear 240ms;
+}
+
+.ana-drawer-root.is-open {
+    visibility: visible;
+    pointer-events: auto;
+    transition: visibility 0s linear 0s;
+}
+
+.ana-drawer-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--modal-bg);
+    border-left: 1px solid var(--header-border);
+    box-shadow: -20px 0 56px -12px rgba(0, 0, 0, 0.24);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    contain: layout paint style;
+    transform: translate3d(100%, 0, 0);
+    backface-visibility: hidden;
+    transition: transform 230ms var(--hig-exit-easing);
+}
+
+html.dark .ana-drawer-panel {
+    box-shadow: -24px 0 64px -12px rgba(0, 0, 0, 0.72);
+}
+
+@media (min-width: 640px) {
+    .ana-drawer-panel {
+        width: clamp(28rem, 42vw, 50rem);
+    }
+}
+
+.ana-drawer-root.is-open .ana-drawer-panel {
+    transform: translate3d(0, 0, 0);
+    transition: transform 300ms var(--hig-spring-soft);
+}
+
+.ana-drawer-header {
+    padding: 1rem 1.25rem 0.875rem;
+    border-bottom: var(--hairline) solid var(--header-border);
+    background: rgba(245, 245, 247, 0.72);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+html.dark .ana-drawer-header {
+    background: rgba(28, 28, 30, 0.72);
+}
+
+.ana-drawer-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.ana-drawer-titles {
+    min-width: 0;
+}
+
+.ana-drawer-eyebrow {
+    margin: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    user-select: none;
+}
+
+.ana-drawer-title {
+    margin: 3px 0 0;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+    line-height: 1.3;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.ana-drawer-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+}
+
+.ana-drawer-stat {
+    min-width: 0;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+}
+
+.ana-drawer-stat dt {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    line-height: 1.25;
+}
+
+.ana-drawer-stat dd {
+    margin: 3px 0 0;
+    font-size: 0.8125rem;
+    font-weight: 650;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.ana-drawer-range {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 8px 6px 10px;
+    border-radius: 10px;
+    background-color: var(--btn-tint-bg);
+    box-shadow: inset 0 0 0 1px var(--btn-tint-ring);
+    color: var(--btn-tint-fg);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.ana-drawer-range svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.ana-drawer-range-text {
+    flex: 1 1 0%;
+    min-width: 0;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.ana-drawer-range-clear {
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--btn-tint-fg);
+    flex-shrink: 0;
+    transition: background-color 140ms ease;
+}
+
+.ana-drawer-range-clear:hover {
+    background-color: var(--btn-tint-bg-hover);
+}
+
+.ana-drawer-listbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 1.25rem;
+    border-bottom: var(--hairline) solid var(--border-subtle);
+    background-color: var(--modal-bg);
+    user-select: none;
+    flex-shrink: 0;
+}
+
+.ana-drawer-count {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.ana-drawer-content {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--modal-bg);
+}
+
+.ana-drawer-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: var(--text-muted);
+    user-select: none;
+}
+
+.ana-drawer-empty svg {
+    width: 38px;
+    height: 38px;
+    opacity: 0.45;
+    margin-bottom: 10px;
+}
+
+.ana-drawer-empty p {
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+/* === 15B. SNAPSHOT SHELF SIDE-DRAWER (#snapshot-shelf-root) === */
+#snapshot-shelf-root {
+    z-index: 152;
+}
+
+@media (min-width: 640px) {
+    .ana-shelf-drawer-panel {
+        width: clamp(23rem, 34vw, 32rem);
+    }
+}
+
+.ana-shelf-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.ana-shelf-head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.ana-shelf-head-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background-color: var(--btn-tint-bg);
+    color: var(--hig-blue);
+    box-shadow: inset 0 0 0 1px var(--btn-tint-ring);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ana-shelf-head-icon svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+}
+
+.ana-shelf-head-titles {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.ana-shelf-head-titles .ana-drawer-title {
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ana-shelf-head-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.ana-shelf-search-wrap {
+    width: 100%;
+}
+
+.ana-shelf-content {
+    background-color: var(--clv-modal-body-bg, var(--bg-page));
+}
+
+.ana-shelf-list {
+    list-style: none;
+    margin: 0;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ana-shelf-item {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+    max-width: 100%;
+    border-radius: 14px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    overflow: hidden;
+    transition:
+        border-color 160ms var(--smooth-easing),
+        background-color 160ms var(--smooth-easing),
+        box-shadow 180ms var(--smooth-easing);
+}
+
+.ana-shelf-item.is-active {
+    border-color: var(--btn-tint-ring);
+    background-color: rgba(0, 122, 255, 0.075);
+    box-shadow: 0 2px 12px -4px rgba(0, 122, 255, 0.18);
+}
+
+html.dark .ana-shelf-item.is-active {
+    background-color: rgba(10, 132, 255, 0.14);
+    box-shadow: 0 4px 16px -6px rgba(0, 0, 0, 0.48);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .ana-shelf-item:not(.is-active):hover {
+        border-color: var(--card-hover-border);
+        box-shadow: var(--card-shadow);
+    }
+}
+
+.ana-shelf-item-main {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 10px 10px 12px;
+    border-radius: 13px 0 0 13px;
+    text-align: left;
+    transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.ana-shelf-item:not(.is-active) .ana-shelf-item-main:hover {
+    background-color: var(--ana-surface-hover);
+}
+
+.ana-shelf-item-main:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 2px var(--hig-blue);
+}
+
+.ana-shelf-item-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.ana-shelf-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background-color: var(--text-muted);
+    opacity: 0.42;
+    flex-shrink: 0;
+}
+
+.ana-shelf-item.is-active .ana-shelf-dot {
+    background-color: var(--hig-blue);
+    opacity: 1;
+    box-shadow: 0 0 0 3px var(--btn-tint-bg);
+}
+
+.ana-shelf-item-name {
+    flex: 1 1 0%;
+    min-width: 0;
+    font-size: 0.845rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ana-shelf-active-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 19px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background-color: var(--hig-blue);
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.ana-shelf-item-size {
+    flex-shrink: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+.ana-shelf-item-meta {
+    min-width: 0;
+    padding-left: 14px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ana-shelf-remove-btn {
+    width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 0 13px 13px 0;
+    color: var(--text-muted);
+    border-left: var(--hairline) solid var(--border-subtle);
+    transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.ana-shelf-remove-btn:hover {
+    background-color: var(--btn-destr-bg);
+    color: var(--hig-red-text);
+}
+
+.ana-shelf-remove-btn:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 2px var(--hig-blue);
+}
+
+.ana-shelf-remove-btn svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+}
+
+.ana-shelf-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0.875rem 1.25rem;
+    border-top: var(--hairline) solid var(--header-border);
+    background: rgba(245, 245, 247, 0.72);
+    flex-shrink: 0;
+    user-select: none;
+}
+
+html.dark .ana-shelf-footer {
+    background: rgba(28, 28, 30, 0.72);
+}
+
+.ana-shelf-footer .hig-btn {
+    flex-shrink: 0;
+}
+
+.ana-shelf-footer-note {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+    min-width: 0;
+    flex: 1 1 0%;
+}
+
+/* === 16. FLOATING INFO POPOVER (z-index: 220, ABOVE #menu-modal) === */
+.ana-info-popover {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 220;
+    width: min(352px, calc(100vw - 20px));
+    max-height: min(82dvh, 460px);
+    overflow-y: auto;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--popover-bg);
+    -webkit-backdrop-filter: saturate(180%) blur(26px);
+    backdrop-filter: saturate(180%) blur(26px);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 20px 54px -10px rgba(0, 0, 0, 0.26), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.55);
+    contain: layout style;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 4px, 0) scale3d(0.96, 0.96, 1);
+    backface-visibility: hidden;
+    transition: opacity 150ms var(--hig-exit-easing), transform 170ms var(--hig-exit-easing), visibility 0s linear 170ms;
+}
+
+html.dark .ana-info-popover {
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 24px 60px -10px rgba(0, 0, 0, 0.72), inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.12);
+}
+
+.ana-info-popover.is-open {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    transition: opacity 170ms var(--smooth-easing), transform 230ms var(--hig-spring-soft), visibility 0s linear 0s;
+}
+
+.ana-pop-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ana-pop-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: var(--hairline) solid var(--border-subtle);
+}
+
+.ana-pop-chip {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ana-pop-chip svg {
+    width: 16px;
+    height: 16px;
+}
+
+.ana-pop-chip.tone-blue { background: var(--btn-tint-bg); color: var(--hig-blue); }
+.ana-pop-chip.tone-amber { background: var(--btn-amber-bg); color: var(--hig-amber); }
+.ana-pop-chip.tone-emerald { background: var(--ana-emerald-bg); color: var(--ana-emerald); }
+.ana-pop-chip.tone-orange { background: var(--ana-orange-bg); color: var(--ana-orange); }
+.ana-pop-chip.tone-indigo { background: var(--ana-indigo-bg); color: var(--ana-indigo); }
+.ana-pop-chip.tone-slate { background: var(--btn-sec-bg); color: var(--text-secondary); }
+
+.ana-pop-title {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+}
+
+.ana-pop-intro {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.48;
+    color: var(--text-secondary);
+}
+
+.ana-pop-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.ana-pop-li {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.ana-pop-bullet {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    margin-top: 6px;
+    flex-shrink: 0;
+}
+
+.ana-pop-bullet.tone-blue { background-color: var(--hig-blue); }
+.ana-pop-bullet.tone-amber { background-color: var(--hig-amber); }
+.ana-pop-bullet.tone-emerald { background-color: var(--ana-emerald); }
+.ana-pop-bullet.tone-orange { background-color: var(--ana-orange); }
+.ana-pop-bullet.tone-indigo { background-color: var(--ana-indigo); }
+.ana-pop-bullet.tone-slate { background-color: var(--text-muted); }
+
+.ana-pop-li b {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.ana-pop-ins-group {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.ana-pop-ins-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ana-pop-ins-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ana-pop-ins-head b {
+    font-size: 0.8125rem;
+    font-weight: 650;
+    color: var(--text-primary);
+}
+
+.ana-pop-ins-desc {
+    margin: 0;
+    padding-left: 12px;
+    margin-left: 3px;
+    border-left: 2px solid var(--border-subtle);
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+/* === 17. TWO-LINE DATA-VIZ HOVER TOOLTIP (z-index: 240, DISJOINT FROM ClivetShell.hud) === */
+.ana-viz-tip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 240;
+    pointer-events: none;
+    max-width: min(300px, calc(100vw - 16px));
+    visibility: hidden;
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale3d(0.96, 0.96, 1);
+    backface-visibility: hidden;
+    transition: opacity 110ms var(--hig-exit-easing), transform 140ms var(--hig-exit-easing), visibility 0s linear 140ms;
+}
+
+.ana-viz-tip.is-visible {
+    visibility: visible;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    transition: opacity 130ms var(--smooth-easing), transform 180ms var(--hig-spring-soft), visibility 0s linear 0s;
+}
+
+.ana-viz-tip-body {
+    padding: 6px 10px;
+    border-radius: 9px;
+    background-color: var(--ana-viz-bg);
+    color: var(--ana-viz-fg);
+    box-shadow: var(--ana-viz-shadow);
+    text-align: center;
+    line-height: 1.35;
+}
+
+.ana-viz-tip-title {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 650;
+}
+
+.ana-viz-tip-sub {
+    display: block;
+    margin-top: 1px;
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ana-viz-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ana-viz-tip-arrow {
+    position: absolute;
+    left: var(--arrow-x, 50%);
+    width: 9px;
+    height: 9px;
+    margin-left: -4.5px;
+    background-color: var(--ana-viz-bg);
+    transform: rotate(45deg);
+}
+
+.ana-viz-tip[data-side="top"] .ana-viz-tip-arrow {
+    bottom: -4px;
+}
+
+.ana-viz-tip[data-side="bottom"] .ana-viz-tip-arrow {
+    top: -4px;
+}
+
+/* === 17B. SINGLETON GPU SEMANTIC INSPECTOR HUD (z-index: 245, ZERO COLLISIONS) === */
+.ana-sem-tip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 245;
+    pointer-events: none;
+    max-width: min(360px, calc(100vw - 16px));
+    contain: layout style;
+    visibility: hidden;
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale3d(0.96, 0.96, 1);
+    backface-visibility: hidden;
+    transition: opacity 110ms var(--hig-exit-easing), transform 140ms var(--hig-exit-easing), visibility 0s linear 140ms;
+}
+
+.ana-sem-tip.is-visible {
+    visibility: visible;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    transition: opacity 130ms var(--smooth-easing), transform 180ms var(--hig-spring-soft), visibility 0s linear 0s;
+}
+
+.ana-sem-tip-card {
+    position: relative;
+    z-index: 1;
+    border-radius: 11px;
+    background-color: var(--ana-sem-bg);
+    -webkit-backdrop-filter: saturate(180%) blur(22px);
+    backdrop-filter: saturate(180%) blur(22px);
+    border: 1px solid var(--ana-sem-border);
+    box-shadow: var(--ana-sem-shadow);
+    overflow: hidden;
+    color: var(--ana-sem-fg);
+}
+
+.ana-sem-tip-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px 7px;
+}
+
+.ana-sem-tip-label {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.38;
+    letter-spacing: -0.01em;
+    color: var(--ana-sem-fg);
+    overflow-wrap: anywhere;
+}
+
+.ana-sem-en-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 5px;
+    background-color: var(--ana-sem-en-bg);
+    color: var(--ana-sem-en-fg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.ana-sem-tip-raw-bar {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 6px 10px 7px;
+    background-color: var(--ana-sem-raw-bg);
+    border-top: var(--hairline) solid var(--ana-sem-border);
+}
+
+.ana-sem-raw-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 16px;
+    padding: 0 4.5px;
+    border-radius: 4px;
+    background-color: var(--ana-sem-badge-bg);
+    color: var(--ana-sem-badge-fg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.ana-sem-raw-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.38;
+    color: var(--ana-sem-raw-fg);
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.ana-sem-tip-arrow {
+    position: absolute;
+    left: var(--arrow-x, 50%);
+    width: 9px;
+    height: 9px;
+    margin-left: -4.5px;
+    background-color: var(--ana-sem-bg);
+    border: 1px solid var(--ana-sem-border);
+    transform: rotate(45deg);
+    z-index: 0;
+}
+
+.ana-sem-tip[data-side="top"] .ana-sem-tip-arrow {
+    bottom: -4.5px;
+    border-top: 0;
+    border-left: 0;
+}
+
+.ana-sem-tip[data-side="bottom"] .ana-sem-tip-arrow {
+    top: -4.5px;
+    border-bottom: 0;
+    border-right: 0;
+}
+
+/* === 18. SCROLL-TO-TOP FAB & PRINT SCRIM === */
+.ana-scroll-top {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right), calc(50vw - 800px + 1.5rem));
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    z-index: 60;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--popover-bg);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    color: var(--text-primary);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--card-hover-shadow);
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 12px, 0) scale3d(0.92, 0.92, 1);
+    transition: opacity 180ms var(--smooth-easing), transform 220ms var(--hig-spring-soft), visibility 0s linear 220ms, background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.ana-scroll-top.is-visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    transition: opacity 180ms var(--smooth-easing), transform 220ms var(--hig-spring-soft), visibility 0s linear 0s, background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.ana-scroll-top:hover {
+    background-color: var(--hig-blue);
+    border-color: var(--hig-blue);
+    color: #FFFFFF;
+}
+
+.ana-scroll-top:active {
+    transform: translate3d(0, 0, 0) scale3d(0.92, 0.92, 1);
+}
+
+.ana-scroll-top svg {
+    width: 18px;
+    height: 18px;
+}
+
+.ana-print-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ana-backdrop);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms var(--smooth-easing), visibility 0s linear 200ms;
+}
+
+.ana-print-scrim.is-open {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 200ms var(--smooth-easing), visibility 0s linear 0s;
+}
+
+.ana-print-scrim-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 18px;
+    border-radius: 16px;
+    background: var(--popover-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--card-hover-shadow);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.ana-print-scrim-pill .ana-spinner {
+    width: 19px;
+    height: 19px;
+    color: var(--hig-blue);
+}
+
+/* === 18B. APPLE FLOATING GLASS TOAST ELEVATION (MACOS SEQUOIA / IPADOS 18) === */
+#toast-stack {
+    top: calc(var(--header-total-h) + 14px);
+    transition: top 220ms var(--smooth-easing);
+}
+
+body:has(#view-workspace.view-active) #toast-stack {
+    top: calc(var(--header-total-h) + 60px);
+}
+
+@media (max-width: 767.98px) {
+    body:has(#view-workspace.view-active) #toast-stack {
+        top: calc(var(--header-total-h) + 102px);
+    }
+}
+
+#toast-stack .toast-item {
+    position: relative;
+    overflow: hidden;
+    min-height: 44px;
+    padding: 7px 10px 7px 9px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.90);
+    -webkit-backdrop-filter: saturate(200%) blur(28px);
+    backdrop-filter: saturate(200%) blur(28px);
+    border: 1px solid rgba(0, 0, 0, 0.085);
+    box-shadow:
+        0 20px 44px -10px rgba(0, 0, 0, 0.16),
+        0 6px 16px -4px rgba(0, 0, 0, 0.08),
+        inset 0 var(--hairline) 0 rgba(255, 255, 255, 0.95);
+    transform: translate3d(0, -14px, 0) scale3d(0.92, 0.92, 1);
+    transition:
+        opacity 180ms var(--hig-exit-easing),
+        transform 200ms var(--hig-exit-easing);
+}
+
+html.dark #toast-stack .toast-item {
+    background: rgba(44, 44, 48, 0.90);
+    -webkit-backdrop-filter: saturate(200%) blur(32px);
+    backdrop-filter: saturate(200%) blur(32px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow:
+        0 24px 56px -10px rgba(0, 0, 0, 0.80),
+        0 8px 22px -4px rgba(0, 0, 0, 0.54),
+        0 0 0 1px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+#toast-stack .toast-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0.9;
+}
+
+#toast-stack .toast-item.toast-succ::before {
+    background: radial-gradient(220px circle at 22px 50%, rgba(52, 199, 89, 0.13), transparent 72%);
+}
+
+html.dark #toast-stack .toast-item.toast-succ::before {
+    background: radial-gradient(240px circle at 22px 50%, rgba(48, 209, 88, 0.18), transparent 72%);
+}
+
+#toast-stack .toast-item.toast-err::before {
+    background: radial-gradient(220px circle at 22px 50%, rgba(255, 149, 0, 0.14), transparent 72%);
+}
+
+html.dark #toast-stack .toast-item.toast-err::before {
+    background: radial-gradient(240px circle at 22px 50%, rgba(255, 159, 10, 0.20), transparent 72%);
+}
+
+#toast-stack .toast-item.is-shown {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    transition:
+        opacity 220ms var(--smooth-easing),
+        transform 360ms var(--hig-spring-snappy);
+}
+
+#toast-stack .toast-icon {
+    position: relative;
+    z-index: 1;
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+}
+
+#toast-stack .toast-icon-succ {
+    box-shadow: inset 0 0 0 1px var(--copy-succ-ring);
+}
+
+#toast-stack .toast-icon-err {
+    box-shadow: inset 0 0 0 1px var(--btn-amber-ring);
+}
+
+#toast-stack .toast-item.is-shown .toast-icon svg {
+    animation: copyPop 360ms var(--hig-spring-snappy) 60ms both;
+}
+
+#toast-stack .toast-msg {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+}
+
+#toast-stack .toast-close {
+    position: relative;
+    z-index: 1;
+}
+
+/* === 19. ACCESSIBILITY OS ADAPTATIONS === */
+@media (prefers-reduced-transparency: reduce) {
+    .ana-search-bar,
+    .ana-dropdown-menu,
+    .ana-info-popover,
+    .ana-sem-tip-card,
+    .ana-scroll-top,
+    .ana-overlay-backdrop,
+    .ana-print-scrim,
+    #toast-stack .toast-item {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    .ana-search-bar {
+        background-color: var(--bg-page);
+    }
+
+    .ana-dropdown-menu,
+    .ana-info-popover,
+    .ana-scroll-top,
+    #toast-stack .toast-item {
+        background: var(--bg-surface);
+    }
+
+    html.dark #toast-stack .toast-item {
+        background: #2C2C2E;
+    }
+}
+
+@media (prefers-contrast: more) {
+    .ana-search-field,
+    .ana-tool-chip,
+    .ana-list-surface,
+    .ana-log-surface,
+    .ana-param-card,
+    .ana-num-input,
+    .ana-text-input,
+    .ana-shelf-item {
+        border-color: var(--divider-hairline);
+    }
+
+    .ana-cfg-card {
+        box-shadow: inset 0 0 0 1px var(--divider-hairline);
+    }
+
+    .ana-shelf-group {
+        box-shadow: inset 0 0 0 1px var(--divider-hairline);
+    }
+
+    .ana-insight-card {
+        border-color: var(--divider-hairline);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .view-layer,
+    .ana-tab-panel.is-tab-entering,
+    .ana-page-enter-next,
+    .ana-page-leave-next,
+    .ana-page-enter-prev,
+    .ana-page-leave-prev,
+    .ana-page-scrim,
+    .ana-shelf-name.is-slide-next,
+    .ana-shelf-name.is-slide-prev,
+    .alarm-wrapper-node.is-stagger-in,
+    .ana-date-item.is-zoom-in,
+    .ana-spinner,
+    .ana-seg-btn,
+    .ana-shelf-trigger,
+    .ana-shelf-badge,
+    .ana-shelf-badge.is-bump,
+    .ana-shelf-step-btn,
+    .ana-shelf-item,
+    .ana-shelf-item-main,
+    .ana-shelf-remove-btn,
+    .ana-info-btn,
+    .ana-icon-action-btn,
+    .ana-section-card,
+    .ana-insight-card,
+    .ana-expand-chevron,
+    .ana-event-chevron,
+    .ana-search-field,
+    .ana-search-nav-group,
+    .ana-search-mini-btn,
+    .ana-search-clear-btn,
+    .ana-tool-chip,
+    .ana-gear-svg,
+    .ana-mini-switch,
+    .ana-mini-switch-thumb,
+    .ana-log-surface.is-simult-mode > .simultaneous-cluster-node,
+    #toast-stack,
+    #toast-stack .toast-item,
+    #toast-stack .toast-item.is-shown,
+    #toast-stack .toast-item.is-shown .toast-icon svg,
+    .ana-dropdown-menu,
+    .ana-cfg-saved-pill,
+    .ana-sheet-root,
+    .ana-overlay-backdrop,
+    .ana-sheet-dialog,
+    .ana-drawer-root,
+    .ana-drawer-panel,
+    .ana-info-popover,
+    .ana-viz-tip,
+    .ana-sem-tip,
+    .ana-interp,
+    .ana-raw-toggle-btn,
+    .ana-raw-toggle-dot,
+    .ana-scroll-top,
+    .ana-print-scrim {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .view-layer:not(.view-leaving),
+    .ana-shelf-step-btn:active,
+    .ana-insight-card:active,
+    .ana-info-btn:active,
+    .ana-icon-action-btn:active,
+    .ana-tool-chip:active,
+    .ana-search-mini-btn:active,
+    .ana-scroll-top:active,
+    .ana-sheet-dialog,
+    .ana-sheet-root.is-open .ana-sheet-dialog,
+    .ana-sheet-root[data-closing="1"] .ana-sheet-dialog {
+        transform: none !important;
+    }
+}
+
+@media (max-height: 500px) {
+    .ana-sheet-root {
+        padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    }
+
+    .ana-sheet-dialog {
+        max-height: 100%;
+        border-radius: 16px;
+    }
+
+    .ana-sheet-header {
+        padding: 0.75rem 1rem;
+    }
+
+    .ana-sheet-body {
+        padding: 0.75rem 1rem;
+    }
+
+    .ana-sheet-footer {
+        padding: 0.65rem 1rem;
+    }
+}

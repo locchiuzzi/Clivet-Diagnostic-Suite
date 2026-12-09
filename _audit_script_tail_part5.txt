@@ -1,0 +1,734 @@
+        function buildReportHTML(prefs, title) {
+            const t = k => ClivetI18n.get(k) || '';
+            const e = escapeHTML;
+            const nf = new Intl.NumberFormat();
+            const alarms = window.globalAlarms || [];
+            const stats = window.currentAlarmStats || {};
+            const simult = window.currentSimultStats || {};
+            const sn = (document.getElementById('snInput') || {}).value || '';
+            const model = (document.getElementById('modelInput') || {}).value || '';
+
+            // Metriche
+            let tMin = Infinity, tMax = -Infinity;
+            alarms.forEach(a => { const v = a.parsedDate.getTime(); if (!isNaN(v)) { if (v < tMin) tMin = v; if (v > tMax) tMax = v; } });
+            const hasDates = tMin !== Infinity;
+            const spanDays = hasDates ? Math.max(1, Math.ceil((tMax - tMin) / 86400000)) : 0;
+            const simultCount = Object.keys(simult).length;
+            const logo = (document.getElementById('app-logo') || {}).outerHTML || '';
+
+            const out = [];
+            out.push(`<header class="head"><div class="brand">${logo}<div style="min-width:0"><div class="title">${e(t('app_title'))}</div><div class="subtitle">${e(t('app_subtitle'))} · ${e(APP_VERSION)}</div></div></div>
+                <div class="meta"><div class="k">${e(t('ui_generatedOn'))}</div><div class="v">${e(DateFmt.fullStamp(new Date()))}</div></div></header>`);
+            const fact = (k, v, sub = '') => `<div class="fact"><div class="k">${e(k)}</div><div class="v">${e(v)}</div>${sub ? `<div class="s">${e(sub)}</div>` : ''}</div>`;
+            out.push(`<section class="facts">${fact(t('ui_printSn'), sn.trim().toUpperCase() || '—')}${fact(t('ui_printModel'), model.trim().toUpperCase() || '—')}${fact(t('kpi_events'), nf.format(alarms.length))}${fact(t('kpi_alarms'), nf.format(Object.keys(stats).length))}${fact(t('simultTitle'), nf.format(simultCount))}${fact(t('kpi_period'), formatDurationUnit(spanDays, 'day', 'long'), hasDates ? `${DateFmt.date(tMin)} → ${DateFmt.date(tMax)}` : '')}</section>`);
+
+            // Smart Insights
+            if (prefs.insights && (window.currentInsights || []).length) {
+                const list = window.currentInsights;
+                out.push(`<h2>${e(t('ui_insightsTitle'))}<small>${nf.format(list.length)}</small></h2><ul class="ins">`);
+                list.forEach(i => {
+                    const lbl = t('urgency' + i.urgency.charAt(0).toUpperCase() + i.urgency.slice(1)) || i.urgency;
+                    out.push(`<li class="${e(i.urgency)}"><span>${i.text}</span><span class="tag">${e(lbl)}</span></li>`); // i.text è già codificato in analyze*()
+                });
+                out.push('</ul>');
+            }
+
+            // Riepilogo allarmi
+            if (prefs.summary && Object.keys(stats).length) {
+                const sorted = Object.entries(stats).sort((a, b) => (b[1].length - a[1].length) || a[0].localeCompare(b[0]));
+                out.push(`<h2>${e(t('ui_summaryTitle'))}<small>${nf.format(sorted.length)}</small></h2><table><thead><tr><th>${e(t('copyAlarm'))}</th><th class="num">${e(t('occ'))}</th><th class="nowrap">${e(t('ui_firstSeen'))}</th><th class="nowrap">${e(t('ui_lastSeen'))}</th></tr></thead><tbody>`);
+                sorted.forEach(([name, dates]) => {
+                    const ds = dates.map(d => parseCustomDate(d)).filter(d => !isNaN(d)).sort((a, b) => b - a);
+                    const first = ds.length ? DateFmt.dateTime(ds[ds.length - 1]) : '—', last = ds.length ? DateFmt.dateTime(ds[0]) : '—';
+                    const chips = ds.map(d => `<span>${e(DateFmt.dateTime(d))}</span>`).join('');
+                    out.push(`<tr><td><b>${e(name)}</b>${ds.length > 1 ? `<div class="dates mono">${chips}</div>` : ''}</td><td class="num"><b>${nf.format(dates.length)}</b></td><td class="nowrap mono">${e(first)}</td><td class="nowrap mono">${e(last)}</td></tr>`);
+                });
+                out.push('</tbody></table>');
+            }
+
+            // Eventi simultanei
+            if (prefs.simult && simultCount) {
+                out.push(`<h2>${e(t('simultTitle'))}<small>${nf.format(simultCount)}</small></h2><table><thead><tr><th class="nowrap">${e(t('copyTime'))}</th><th>${e(t('alarms'))}</th></tr></thead><tbody>`);
+                Object.entries(simult).sort((a, b) => parseCustomDate(b[0]) - parseCustomDate(a[0])).forEach(([ts, names]) => {
+                    out.push(`<tr><td class="nowrap mono">${e(formatSourceStamp(ts))}</td><td>${names.map(n => e(n)).join('<span class="muted"> · </span>')}</td></tr>`);
+                });
+                out.push('</tbody></table>');
+            }
+
+            // Lista eventi
+            if (prefs.log && alarms.length) {
+                out.push(`<h2>${e(t('nav_log'))}<small>${nf.format(alarms.length)}</small></h2>`);
+                const evHtml = (alarm, idx) => {
+                    const prev = alarms[idx - 1];
+                    let delta = '';
+                    if (prev && !isNaN(prev.parsedDate) && !isNaN(alarm.parsedDate)) {
+                        const diff = Math.abs(prev.parsedDate - alarm.parsedDate);
+                        delta = diff === 0 ? t('simultBadge') : 'Δ ' + calculateTimeDifference(prev.parsedDate, alarm.parsedDate);
+                    }
+                    const parts = [`<article class="ev"><div class="evh"><span class="no">#${alarms.length - idx}</span><span class="ts mono">${e(DateFmt.dateTime(alarm.parsedDate) || alarm.timestamp)}</span><span class="nm">${e(Array.from(alarm.alarmNames).join(' & '))}</span><span class="dt">${e(delta)}</span></div>`];
+                    if (prefs.params) {
+                        Object.keys(alarm.categories || {}).sort(sortCategories).forEach(cat => {
+                            const params = alarm.categories[cat] || [];
+                            if (!params.length) return;
+                            parts.push(`<div class="cat"><div class="ct">${e(t(cat) || cat)}</div><div class="kv">`);
+                            params.forEach(param => {
+                                const c1 = param.indexOf(':');
+                                if (c1 === -1) { parts.push(`<div>${e(param)}</div>`); return; }
+                                const id = param.substring(0, c1).trim(), rest = param.substring(c1 + 1).trim();
+                                const c2 = rest.lastIndexOf(':');
+                                const pName = c2 === -1 ? '' : rest.substring(0, c2).trim(), val = c2 === -1 ? rest : rest.substring(c2 + 1).trim();
+                                parts.push(`<div>${id ? `<span class="id">${e(id)}</span>` : ''}${e(pName)}${pName ? ':' : ''}<b>${e(val)}</b></div>`);
+                            });
+                            parts.push('</div></div>');
+                        });
+                    }
+                    parts.push('</article>');
+                    return parts.join('');
+                };
+                for (let i = 0; i < alarms.length; ) {
+                    let j = i + 1;
+                    while (j < alarms.length && alarms[j].timestamp === alarms[i].timestamp) j++;
+                    if (j - i > 1) {
+                        out.push(`<div class="grp"><div class="gh">${e(ClivetI18n.plural('ui_simultaneous_count', j - i))}</div>`);
+                        for (let k = i; k < j; k++) out.push(evHtml(alarms[k], k));
+                        out.push('</div>');
+                    } else out.push(evHtml(alarms[i], i));
+                    i = j;
+                }
+            }
+            return out.join('');
+        }
+
+        function buildReportDocument(prefs, title) {
+            const lang = (ClivetI18n.getCurrentLang && ClivetI18n.getCurrentLang()) || 'en';
+            return `<!DOCTYPE html><html lang="${escapeHTML(lang)}"><head><meta charset="UTF-8"><title>${escapeHTML(title)}</title><style>html,body{margin:0;background:#fff}${getReportCSS(title, '.rpt')}</style></head><body class="rpt">${buildReportHTML(prefs, title)}</body></html>`;
+        }
+
+        // Velo sfocato sopra l'interfaccia durante la stampa (l'app resta nel suo tema, sfondo blur)
+        function showPrintScrim() {
+            let scrim = document.getElementById('print-scrim');
+            if (!scrim) {
+                scrim = document.createElement('div');
+                scrim.id = 'print-scrim';
+                scrim.className = 'fixed inset-0 z-[600] flex items-center justify-center bg-slate-900/50 backdrop-blur-md opacity-0 transition-opacity duration-300 no-print';
+                scrim.setAttribute('role', 'status');
+                scrim.setAttribute('aria-live', 'polite');
+                scrim.innerHTML = `<div class="flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-white/95 dark:bg-slate-800/95 shadow-2xl ring-1 ring-slate-900/5 dark:ring-white/10 text-sm font-semibold text-slate-700 dark:text-slate-200"><svg aria-hidden="true" class="w-5 h-5 text-blue-500 spinner" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".2" stroke-width="3"></circle><path d="M21 12a9 9 0 00-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg><span id="print-scrim-text"></span></div>`;
+                document.body.appendChild(scrim);
+            }
+            document.getElementById('print-scrim-text').textContent = ClivetI18n.get('exp_preparing') || 'Preparing print preview…';
+            scrim.classList.remove('hidden');
+            requestAnimationFrame(() => scrim.classList.replace('opacity-0', 'opacity-100'));
+        }
+        function hidePrintScrim() {
+            const scrim = document.getElementById('print-scrim');
+            if (!scrim) return;
+            scrim.classList.replace('opacity-100', 'opacity-0');
+            setTimeout(() => scrim.classList.add('hidden'), 320);
+        }
+
+        let printInProgress = false;
+        function executePrint() {
+            if (printInProgress || !(window.globalAlarms || []).length) return;
+            printInProgress = true;
+            const btn = document.getElementById('modal-btn-print');
+            const spinner = document.getElementById('spin-print');
+            if (btn) { btn.setAttribute('aria-busy', 'true'); btn.classList.add('opacity-80', 'cursor-wait'); btn.style.pointerEvents = 'none'; }
+            if (spinner) spinner.classList.remove('hidden');
+
+            const prefs = readExportForm();
+            saveExportPrefs(prefs);
+            const title = buildReportFileName();
+            const originalTitle = document.title;
+
+            const resetButton = () => {
+                if (btn) { btn.removeAttribute('aria-busy'); btn.classList.remove('opacity-80', 'cursor-wait'); btn.style.pointerEvents = ''; }
+                if (spinner) spinner.classList.add('hidden');
+            };
+
+            showPrintScrim();
+            closeExportModal();
+            // Un frame per disegnare velo e spinner prima di generare il documento
+            setTimeout(() => {
+                let iframe;
+                try {
+                    iframe = document.createElement('iframe');
+                    iframe.setAttribute('aria-hidden', 'true');
+                    iframe.setAttribute('tabindex', '-1');
+                    iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none;';
+                    iframe.srcdoc = buildReportDocument(prefs, title);
+                } catch (err) {
+                    console.error('[Report] build failed', err);
+                    hidePrintScrim(); resetButton(); printInProgress = false;
+                    return;
+                }
+                let finished = false;
+                const finish = () => {
+                    if (finished) return;
+                    finished = true;
+                    document.title = originalTitle;
+                    hidePrintScrim();
+                    resetButton();
+                    printInProgress = false;
+                    setTimeout(() => { if (iframe && iframe.parentNode) iframe.remove(); }, 1000);
+                };
+                iframe.onload = () => {
+                    const w = iframe.contentWindow;
+					
+					// Cleanup basato su eventi reali del sistema operativo
+					const finish = () => {
+						if (finished) return;
+						finished = true;
+						document.title = originalTitle;
+						hidePrintScrim();
+						resetButton();
+						printInProgress = false;
+						// Rimuove l'iframe SOLO dopo che la finestra di stampa si è chiusa
+						setTimeout(() => { if (iframe && iframe.parentNode) iframe.remove(); }, 500);
+					};
+					
+                    w.addEventListener('afterprint', finish);
+                    document.title = title; // nome file suggerito da "Salva come PDF"
+                    setTimeout(() => {
+                        try { w.focus(); w.print(); } catch (err) { console.error('[Report] print failed', err); finish(); return; }
+                        // Motori senza 'afterprint' affidabile: il ritorno dell'utente alla pagina chiude il flusso
+                        setTimeout(() => {
+                            if (finished) return;
+                            const onReturn = () => { ['pointerdown', 'keydown', 'focus'].forEach(ev => window.removeEventListener(ev, onReturn)); finish(); };
+                            ['pointerdown', 'keydown', 'focus'].forEach(ev => window.addEventListener(ev, onReturn));
+                        }, 800);
+                    }, 60);
+                };
+                document.body.appendChild(iframe);
+            }, 60);
+        }
+
+        // Stampa avviata dal menu del browser (fuori dal pulsante Export): stesso report, nel documento principale
+        window.addEventListener('beforeprint', () => {
+            if (printInProgress || !(window.globalAlarms || []).length) return;
+            const title = buildReportFileName();
+            let root = document.getElementById('print-root');
+            if (!root) { root = document.createElement('div'); root.id = 'print-root'; root.className = 'rpt'; document.body.appendChild(root); }
+            let style = document.getElementById('print-root-style');
+            if (!style) { style = document.createElement('style'); style.id = 'print-root-style'; document.head.appendChild(style); }
+            style.textContent = `#print-root{display:none}@media print{html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#print-root){display:none!important}#print-root{display:block!important}${getReportCSS(title, '#print-root.rpt')}}`;
+            root.innerHTML = buildReportHTML(getExportPrefs(), title);
+        });
+        window.addEventListener('afterprint', () => {
+            const root = document.getElementById('print-root');
+            if (root) root.innerHTML = '';
+        });
+
+        // Modale Export: lettura/scrittura delle preferenze di contenuto
+        function readExportForm() {
+            const v = id => { const el = document.getElementById(id); return el ? el.checked : true; };
+            return { insights: v('exp-insights'), summary: v('exp-summary'), simult: v('exp-simult'), log: v('exp-log'), params: v('exp-params') };
+        }
+        function populateExportForm() {
+            const p = getExportPrefs();
+            Object.entries({ 'exp-insights': p.insights, 'exp-summary': p.summary, 'exp-simult': p.simult, 'exp-log': p.log, 'exp-params': p.params })
+                .forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.checked = !!val; });
+            syncExportParamsState();
+        }
+        function syncExportParamsState() {
+            const log = document.getElementById('exp-log'), params = document.getElementById('exp-params');
+            if (!log || !params) return;
+            params.disabled = !log.checked;
+            params.closest('label').classList.toggle('opacity-50', !log.checked);
+            const any = ['exp-insights', 'exp-summary', 'exp-simult', 'exp-log'].some(id => document.getElementById(id).checked);
+            const btn = document.getElementById('modal-btn-print');
+            if (btn) { btn.disabled = !any; btn.classList.toggle('opacity-50', !any); }
+        }
+
+		// --- MICRO-BLOCK 2: DYNAMIC INSIGHTS TOOLTIP FACTORY ---
+        function buildDynamicInsightsTooltip() {
+            const cfg = ANALYZER_CONFIG;
+            
+            // Generatore di Badge UI Identici a quelli del Cruscotto
+            const makeBadge = (urgencyKey) => {
+                const style = cfg.urgencyStyles[urgencyKey];
+                const labelKey = 'urgency' + urgencyKey.charAt(0).toUpperCase() + urgencyKey.slice(1);
+                const label = ClivetI18n.get(labelKey) || urgencyKey;
+                return `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${style.badge} shadow-sm ml-2">${label}</span>`;
+            };
+
+            // Iniezione Matematica Diretta dal Configuratore
+            const tBurst = ClivetI18n.get('ins_burstTitle') || 'Burst';
+            const dBurst = (ClivetI18n.get('ins_burstDesc') || '').replace('{minOcc}', cfg.burstDetection.minOccurrences).replace('{window}', formatWindowLabel(cfg.burstDetection.windowMinutes));
+            
+            const tMixed = ClivetI18n.get('ins_mixedTitle') || 'Mixed burst';
+            const mCfg = cfg.mixedBurstDetection;
+            const dMixed = (ClivetI18n.get('ins_mixedDesc') || '').replace('{events}', mCfg.minEvents).replace('{window}', formatWindowLabel(mCfg.windowMinutes));
+
+            const tCyclic = ClivetI18n.get('ins_cyclicTitle') || 'Cyclic';
+            const dCyclic = (ClivetI18n.get('ins_cyclicDesc') || '').replace('{window}', cfg.cyclicDetection.windowMinutes).replace('{days}', cfg.cyclicDetection.minDaysSpan);
+            
+            const tTime = ClivetI18n.get('ins_timeClusterTitle') || 'Time Clusters';
+            const dTime = (ClivetI18n.get('ins_timeClusterDesc') || '').replace('{perc}', cfg.timeCluster.thresholdPercent).replace('{hours}', cfg.timeCluster.windowHours);
+
+            return `
+                <div class='flex flex-col gap-3.5'>
+                    <div class='flex items-center gap-3 border-b border-slate-200 dark:border-slate-700 pb-3'>
+                        <div class='p-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 ring-1 ring-indigo-500/10 shadow-sm'>
+                            <svg aria-hidden="true" class='w-5 h-5' fill='none' stroke='currentColor' viewBox='0 0 24 24' stroke-width='2'><path stroke-linecap='round' stroke-linejoin='round' d='M9 21h6m-3-18c-3.866 0-7 3.134-7 7 0 2.21 1.026 4.183 2.618 5.485C9.043 15.823 9 16.395 9 17v1a2 2 0 002 2h2a2 2 0 002-2v-1c0-.605-.043-1.177.382-1.515C16.974 14.183 18 12.21 18 10c0-3.866-3.134-7-7-7z'></path></svg>
+                        </div>
+                        <h4 class='font-bold text-base text-slate-900 dark:text-white tracking-tight'>${ClivetI18n.get('ui_insightsTitle') || 'Smart Insights'}</h4>
+                    </div>
+                    <p class='text-[13px] font-medium text-slate-600 dark:text-slate-300 leading-relaxed'>${ClivetI18n.get('ui_infoInsightsDesc') || 'Automated algorithms to identify anomalous patterns:'}</p>
+                    <div class='space-y-3.5 mt-1'>
+                        <div class='flex flex-col gap-1.5'>
+                            <div class='flex items-center'>
+                                <div class='w-1.5 h-1.5 rounded-full bg-indigo-500 mr-2.5 shadow-[0_0_8px_rgba(99,102,241,0.6)]'></div>
+                                <b class='text-sm text-slate-800 dark:text-slate-100'>${tBurst}</b>
+                                ${makeBadge('high')}
+                            </div>
+                            <p class='text-[12.5px] text-slate-500 dark:text-slate-400 leading-relaxed pl-4 border-l-2 border-slate-100 dark:border-slate-700/50 ml-[3px] selection:bg-indigo-500/30'>${dBurst}</p>
+                        </div>
+                        <div class='flex flex-col gap-1.5'>
+                            <div class='flex items-center'>
+                                <div class='w-1.5 h-1.5 rounded-full bg-indigo-500 mr-2.5 shadow-[0_0_8px_rgba(99,102,241,0.6)]'></div>
+                                <b class='text-sm text-slate-800 dark:text-slate-100'>${tMixed}</b>
+                                ${makeBadge('high')}
+                            </div>
+                            <p class='text-[12.5px] text-slate-500 dark:text-slate-400 leading-relaxed pl-4 border-l-2 border-slate-100 dark:border-slate-700/50 ml-[3px] selection:bg-indigo-500/30'>${dMixed}</p>
+                        </div>
+                        <div class='flex flex-col gap-1.5'>
+                            <div class='flex items-center'>
+                                <div class='w-1.5 h-1.5 rounded-full bg-indigo-500 mr-2.5 shadow-[0_0_8px_rgba(99,102,241,0.6)]'></div>
+                                <b class='text-sm text-slate-800 dark:text-slate-100'>${tCyclic}</b>
+                                ${makeBadge('medium')}
+                            </div>
+                            <p class='text-[12.5px] text-slate-500 dark:text-slate-400 leading-relaxed pl-4 border-l-2 border-slate-100 dark:border-slate-700/50 ml-[3px] selection:bg-indigo-500/30'>${dCyclic}</p>
+                        </div>
+                        <div class='flex flex-col gap-1.5'>
+                            <div class='flex items-center'>
+                                <div class='w-1.5 h-1.5 rounded-full bg-indigo-500 mr-2.5 shadow-[0_0_8px_rgba(99,102,241,0.6)]'></div>
+                                <b class='text-sm text-slate-800 dark:text-slate-100'>${tTime}</b>
+                                ${makeBadge('info')}
+                            </div>
+                            <p class='text-[12.5px] text-slate-500 dark:text-slate-400 leading-relaxed pl-4 border-l-2 border-slate-100 dark:border-slate-700/50 ml-[3px] selection:bg-indigo-500/30'>${dTime}</p>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+
+
+        let currentMatches = [];
+        let activeMatchIdx = -1;
+		let searchIndexCache = {};
+		const searchTextCache = new WeakMap(); // card DOM → testo ricercabile (rilasciato automaticamente dal GC al re-render)
+
+        function resetHighlights() {
+            document.querySelectorAll('mark.search-hl').forEach(mark => {
+                const parent = mark.parentNode;
+                if(parent) {
+                    parent.replaceChild(document.createTextNode(mark.textContent), mark);
+                    parent.normalize();
+                }
+            });
+            currentMatches = [];
+            activeMatchIdx = -1;
+        }
+
+        function highlightTextNode(node, regexStr, flags, compiledRegex = null) {
+            // V8 Micro-Optimization: Compilazione singola e propagazione per evitare GC Thrashing
+            const regex = compiledRegex || new RegExp(regexStr, flags);
+
+			if (node.nodeType === 3) { 
+                regex.lastIndex = 0; // Reset esplicito dello stato per il riutilizzo sicuro su nuovi nodi
+				const match = regex.exec(node.nodeValue);
+				if (match) {
+					// Prende il gruppo di cattura 1 (se esiste), altrimenti il match intero
+					const matchedText = match[1] || match[0];
+					if (matchedText.trim() === '') return;
+					
+					const mark = document.createElement('mark');
+					mark.className = 'search-hl';
+					
+					// Calcola il vero punto di divisione scartando eventuali spazi precedenti catturati
+					const offset = match[0].indexOf(matchedText);
+					const splitPos = match.index + offset;
+					
+					const afterText = node.nodeValue.substring(splitPos + matchedText.length);
+					
+					node.nodeValue = node.nodeValue.substring(0, splitPos);
+					mark.textContent = matchedText;
+					
+					const afterNode = document.createTextNode(afterText);
+					node.parentNode.insertBefore(mark, node.nextSibling);
+					node.parentNode.insertBefore(afterNode, mark.nextSibling);
+					
+					currentMatches.push(mark);
+					// Continua la ricerca nel resto del nodo propagando la RegExp precompilata
+					highlightTextNode(afterNode, regexStr, flags, regex);
+				}
+			} else if (node.nodeType === 1 && node.nodeName !== 'MARK' && node.nodeName !== 'SCRIPT' && node.nodeName !== 'STYLE' && node.nodeName !== 'SVG' && node.nodeName !== 'BUTTON') {
+				
+				// Verifica se l'elemento è una riga di parametro (LI, H3 o Titolo)
+				const isLineElement = node.nodeName === 'LI' || node.nodeName === 'H3' || node.classList.contains('search-target-title');
+
+				if (isLineElement) {
+					// Se la riga contiene più tag (es. label + valore), uniamo i nodi di questa riga prima di cercare
+					highlightLineElement(node, regexStr, flags);
+				} else {
+					// Per tutti gli altri contenitori (DIV, UL, Card) continua il normale scorrimento ricorsivo
+					Array.from(node.childNodes).forEach(child => highlightTextNode(child, regexStr, flags, regex));
+				}
+			}
+		}
+
+		// Piccola funzione helper dedicata solo alle righe multi-tag
+		function highlightLineElement(element, regexStr, flags) {
+			const regex = new RegExp(regexStr, flags);
+			const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null, false);
+			const textNodes = [];
+			let n;
+			while (n = walker.nextNode()) {
+				if (n.parentNode.nodeName !== 'MARK') textNodes.push(n);
+			}
+			if (textNodes.length === 0) return;
+
+			let lineText = '';
+			const map = [];
+			textNodes.forEach(tn => {
+				const val = tn.nodeValue;
+				for (let i = 0; i < val.length; i++) {
+					lineText += val[i];
+					map.push({ tn, charIdx: i });
+				}
+			});
+
+			regex.lastIndex = 0;
+			let match;
+			const replacements = [];
+
+		while ((match = regex.exec(lineText)) !== null) {
+			const matchedText = match[1] || match[0];
+			if (!matchedText || matchedText.trim() === '') {
+				if (!match[0].length) regex.lastIndex++;
+				continue;
+			}
+
+			const startIdx = match.index + match[0].indexOf(matchedText);
+			const endIdx = startIdx + matchedText.length;
+
+			const matchId = startIdx;
+			for (let i = startIdx; i < endIdx && i < map.length; i++) {
+				const item = map[i];
+				let repl = replacements.find(r => r.tn === item.tn && r.matchId === matchId);
+				if (!repl) {
+					repl = { tn: item.tn, start: item.charIdx, end: item.charIdx + 1, matchId };
+					replacements.push(repl);
+				} else {
+					repl.end = item.charIdx + 1;
+				}
+			}
+			if (!match[0].length) regex.lastIndex++;
+		}
+
+			let lastMatchId = null;
+			let localMatches = [];
+
+			replacements.reverse().forEach((r, _, arr) => {
+				const val = r.tn.nodeValue;
+				if (!val || r.start >= r.end) return;
+
+				const mark = document.createElement('mark');
+				mark.className = 'search-hl';
+				mark.textContent = val.substring(r.start, r.end);
+
+				// Visual Fusion: rimuove margini e bordi arrotondati interni per fondere i frammenti
+				const group = arr.filter(x => x.matchId === r.matchId);
+				if (group.length > 1) {
+					if (r === group[0]) { 
+						mark.style.paddingLeft = '0'; 
+						mark.style.borderTopLeftRadius = '0'; 
+						mark.style.borderBottomLeftRadius = '0'; 
+					} else if (r === group[group.length - 1]) { 
+						mark.style.paddingRight = '0'; 
+						mark.style.borderTopRightRadius = '0'; 
+						mark.style.borderBottomRightRadius = '0'; 
+					} else { 
+						mark.style.padding = '0'; 
+						mark.style.borderRadius = '0'; 
+					}
+				}
+
+				const afterText = val.substring(r.end);
+				r.tn.nodeValue = val.substring(0, r.start);
+
+				const afterNode = document.createTextNode(afterText);
+				r.tn.parentNode.insertBefore(mark, r.tn.nextSibling);
+				r.tn.parentNode.insertBefore(afterNode, mark.nextSibling);
+
+				if (r.matchId !== lastMatchId) {
+					localMatches.unshift(mark); // Ricompone l'ordine della riga (sinistra-destra)
+					lastMatchId = r.matchId;
+				} else {
+					if (!localMatches[0].fragments) localMatches[0].fragments = [];
+					localMatches[0].fragments.push(mark); // Lega i frammenti al match primario
+				}
+			});
+
+			// Inserisce i risultati della riga rispettando l'ordine globale top-to-bottom
+			currentMatches.push(...localMatches);
+		}
+
+		// --- GESTIONE STATO DI RICERCA, SMOOTH RESET E COMMIT D'INTENTO ---
+		let commitAnchorNode = null;
+		const autoExpandedCards = new Set();
+
+		// Toggle Dropdown Impostazioni Ingranaggio
+		function toggleSearchSettings(e) {
+			if (e) e.stopPropagation();
+			const dropdown = document.getElementById('searchSettingsDropdown');
+			const gearSvg = document.getElementById('gearIconSvg');
+			if (!dropdown) return;
+    
+			const isHidden = dropdown.classList.contains('hidden');
+			if (isHidden) {
+				dropdown.classList.remove('hidden');
+				if (gearSvg) gearSvg.classList.add('rotate-45');
+			} else {
+				dropdown.classList.add('hidden');
+				if (gearSvg) gearSvg.classList.remove('rotate-45');
+			}
+			const gearBtnEl = document.getElementById('searchSettingsBtn');
+			if (gearBtnEl) gearBtnEl.setAttribute('aria-expanded', String(isHidden));
+		}
+
+		// Chiusura automatica del Dropdown cliccando all'esterno
+		document.addEventListener('click', (e) => {
+			const dropdown = document.getElementById('searchSettingsDropdown');
+			const gearBtn = document.getElementById('searchSettingsBtn');
+			if (dropdown && !dropdown.classList.contains('hidden')) {
+				if (!dropdown.contains(e.target) && !gearBtn.contains(e.target)) {
+					dropdown.classList.add('hidden');
+					gearBtn.setAttribute('aria-expanded', 'false');
+					const gearSvg = document.getElementById('gearIconSvg');
+					if (gearSvg) gearSvg.classList.remove('rotate-45');
+				}
+			}
+		});
+
+		// Event Delegation per "Commit d'Intento" (Clic su una card durante la ricerca)
+		document.addEventListener('DOMContentLoaded', () => {
+			const container = document.getElementById('alarmsContainer');
+			if (container) {
+				container.addEventListener('click', (e) => {
+					const searchInput = document.getElementById('searchInput');
+					if (searchInput && searchInput.value.trim().length >= 2) {
+						const cardWrapper = e.target.closest('.alarm-wrapper-node');
+						if (cardWrapper) {
+							commitAnchorNode = cardWrapper; // Fissa l'ancora sulla card con cui hai interagito
+						}
+					}
+				});
+			}
+		});
+		
+		let isSimultFilterActive = false;
+
+       // [Search Engine: Non-Blocking Debounced Matrix Search with Preserved Highlights & Deep-Links]
+        let searchDebounceTimer = null;
+
+        function runSearch(autoScroll = false, immediate = false) {
+            if (searchDebounceTimer) {
+                clearTimeout(searchDebounceTimer);
+                searchDebounceTimer = null;
+            }
+
+            // Invalida ricerche precedenti per prevenire sovrapposizioni asincrone nel DOM
+            window.activeSearchSessionId = (window.activeSearchSessionId || 0) + 1;
+            const currentSearchSession = window.activeSearchSessionId;
+
+            const executeSearch = async () => {
+                if (typeof resetHighlights === 'function') resetHighlights();
+                const inEl = document.getElementById('searchInput');
+                if (!inEl) return;
+                let query = inEl.value.trim();
+                
+                const counterDisplay = document.getElementById('searchCounterDisplay');
+                const counterBadge = document.getElementById('searchCounterBadge');
+                const clearBtn = document.getElementById('searchClearBtn');
+                const emptyState = document.getElementById('search-empty-state');
+
+                const wrapperNodes = document.querySelectorAll('#alarmsContainer .alarm-wrapper-node');
+                const isQueryActive = query.length >= 2;
+
+                // UI Control state management (GPU Hardware Accelerated Classes)
+                if (!isQueryActive) {
+                    if (counterDisplay) counterDisplay.innerText = ""; 
+                    if (counterBadge) {
+                        counterBadge.classList.remove('opacity-100', 'scale-100');
+                        counterBadge.classList.add('opacity-0', 'scale-95');
+                    }
+                    if (clearBtn) {
+                        clearBtn.classList.remove('opacity-100', 'scale-100', 'pointer-events-auto');
+                        clearBtn.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
+                    }
+                } else {
+                    if (counterBadge) {
+                        counterBadge.classList.remove('opacity-0', 'scale-95');
+                        counterBadge.classList.add('opacity-100', 'scale-100');
+                    }
+                    if (clearBtn) {
+                        clearBtn.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
+                        clearBtn.classList.add('opacity-100', 'scale-100', 'pointer-events-auto');
+                    }
+                }
+
+                const isCaseSensitive = document.getElementById('matchCase') ? document.getElementById('matchCase').checked : false;
+                const isWholeWord = document.getElementById('wholeWord') ? document.getElementById('wholeWord').checked : false;
+
+                const searchBadge = document.getElementById('searchSettingsBadge');
+                if (searchBadge) {
+                    if (isCaseSensitive || isWholeWord) searchBadge.classList.remove('hidden');
+                    else searchBadge.classList.add('hidden');
+                }
+
+                let checkRegex = null;
+                let highlightPattern = '';
+                if (isQueryActive) {
+                    let escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    highlightPattern = escapedQuery;
+                    let checkPattern = escapedQuery;
+
+                    if (isWholeWord) {
+                        if (/^\w+$/.test(query)) {
+                            highlightPattern = '\\b' + escapedQuery + '\\b';
+                            checkPattern = '\\b' + escapedQuery + '\\b';
+                        } else {
+                            highlightPattern = '(?:^|\\s)(' + escapedQuery + ')(?=\\s|$)';
+                            checkPattern = '(?:^|\\s)' + escapedQuery + '(?=\\s|$)';
+                        }
+                    }
+                    checkRegex = new RegExp(checkPattern, isCaseSensitive ? 'g' : 'gi');
+                }
+
+                let visibleCount = 0;
+                const CHUNK_SIZE = 200;
+
+                for (let idx = 0; idx < wrapperNodes.length; idx++) {
+                    // Abort se l'utente ha avviato una nuova ricerca
+                    if (currentSearchSession !== window.activeSearchSessionId) return;
+
+                    // Non-Blocking Time-Slicing: yield al Main Thread ogni blocco
+                    if (idx > 0 && idx % CHUNK_SIZE === 0) {
+                        await new Promise(resolve => setTimeout(resolve, 0));
+                    }
+
+                    const wrapper = wrapperNodes[idx];
+                    const card = wrapper.querySelector('.alarm-card-node') || wrapper.querySelector('.print-card');
+                    if (!card) continue;
+
+                    // 1. Text Search Matching
+                    let isMatch = true;
+                    if (isQueryActive) {
+                        // Testo indicizzato una sola volta per card (contenuto statico): niente DOM-walk a ogni battitura
+                        let cardText = searchTextCache.get(card);
+                        if (cardText === undefined) {
+                            const lines = Array.from(card.querySelectorAll('li, h3, .search-target-title')).map(el => el.textContent);
+                            cardText = ' \n ' + lines.join(' \n ') + ' \n ';
+                            searchTextCache.set(card, cardText);
+                        }
+                        checkRegex.lastIndex = 0;
+                        isMatch = checkRegex.test(cardText);
+                    }
+
+                    // 2. Structural Simultaneous Matching (DOM Hierarchy Based)
+                    const isSimult = wrapper.closest('.simultaneous-cluster-node') !== null;
+                    const passesSimult = !(typeof isSimultFilterActive !== 'undefined' && isSimultFilterActive) || isSimult;
+
+                    // Matrice: Rispetto di entrambe le condizioni
+                    const shouldDisplay = isMatch && passesSimult;
+
+                    if (shouldDisplay) {
+                        wrapper.style.display = 'block';
+                        visibleCount++;
+
+                        if (typeof isSimultFilterActive !== 'undefined' && isSimultFilterActive) {
+                            card.classList.add('bg-amber-50/40', 'dark:bg-amber-900/20');
+                        } else {
+                            card.classList.remove('bg-amber-50/40', 'dark:bg-amber-900/20');
+                        }
+
+                        if (isQueryActive) {
+                            const matchesBefore = typeof currentMatches !== 'undefined' ? currentMatches.length : 0;
+                            if (typeof highlightTextNode === 'function') {
+                                highlightTextNode(card, highlightPattern, isCaseSensitive ? 'g' : 'gi');
+                            }
+                            if (typeof currentMatches !== 'undefined' && currentMatches.length === matchesBefore) {
+                                const lis = card.querySelectorAll('li, h3, .search-target-title');
+                                for (let li of lis) {
+                                    checkRegex.lastIndex = 0;
+                                    if (checkRegex.test(' \n ' + li.textContent + ' \n ')) {
+                                        currentMatches.push(li);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        wrapper.style.display = 'none';
+                        card.classList.remove('bg-amber-50/40', 'dark:bg-amber-900/20');
+                    }
+                }
+
+                // Cedi il thread un'ultima volta prima di aggiornare il macro-layout visivo
+                await new Promise(resolve => setTimeout(resolve, 0));
+                if (currentSearchSession !== window.activeSearchSessionId) return;
+
+                // Gestione visibilità contenitore padre dei cluster simultanei
+                document.querySelectorAll('#alarmsContainer > .simultaneous-cluster-node').forEach(cluster => {
+                    const hasVisibleChild = Array.from(cluster.querySelectorAll('.alarm-wrapper-node'))
+                                                 .some(child => child.style.display !== 'none');
+                    cluster.style.display = hasVisibleChild ? 'block' : 'none';
+                });
+
+                // Gestione Empty State
+                if (visibleCount === 0) {
+                    if (emptyState) {
+                        emptyState.classList.remove('hidden');
+                        emptyState.classList.add('flex');
+                    }
+                    if (counterDisplay) counterDisplay.innerText = "0 / 0";
+                } else {
+                    if (emptyState) {
+                        emptyState.classList.add('hidden');
+                        emptyState.classList.remove('flex');
+                    }
+
+                    if (isQueryActive && typeof currentMatches !== 'undefined' && currentMatches.length > 0) {
+                        const cacheKey = query.toLowerCase();
+                        if (typeof searchIndexCache !== 'undefined' && searchIndexCache[cacheKey] !== undefined && searchIndexCache[cacheKey] < currentMatches.length) {
+                            activeMatchIdx = searchIndexCache[cacheKey];
+                            if (typeof updateActiveMatch === 'function') updateActiveMatch();
+                        } else if (autoScroll) {
+                            activeMatchIdx = 0;
+                            if (typeof updateActiveMatch === 'function') updateActiveMatch();
+                        } else {
+                            // Evidenziazione live del primo risultato durante la digitazione (nessun Enter richiesto).
+                            // Le card aperte automaticamente per query precedenti vengono richiuse: niente accumulo di card espanse.
+                            activeMatchIdx = 0;
+                            const firstWrapper = currentMatches[0].closest('.alarm-wrapper-node');
+                            const stale = [];
+                            autoExpandedCards.forEach(w => { if (w !== firstWrapper && w !== commitAnchorNode) { const d = w.querySelector('[id^="details-"]'); if (d) stale.push(d); autoExpandedCards.delete(w); } });
+                            setDetailsBatch(stale, false);
+                            if (typeof updateActiveMatch === 'function') updateActiveMatch();
+                        }
+                    } else if (!isQueryActive && counterDisplay) {
+                        counterDisplay.innerText = "";
+                    }
+                }
+            };
+
+            // Esecuzione immediata per filtri o click, debounced a 250ms per digitazione continua
+            if (immediate || autoScroll) {
+                executeSearch();
+            } else {
+                searchDebounceTimer = setTimeout(executeSearch, 250);
+            }
+        }
+

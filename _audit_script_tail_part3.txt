@@ -1,0 +1,663 @@
+        function createAlarmNodeElement(alarm, index, eventNumber, alarms, renderDelayIndex, opts = {}) {
+            // opts.hideName: contesto a singolo allarme (Drawer) → il nome è già nel titolo; opts.wrapName: nome completo su più righe
+            const cardWrapper = document.createElement('div');
+            cardWrapper.className = "alarm-wrapper-node relative border-b border-slate-100 dark:border-slate-700/50 last:border-0";
+            
+            // Eliminazione Timer Thrashing: Stagger GPU puro tramite CSS Keyframe (Capped a 250ms)
+            const staggerDelay = Math.min(250, (renderDelayIndex || 0) * 15);
+            cardWrapper.style.willChange = 'transform, opacity';
+            cardWrapper.style.animation = `fadeInGPU 0.28s cubic-bezier(0, 0, 0.2, 1) ${staggerDelay}ms forwards`;
+            cardWrapper.style.opacity = '0';
+
+            // Pulizia layer VRAM al termine della transizione di ingresso
+            cardWrapper.addEventListener('animationend', () => {
+                cardWrapper.style.willChange = 'auto';
+                cardWrapper.style.opacity = '1';
+                cardWrapper.style.animation = '';
+            }, { once: true });
+
+            // 1. CALCOLO BADGE TEMPORALE E SIMULTANEITÀ (Preservazione Logica Cronologica)
+            // opts.prev: confronto esplicito (Drawer → occorrenza cronologicamente precedente); default: card precedente nell'elenco
+            let timeBadgeHtml = '';
+            const ref = 'prev' in opts ? opts.prev : (index > 0 ? alarms[index - 1] : null);
+            if (ref && ref.parsedDate && alarm.parsedDate) {
+                const diffSecs = Math.abs(ref.parsedDate - alarm.parsedDate) / 1000;
+                const badgeVis = opts.hideName || opts.wrapName ? 'flex' : 'hidden sm:flex';
+                if (diffSecs === 0) {
+                    const simultText = ClivetI18n.get('simultBadge') || 'Simultaneous';
+                    const simultTooltip = ClivetI18n.get('simultTooltip') || 'Simultaneous with previous event';
+                    timeBadgeHtml = `<span class="${badgeVis} items-center space-x-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/50 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap flex-shrink-0" title="${simultTooltip}" data-i18n-title="simultTooltip"><svg aria-hidden="true" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3"></path></svg><span class="hidden md:inline">${simultText}</span></span>`;
+                } else {
+                    const diffString = calculateTimeDifference(ref.parsedDate, alarm.parsedDate);
+                    if (opts.badgeKey) {
+                        // Etichetta esplicita: niente ambiguità tra "precedente nel Drawer" e "precedente nel Registro"
+                        const label = escapeHTML((ClivetI18n.get(opts.badgeKey) || '+{t}').replace('{t}', diffString));
+                        timeBadgeHtml = `<span class="${badgeVis} items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 text-[11px] tabular-nums whitespace-nowrap flex-shrink-0" title="${label}"><svg aria-hidden="true" class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span>${label}</span></span>`;
+                    } else {
+                        const timeSinceText = ClivetI18n.get('ui_timeSince') || 'Time since previous event';
+                        timeBadgeHtml = `<span class="${badgeVis} items-center space-x-1 px-2 py-0.5 rounded-md bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 text-[11px] font-mono whitespace-nowrap flex-shrink-0" title="${timeSinceText}" data-i18n-title="ui_timeSince"><svg aria-hidden="true" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span>${diffString}</span></span>`;
+                    }
+                }
+            }
+
+            const card = document.createElement('div'); 
+			card.className = "alarm-card-node relative z-0 print-card";
+
+			const displayNames = (alarm.rawNames && alarm.rawNames.length > 0) 
+				? alarm.rawNames 
+				: Array.from(alarm.alarmNames);
+			const combinedAlarmNames = escapeHTML(displayNames.join(' & '));
+			
+			// 2. HEADER INTERATTIVO (Apple HIG Minimum 44px Touch Target)
+            const headerHtml = `
+                <div class="select-none p-3 sm:px-4 sm:py-3.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/80 flex justify-between items-center transition-colors active:bg-slate-100 dark:active:bg-slate-700 w-full min-h-[48px]" onclick="toggleDetails('details-${index}')" style="touch-action: manipulation;">
+                    <div class="flex flex-wrap ${opts.wrapName ? '' : 'sm:flex-nowrap'} items-center gap-x-3 gap-y-1.5 w-full min-w-0">
+                        <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 h-5 min-w-[28px] px-1.5 flex items-center justify-center rounded-full flex-shrink-0">#${eventNumber}</span>
+                        <span class="text-xs font-mono text-slate-600 dark:text-slate-300 bg-slate-100/50 dark:bg-slate-900/50 px-2 py-0.5 rounded flex-shrink-0 tabular-nums">${escapeHTML(DateFmt.dateTime(alarm.parsedDate) || alarm.timestamp)}</span>
+                        ${opts.hideName ? '' : `<span class="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-tight ${opts.wrapName ? 'whitespace-normal break-words order-last basis-full' : 'truncate order-last sm:order-none basis-full sm:basis-0'} flex-grow sm:pl-1 min-w-0 search-target-title select-text cursor-pointer">${combinedAlarmNames}</span>`}
+                        ${timeBadgeHtml}
+                        <svg class="w-4 h-4 text-slate-400 flex-shrink-0 ml-auto ${opts.wrapName || opts.hideName ? '' : 'sm:ml-0'} transition-transform duration-300 no-print" id="svg-details-${index}" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </div>`;
+
+            // 3. CONTENITORE DETTAGLI (Scomposizione Telemetria Avanzata Siemens)
+            let detailsHtml = `<div id="details-${index}" class="hidden border-0 p-0 m-0 relative" style="contain: content;"><div class="min-h-0 w-full border-t border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/20 relative"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 p-3 pb-2 sm:px-4 sm:pt-3 sm:pb-2">`;
+
+            const sortedCategories = Object.keys(alarm.categories || {}).sort(sortCategories);
+
+            for (const catKey of sortedCategories) {
+                const parameters = alarm.categories[catKey];
+                if (!parameters || parameters.length === 0) continue;
+                const localizedCatName = ClivetI18n.get(catKey) || catKey;
+
+                detailsHtml += `
+                    <div class="bg-white dark:bg-slate-800 p-2.5 rounded-md border border-slate-200 dark:border-slate-700 shadow-sm relative">
+                        <h3 class="select-none font-bold text-xs text-slate-700 dark:text-slate-200 border-b border-slate-100 dark:border-slate-700 pb-1.5 mb-1.5 uppercase tracking-wide">${localizedCatName}</h3>
+                        <ul class="text-[11px] font-mono space-y-1 text-slate-600 dark:text-slate-400 dynamic-list overflow-y-auto custom-scrollbar leading-tight" style="max-height: 235px;">`;
+						
+                parameters.forEach(param => {
+                    let cleanParam = escapeHTML(param);
+                    // V8 Micro-Optimization: String primitives instead of RegExp/Arrays to prevent GC thrashing
+                    const firstColonIdx = param.indexOf(':');
+                    
+                    if (firstColonIdx !== -1) {
+                        const id = param.substring(0, firstColonIdx).trim();
+                        const rest = param.substring(firstColonIdx + 1).trim();
+                        
+                        if (id === "") {
+                            cleanParam = `<span class="text-slate-400 dark:text-slate-500 font-normal">${escapeHTML(ClivetI18n.get('cat_unlabeled') || 'Unlabeled')}:</span> <span class="text-slate-900 dark:text-white font-bold ml-1">${escapeHTML(rest)}</span>`;
+                        } else {
+                            const lastColonIdx = rest.lastIndexOf(':');
+                            if (lastColonIdx !== -1) {
+                                const name = rest.substring(0, lastColonIdx).trim();
+                                const val = rest.substring(lastColonIdx + 1).trim();
+                                cleanParam = `<span class="text-slate-400 dark:text-slate-500 font-normal">${escapeHTML(id)}:</span> <span class="font-medium">${escapeHTML(name)}:</span> <span class="text-slate-900 dark:text-white font-bold ml-1">${escapeHTML(val)}</span>`;
+                            } else {
+                                cleanParam = `<span class="text-slate-400 dark:text-slate-500 font-normal">${escapeHTML(id)}:</span> <span class="text-slate-900 dark:text-white font-bold ml-1">${escapeHTML(rest)}</span>`;
+                            }
+                        }
+                    }
+                    detailsHtml += `<li class="truncate py-0.5" title="${escapeHTML(param)}">${cleanParam}</li>`;
+                });
+
+                    detailsHtml += `</ul></div>`;
+            }
+
+                    // 4. PRESERVAZIONE RESIZER HANDLE (GPU Throttled Handoff)
+                    detailsHtml += `
+                        </div>
+                        <div class="resize-handle w-full h-3.5 flex items-center justify-center bg-slate-200/50 dark:bg-slate-700/50 hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors border-t border-slate-200/80 dark:border-slate-700/80 rounded-b-lg no-print cursor-ns-resize relative" onmousedown="initDrag(event)" ontouchstart="initDrag(event)" ondblclick="handleResizerDblClick(event)" title="${ClivetI18n.get('ui_resizerTitle') || 'Drag to resize / Double click for auto-fit'}" data-i18n-title="ui_resizerTitle">
+                            <div class="w-8 h-1 bg-slate-400 dark:bg-slate-500 rounded-full pointer-events-none"></div>
+                        </div>
+                    </div></div>`;
+
+                    card.innerHTML = headerHtml + detailsHtml;
+                    cardWrapper.appendChild(card);
+                    return cardWrapper;
+                }
+
+        // Istogramma lazy: generato solo alla prima espansione della card di riepilogo
+        function ensureLazyHistogram(el) {
+            const pendingHist = el.querySelector('[data-hist-pending]');
+            if (!pendingHist) return;
+            pendingHist.innerHTML = buildHistogramHTML(pendingHist.dataset.histName, Number(pendingHist.id.replace('hist-wrapper-', '')), window.globalMinTimeView, window.globalMaxTimeView);
+            pendingHist.removeAttribute('data-hist-pending');
+            pendingHist.classList.remove('min-h-[150px]');
+        }
+
+        // [Batch Toggle] Espandi/Comprimi N card in un unico frame: nessuna transizione per card, una sola fase di scrittura (O(n), zero layout thrashing)
+        function setDetailsBatch(list, expand) {
+            if (!list || !list.length) return;
+            list.forEach(el => {
+                if (el._toggleFallback) { clearTimeout(el._toggleFallback); el._toggleFallback = null; }
+                delete el.dataset.isAnimating;
+                if (expand) ensureLazyHistogram(el);
+                const svg = document.getElementById('svg-' + el.id);
+                const inner = el.firstElementChild;
+                el.style.transition = ''; el.style.opacity = '';
+                el.classList.toggle('is-expanded', expand);
+                el.classList.toggle('hidden', !expand);
+                el.style.display = expand ? 'block' : 'none';
+                el.style.maxHeight = expand ? 'none' : '';
+                el.style.overflow = expand ? 'visible' : '';
+                if (inner) { inner.style.transition = ''; inner.style.transform = ''; }
+                if (svg) { svg.style.transition = 'transform 0.25s var(--smooth-easing)'; svg.style.transform = expand ? 'rotate(180deg)' : 'rotate(0deg)'; }
+            });
+            updateCollapseAllVisibility();
+        }
+
+        // Durata compatta (max 2 unità): "2 g 4 h", "3 h 15 min", "45 min"
+        function formatSpan(ms) {
+            const totalMin = Math.max(0, Math.round(ms / 60000));
+            const d = Math.floor(totalMin / 1440), h = Math.floor((totalMin % 1440) / 60), m = totalMin % 60;
+            const parts = [];
+            if (d) parts.push(formatDurationUnit(d, 'day', 'short'));
+            if (h) parts.push(formatDurationUnit(h, 'hour', 'short'));
+            if (m && !d) parts.push(formatDurationUnit(m, 'minute', 'short'));
+            return parts.length ? parts.join(' ') : formatDurationUnit(0, 'minute', 'short');
+        }
+
+        function toggleDetails(id) { 
+            // Aborta se l'utente sta evidenziando testo o se la scheda è già in fase di transizione
+            if (window.getSelection && window.getSelection().toString().trim().length > 0) return;
+            
+            const el = document.getElementById(id);
+            if (!el || el.dataset.isAnimating === "true") return;
+
+            el.dataset.isAnimating = "true";
+            
+            // Chevron risolto per qualsiasi namespace (lista principale 'details-*' e drawer 'drawer-details-*')
+            const svgEl = document.getElementById('svg-' + id);
+            const innerContent = el.firstElementChild;
+            // Fallback deterministico: se 'transitionend' non scatta (altezza 0, tab nascosto, reduced-motion) sblocca comunque la card
+            const armFallback = (handler) => { el._toggleFallback = setTimeout(() => handler(null), 450); };
+            if (el._toggleFallback) { clearTimeout(el._toggleFallback); el._toggleFallback = null; }
+            const isCollapsed = !el.classList.contains('is-expanded');
+            const parentList = el.closest('.dynamic-list');
+
+            // Istogramma lazy: generato solo alla prima espansione della card di riepilogo
+            if (isCollapsed) ensureLazyHistogram(el);
+
+            if (isCollapsed) {
+                // Feedback ottimistico istantaneo: la freccia gira al frame zero
+                if (svgEl) {
+                    svgEl.style.transition = 'transform 0.3s var(--spring-easing)';
+                    svgEl.style.transform = 'rotate(180deg)';
+                }
+
+                el.style.display = 'block';
+                el.classList.remove('hidden');
+                el.style.overflow = 'hidden';
+                el.style.maxHeight = '0px';
+                el.style.opacity = '0';
+
+                if (innerContent) {
+                    innerContent.style.transform = 'translate3d(0, -6px, 0)';
+                }
+
+                // Disaccoppiamento dal rendering sincrono (GPU Double RAF)
+                requestAnimationFrame(() => {
+                    const targetHeight = el.scrollHeight;
+
+                    // Espansione contestuale contenitore
+                    if (parentList && parentList.style.maxHeight !== 'none') {
+                        parentList.style.transition = 'max-height 0.35s var(--smooth-easing)';
+                        const neededH = parentList.scrollHeight + targetHeight;
+                        const clampedH = Math.min(420, Math.max(180, neededH));
+                        const currentH = parseInt(parentList.style.maxHeight) || 180;
+                        if (clampedH > currentH) parentList.style.maxHeight = clampedH + 'px';
+                    }
+
+                    requestAnimationFrame(() => {
+                        el.style.transition = 'max-height 0.3s cubic-bezier(0, 0, 0.2, 1), opacity 0.22s ease-out';
+                        el.classList.add('is-expanded');
+                        el.style.maxHeight = targetHeight + 'px';
+                        el.style.opacity = '1';
+
+                        if (innerContent) {
+                            innerContent.style.transition = 'transform 0.3s var(--spring-easing)';
+                            innerContent.style.transform = 'translate3d(0, 0, 0)';
+                        }
+                    });
+                });
+
+                const onExpandEnd = (e) => {
+                    if (e && (e.target !== el || e.propertyName !== 'max-height')) return;
+                    // rAF sospeso (tab in background): il fallback attende che l'espansione sia stata effettivamente richiesta
+                    if (!e && !el.classList.contains('is-expanded')) { armFallback(onExpandEnd); return; }
+                    el.removeEventListener('transitionend', onExpandEnd);
+                    if (el._toggleFallback) { clearTimeout(el._toggleFallback); el._toggleFallback = null; }
+                    if (el.dataset.isAnimating !== "true") return;
+                    if (el.classList.contains('is-expanded')) {
+                        el.style.maxHeight = 'none';
+                        el.style.overflow = 'visible';
+                    }
+                    delete el.dataset.isAnimating;
+                    updateCollapseAllVisibility();
+                };
+                el.addEventListener('transitionend', onExpandEnd);
+                armFallback(onExpandEnd);
+            } else {
+                // Feedback ottimistico: freccia torna indietro istantaneamente
+                if (svgEl) {
+                    svgEl.style.transition = 'transform 0.25s var(--smooth-easing)';
+                    svgEl.style.transform = 'rotate(0deg)';
+                }
+
+                const currentHeight = el.scrollHeight;
+                el.style.overflow = 'hidden';
+                el.style.maxHeight = currentHeight + 'px';
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        el.style.transition = 'max-height 0.26s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease-in';
+                        el.classList.remove('is-expanded');
+                        el.style.maxHeight = '0px';
+                        el.style.opacity = '0';
+
+                        if (innerContent) {
+                            innerContent.style.transition = 'transform 0.2s ease-in';
+                            innerContent.style.transform = 'translate3d(0, -6px, 0)';
+                        }
+                    });
+                });
+
+                const onCollapseEnd = (e) => {
+                    if (e && (e.target !== el || e.propertyName !== 'max-height')) return;
+                    el.removeEventListener('transitionend', onCollapseEnd);
+                    if (el._toggleFallback) { clearTimeout(el._toggleFallback); el._toggleFallback = null; }
+                    if (el.dataset.isAnimating !== "true") return;
+                    if (!el.classList.contains('is-expanded')) {
+                        el.classList.add('hidden');
+                        el.style.display = 'none';
+                        el.style.maxHeight = '';
+                        el.style.opacity = '';
+                        el.style.transition = '';
+                        el.style.overflow = '';
+                    }
+                    delete el.dataset.isAnimating;
+                    updateCollapseAllVisibility();
+                };
+                el.addEventListener('transitionend', onCollapseEnd);
+                armFallback(onCollapseEnd);
+            }
+        }
+
+        function initDrag(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const handle = e.currentTarget || e.target.closest('.resize-handle') || e.target;
+            const parent = handle.parentElement;
+            let lists = parent ? parent.querySelectorAll('.dynamic-list') : [];
+            
+            // Fallback per gerarchie DOM nidificate (Drawer, Log o Dashboard)
+            if (!lists.length && parent) {
+                const fallback = handle.closest('[id^="details-"], [id^="summary-details-"], #simult-main-details, [id*="drawer"], [id*="drilldown"], .min-h-0, .alarm-card-node') || parent.parentElement;
+                if (fallback) lists = fallback.querySelectorAll('.dynamic-list');
+            }
+            if (!lists || !lists.length) return;
+            
+            const startY = e.clientY || (e.touches && e.touches[0]?.clientY);
+            if (startY === undefined) return;
+            
+            let startH = 0;
+            lists.forEach(l => {
+                if (l.offsetHeight > startH) startH = l.offsetHeight;
+            });
+            if (startH === 0) startH = 180;
+            
+            // Calcolo dell'altezza naturale massima per bloccare espansioni a vuoto
+            let maxContentH = 0;
+            lists.forEach(l => {
+                if (l.scrollHeight > maxContentH) maxContentH = l.scrollHeight;
+            });
+            maxContentH = Math.max(startH, maxContentH);
+
+            lists.forEach(l => {
+                l.style.transition = 'none';
+                l.style.willChange = 'max-height';
+                l.style.minHeight = '';
+            });
+            
+            function onMove(ev) {
+                const curY = ev.clientY || (ev.touches && ev.touches[0]?.clientY);
+                if (curY === undefined) return;
+                
+                const delta = curY - startY;
+                // Clamping: minimo 60px, massimo l'altezza reale degli elementi
+                const newH = Math.max(60, Math.min(maxContentH, startH + delta));
+                
+                lists.forEach(l => {
+                    l.style.maxHeight = newH + 'px';
+                    l.style.minHeight = '';
+                });
+            }
+            
+            function onEnd() {
+                lists.forEach(l => {
+                    l.style.transition = '';
+                    l.style.willChange = 'auto';
+                    l.style.minHeight = '';
+                });
+                window.removeEventListener('mousemove', onMove);
+                window.removeEventListener('mouseup', onEnd);
+                window.removeEventListener('touchmove', onMove);
+                window.removeEventListener('touchend', onEnd);
+            }
+            
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onEnd);
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onEnd);
+        }
+		
+        // --- INIZIO BLOCCO 1: FUNZIONI UI CORE ---
+
+        function dismissOfflineBanner() {
+            const banner = document.getElementById('offline-banner');
+            if (banner) {
+                banner.classList.add('opacity-0');
+                setTimeout(() => banner.classList.add('hidden'), 300);
+            }
+        }
+		
+        document.addEventListener("DOMContentLoaded", initApp);
+
+        function switchSettingsTab(tabId) {
+            document.querySelectorAll('.settings-pane').forEach(el => el.classList.add('hidden'));
+            const c = document.getElementById('tab-content-' + tabId);
+            if(c) c.classList.remove('hidden');
+            
+            // Aggiunto 'analyzer' all'array dei tab
+			['lang', 'theme', 'analyzer', 'about'].forEach(id => {
+				const b = document.getElementById('tab-btn-' + id);
+				if(b) {
+					if (id === tabId) {
+						b.className = "w-full flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 py-2 md:px-4 md:py-3 rounded-lg transition-[background-color,color,transform] duration-200 bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 focus:outline-none active:scale-[0.96] will-change-transform";
+					} else {
+						b.className = "w-full flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 py-2 md:px-4 md:py-3 rounded-lg transition-[background-color,color,transform] duration-200 text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-700 focus:outline-none active:scale-[0.96] will-change-transform";
+					}
+				}
+			});
+
+			// Se l'utente apre il tab Analyzer, compila i dati attuali
+			if (tabId === 'analyzer') {
+				populateConfigForm();
+			}
+		}
+
+
+        // --- INIZIO LOGICA ANALYZER CONFIG ---
+        
+        // 1. Backup Immutabile di Default
+        const DEFAULT_ANALYZER_CONFIG = JSON.parse(JSON.stringify(ANALYZER_CONFIG));
+
+        // 2. Caricamento Sicuro dallo storage locale all'avvio
+        (function loadSavedAnalyzerConfig() {
+            const saved = localStorage.getItem('clivet_w0i_analyzer_cfg');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    // Migrazione schema precedente: finestra raffiche in ore → minuti; soglia "tipi di allarme" rimossa
+                    if (parsed.burstDetection) {
+                        const pb = { ...parsed.burstDetection };
+                        if (pb.timeframeHours && !pb.windowMinutes) pb.windowMinutes = pb.timeframeHours * 60;
+                        delete pb.timeframeHours;
+                        ANALYZER_CONFIG.burstDetection = { ...ANALYZER_CONFIG.burstDetection, ...pb };
+                    }
+                    if (parsed.mixedBurstDetection) {
+                        const pm = { ...parsed.mixedBurstDetection };
+                        delete pm.minAlarmTypes;
+                        ANALYZER_CONFIG.mixedBurstDetection = { ...ANALYZER_CONFIG.mixedBurstDetection, ...pm };
+                    }
+                    if(parsed.cyclicDetection) ANALYZER_CONFIG.cyclicDetection = { ...ANALYZER_CONFIG.cyclicDetection, ...parsed.cyclicDetection };
+                    if(parsed.timeCluster) ANALYZER_CONFIG.timeCluster = { ...ANALYZER_CONFIG.timeCluster, ...parsed.timeCluster };
+                } catch(e) { 
+                    console.error('Failed to load analyzer config, reverting to defaults', e); 
+                }
+            }
+			// Check state immediately after loading from cache
+            checkConfigState();
+        })();
+
+        // 3. Compilazione della Form e delle Anteprime
+        function populateConfigForm() {
+            document.getElementById('cfg-burst-window').value = ANALYZER_CONFIG.burstDetection.windowMinutes;
+            document.getElementById('cfg-burst-occ').value = ANALYZER_CONFIG.burstDetection.minOccurrences;
+            document.getElementById('cfg-mixed-window').value = ANALYZER_CONFIG.mixedBurstDetection.windowMinutes;
+            document.getElementById('cfg-mixed-events').value = ANALYZER_CONFIG.mixedBurstDetection.minEvents;
+            document.getElementById('cfg-cyclic-window').value = ANALYZER_CONFIG.cyclicDetection.windowMinutes;
+            document.getElementById('cfg-cyclic-days').value = ANALYZER_CONFIG.cyclicDetection.minDaysSpan;
+            document.getElementById('cfg-cluster-hours').value = ANALYZER_CONFIG.timeCluster.windowHours;
+            document.getElementById('cfg-cluster-perc').value = ANALYZER_CONFIG.timeCluster.thresholdPercent;
+            updateLivePreviews();
+        }
+
+        // 4. Aggiornamento Visivo Istantaneo delle Anteprime
+        function updateLivePreviews() {
+            const bw = Number(document.getElementById('cfg-burst-window').value) || 60;
+            const o = document.getElementById('cfg-burst-occ').value || 5;
+            const pBurst = document.getElementById('preview-burst-text');
+            if(pBurst) {
+                const template = ClivetI18n.get('prev_burst') || "High frequency: [Alarm] occurred {occ}+ times in < {hours}h.";
+                pBurst.innerText = template.replace('{occ}', o).replace('{window}', formatWindowLabel(bw));
+            }
+
+            const pMixed = document.getElementById('preview-mixed-text');
+            if (pMixed) {
+                const mw = document.getElementById('cfg-mixed-window').value || 60;
+                const me = document.getElementById('cfg-mixed-events').value || 5;
+                pMixed.innerText = `${ClivetI18n.get('ins_mixedTitle') || 'Mixed burst'}: ` + (ClivetI18n.get('ins_mixedDesc') || '').replace('{events}', me).replace('{window}', formatWindowLabel(Number(mw)));
+            }
+
+            const w = document.getElementById('cfg-cyclic-window').value || 30;
+            const d = document.getElementById('cfg-cyclic-days').value || 2;
+            const pCyclic = document.getElementById('preview-cyclic-text');
+            if(pCyclic) {
+                const template = ClivetI18n.get('prev_cyclic') || "Cyclic recurrence: [Alarm] triggers around HH:MM (±{window}m) across {days}+ days.";
+                pCyclic.innerText = template.replace('{window}', w).replace('{days}', d);
+            }
+
+            const ch = document.getElementById('cfg-cluster-hours').value || 4;
+            const cp = document.getElementById('cfg-cluster-perc').value || 60;
+            const pCluster = document.getElementById('preview-cluster-text');
+            if(pCluster) {
+               const template = ClivetI18n.get('prev_cluster') || "Time cluster: {perc}%+ of events occur within a {hours}h window.";
+                pCluster.innerText = template.replace('{perc}', cp).replace('{hours}', ch);
+            }
+        }
+
+        // Helper per la Validazione e il Clamping Matematico
+        function getClampedValue(elementId, min, max, defaultVal) {
+            const el = document.getElementById(elementId);
+            if (!el) return defaultVal;
+            
+            // Converte in intero ignorando eventuali decimali inseriti dall'utente
+            let val = parseInt(el.value, 10);
+            if (isNaN(val)) val = defaultVal;
+            
+            // Forza il valore all'interno del range consentito (Clamping)
+            val = Math.max(min, Math.min(max, val));
+            
+            // Sincronizza la UI con il valore reale (es. se digita 999, il campo si auto-corregge a 72)
+            el.value = val;
+            return val;
+        }
+		
+		// 4.5. State Checker (Dirty State Management)
+        function checkConfigState() {
+            const isDirty = 
+                ANALYZER_CONFIG.burstDetection.windowMinutes !== DEFAULT_ANALYZER_CONFIG.burstDetection.windowMinutes ||
+                ANALYZER_CONFIG.burstDetection.minOccurrences !== DEFAULT_ANALYZER_CONFIG.burstDetection.minOccurrences ||
+                ANALYZER_CONFIG.mixedBurstDetection.windowMinutes !== DEFAULT_ANALYZER_CONFIG.mixedBurstDetection.windowMinutes ||
+                ANALYZER_CONFIG.mixedBurstDetection.minEvents !== DEFAULT_ANALYZER_CONFIG.mixedBurstDetection.minEvents ||
+                ANALYZER_CONFIG.cyclicDetection.windowMinutes !== DEFAULT_ANALYZER_CONFIG.cyclicDetection.windowMinutes ||
+                ANALYZER_CONFIG.cyclicDetection.minDaysSpan !== DEFAULT_ANALYZER_CONFIG.cyclicDetection.minDaysSpan ||
+                ANALYZER_CONFIG.timeCluster.windowHours !== DEFAULT_ANALYZER_CONFIG.timeCluster.windowHours ||
+                ANALYZER_CONFIG.timeCluster.thresholdPercent !== DEFAULT_ANALYZER_CONFIG.timeCluster.thresholdPercent;
+
+            const badge = document.getElementById('analyzer-dirty-badge');
+            const resetBtn = document.getElementById('btn-restore-defaults');
+            const menuBtn = document.getElementById('tab-btn-analyzer');
+
+            if (isDirty) {
+                if(badge) badge.classList.remove('hidden');
+                if(resetBtn) {
+                    resetBtn.classList.remove('opacity-40', 'pointer-events-none');
+                    resetBtn.classList.add('opacity-100', 'cursor-pointer');
+                }
+                // UX: Explainer Tooltip
+                if(menuBtn) {
+                    menuBtn.title = ClivetI18n.get('cfg_custom_active') || "Custom parameters active";
+                }
+            } else {
+                if(badge) badge.classList.add('hidden');
+                if(resetBtn) {
+                    resetBtn.classList.remove('opacity-100', 'cursor-pointer');
+                    resetBtn.classList.add('opacity-40', 'pointer-events-none');
+                }
+                // UX: Remove Tooltip
+                if(menuBtn) {
+                    menuBtn.removeAttribute('title');
+                }
+            }
+        }
+
+        // 5. Acquisizione Dati, Salvataggio e Re-rendering (Time-Sliced)
+        window.updateAnalyzerConfig = function() {
+            // Aggiorna lo stato globale con validazione numerica rigorosa
+            ANALYZER_CONFIG.burstDetection.windowMinutes = getClampedValue('cfg-burst-window', 5, 1440, 60);
+            ANALYZER_CONFIG.burstDetection.minOccurrences = getClampedValue('cfg-burst-occ', 2, 100, 5);
+
+            ANALYZER_CONFIG.mixedBurstDetection.windowMinutes = getClampedValue('cfg-mixed-window', 5, 1440, 60);
+            ANALYZER_CONFIG.mixedBurstDetection.minEvents = getClampedValue('cfg-mixed-events', 3, 200, 5);
+            
+            ANALYZER_CONFIG.cyclicDetection.windowMinutes = getClampedValue('cfg-cyclic-window', 5, 120, 30);
+            ANALYZER_CONFIG.cyclicDetection.minDaysSpan = getClampedValue('cfg-cyclic-days', 2, 30, 2);
+            
+            ANALYZER_CONFIG.timeCluster.windowHours = getClampedValue('cfg-cluster-hours', 1, 12, 4);
+            ANALYZER_CONFIG.timeCluster.thresholdPercent = getClampedValue('cfg-cluster-perc', 30, 95, 60);
+
+            updateLivePreviews();
+			
+			//Check state whenever a user types a new value
+            checkConfigState();
+			
+            localStorage.setItem('clivet_w0i_analyzer_cfg', JSON.stringify(ANALYZER_CONFIG));
+
+            // Floating Snackbar (Google Material 3 / Apple HUD Pattern)
+            let snackbar = document.getElementById('floating-save-snackbar');
+            if (!snackbar) {
+                snackbar = document.createElement('div');
+                snackbar.id = 'floating-save-snackbar';
+                // Posizionamento fisso rispetto alla viewport, elevatissimo z-index, e animazione a molla (spring)
+                snackbar.className = 'fixed bottom-8 sm:bottom-12 left-1/2 transform -translate-x-1/2 flex items-center space-x-2 bg-slate-900/95 dark:bg-slate-100/95 backdrop-blur-md text-white dark:text-slate-900 px-5 py-2.5 rounded-full shadow-[0_10px_40px_-10px_rgba(0,0,0,0.5)] dark:shadow-[0_10px_40px_-10px_rgba(255,255,255,0.2)] opacity-0 translate-y-6 pointer-events-none transition-all duration-500 spring-anim z-[300]';
+                snackbar.innerHTML = `
+                    <svg aria-hidden="true" class="w-4 h-4 text-green-400 dark:text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                    <span id="floating-save-text" class="text-xs font-bold uppercase tracking-wider"></span>
+                `;
+                document.body.appendChild(snackbar);
+            }
+
+            // Traduzione Dinamica Istanatanea
+            const snackText = document.getElementById('floating-save-text');
+            if (snackText) snackText.innerText = ClivetI18n.get('cfg_saved') || 'Saved';
+
+            // Reset Timer & Animate In
+            if (window.saveIndicatorTimer) clearTimeout(window.saveIndicatorTimer);
+            
+            // Forza il reflow del DOM per riavviare la transizione CSS se è già a schermo
+            void snackbar.offsetWidth;
+            
+            snackbar.classList.remove('opacity-0', 'translate-y-6');
+            snackbar.classList.add('opacity-100', 'translate-y-0');
+            
+            // Animate Out
+            window.saveIndicatorTimer = setTimeout(() => {
+                snackbar.classList.remove('opacity-100', 'translate-y-0');
+                snackbar.classList.add('opacity-0', 'translate-y-6');
+            }, 2000);
+
+            // Se c'è un log attualmente caricato, ricalcola le card
+            if (typeof globalAlarms !== 'undefined' && globalAlarms.length > 0) {
+                
+                const insightsContainer = document.getElementById('insightsContainer');
+                if (insightsContainer && !insightsContainer.classList.contains('hidden')) {
+                    insightsContainer.style.transition = 'box-shadow 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.3s ease';
+                    insightsContainer.style.boxShadow = '0 0 0 2px #6366f1';
+                    insightsContainer.style.transform = 'scale(1.01)';
+                    
+                    setTimeout(() => {
+                        insightsContainer.style.boxShadow = '';
+                        insightsContainer.style.transform = '';
+                    }, 400);
+                }
+                
+                setTimeout(() => {
+                    renderSummary(globalAlarms);
+                }, 50);
+            }
+        };
+
+        // 6. Reset Fisico
+        window.resetAnalyzerConfigToDefault = function() {
+            // Ripristino profondo dell'oggetto per evitare reference leakage
+            ANALYZER_CONFIG.burstDetection = { ...DEFAULT_ANALYZER_CONFIG.burstDetection };
+            ANALYZER_CONFIG.mixedBurstDetection = { ...DEFAULT_ANALYZER_CONFIG.mixedBurstDetection };
+            ANALYZER_CONFIG.cyclicDetection = { ...DEFAULT_ANALYZER_CONFIG.cyclicDetection };
+            ANALYZER_CONFIG.timeCluster = { ...DEFAULT_ANALYZER_CONFIG.timeCluster };
+            
+            localStorage.removeItem('clivet_w0i_analyzer_cfg');
+            populateConfigForm();
+            updateAnalyzerConfig();
+			
+			//Check state after resetting to turn off the badge
+            checkConfigState();
+        };
+        // --- FINE LOGICA ANALYZER CONFIG ---
+
+		// [UI/UX Engine: GPU-Accelerated Modals & Smart Anchored Dynamic Tooltip (Google RAIL)]
+        
+        // [Focus Management] Memorizza il trigger all'apertura e lo ripristina alla chiusura (WAI-ARIA Dialog Pattern)
+        let lastFocusedTrigger = null;
+        function rememberFocus() { lastFocusedTrigger = document.activeElement; }
+        function restoreFocus() {
+            if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function' && document.contains(lastFocusedTrigger)) {
+                lastFocusedTrigger.focus({ preventScroll: true });
+            }
+            lastFocusedTrigger = null;
+        }
+
+        // --- 1. MODALE MENU PRINCIPALE ---
+        function openMenuModal() { 
+            const m = document.getElementById('menu-modal'); 
+            const bg = document.getElementById('menu-modal-bg');
+            const c = document.getElementById('menu-modal-content');
+            if (!m) return; 
+            if (c) clearTimeout(c._closeFallback); // Annulla un'eventuale chiusura pendente (riapertura rapida)
+            rememberFocus();
+
+            m.classList.remove('hidden'); 
+            m.style.display = 'flex';
+            if (typeof switchSettingsTab === 'function') switchSettingsTab('lang');
+            const firstTab = document.getElementById('tab-btn-lang');
+            if (firstTab) setTimeout(() => firstTab.focus({ preventScroll: true }), 80);
+
+            if (c) c.style.willChange = 'transform, opacity';
+            if (bg) bg.style.willChange = 'opacity';
+
+            // Doppio RAF per garantire la corretta allocazione del layer GPU prima dell'interpolazione
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    if (bg) bg.classList.remove('opacity-0');
+                    if (c) {
+                        c.classList.remove('translate-y-10', 'scale-95', 'opacity-0');
+                        c.classList.add('translate-y-0', 'scale-100', 'opacity-100');
+                    }
+                });
+            });
+        }
+
