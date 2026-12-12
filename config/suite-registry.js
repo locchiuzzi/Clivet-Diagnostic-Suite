@@ -23,12 +23,12 @@
  *         `protocols`, `accepts`, `keywords`, and inline `i18n` (`en`/`it`).
  *    [IT] Imposta `id` univoco, `order`, `href`, `category`, `tone`, `icon`,
  *         `protocols`, `accepts`, `keywords` e le stringhe `i18n` (`en`/`it`).
- * 4. [EN] Save & reload `index.html` — zero edits to `index.html` required.
- *    [IT] Salva e ricarica `index.html` — nessuna modifica a `index.html` richiesta.
+ * 4. [EN] Save & reload `Clivet-Diagnostic-Suite.html` — zero edits to `Clivet-Diagnostic-Suite.html` required.
+ *    [IT] Salva e ricarica `Clivet-Diagnostic-Suite.html` — nessuna modifica a `Clivet-Diagnostic-Suite.html` richiesta.
  *
  * ----------------------------------------------------------------------------
  * ECOSYSTEM INTEGRATION CHECKLIST FOR NEW STANDALONE TOOLS
- * (Contratti condivisi con `index.html` — mantenerli invariati)
+ * (Contratti condivisi con `Clivet-Diagnostic-Suite.html` — mantenerli invariati)
  * ----------------------------------------------------------------------------
  * - Theme & Language Sync:
  *     Leggi `localStorage['clivet_theme']` ('light'|'dark'|'system') e
@@ -45,9 +45,9 @@
  *     e apre il tool con query `?handoff=latest` (+ broadcast `type: 'file-handoff'`).
  *     Al caricamento, il tool può leggere ed eliminare la chiave `'latest'`.
  * - Zero-JS / Fallback Parity (solo per manutenzione dei 3 tool core):
- *     `index.html` mantiene un `FALLBACK_REGISTRY` e 3 card pre-renderizzate
+ *     `Clivet-Diagnostic-Suite.html` mantiene un `FALLBACK_REGISTRY` e 3 card pre-renderizzate
  *     per resilienza Zero-JS o mancato caricamento di questo file. I nuovi tool
- *     aggiunti qui NON richiedono alcuna modifica a `index.html`.
+ *     aggiunti qui NON richiedono alcuna modifica a `Clivet-Diagnostic-Suite.html`.
  * ============================================================================
  */
 
@@ -85,7 +85,7 @@
 
     /**
      * @typedef {'analyzer'|'editor'|'flasher'|'configurator'|'calculator'|'simulator'|'scada'|'monitor'|'converter'|'utility'} IconGlyphKey
-     * Supported built-in vector glyph keys resolved by `getIconSvg()` in `index.html`.
+     * Supported built-in vector glyph keys resolved by `getIconSvg()` in `Clivet-Diagnostic-Suite.html`.
      * Any unrecognized key safely falls back to `'utility'`.
      */
 
@@ -120,9 +120,9 @@
      * @property {number} order                   - Priorità di ordinamento nel Segmented Control e nella vista Raggruppata.
      * @property {SemanticTone} tone              - Tinta semantica non-azionabile (icona, dot raggruppamento/overflow).
      * @property {IconGlyphKey} icon              - Chiave icona di fallback per il menu overflow e i tool senza `icon`.
-     * @property {string} [i18nKey]               - Chiave dizionario interno in `index.html` (per le 10 categorie core).
+     * @property {string} [i18nKey]               - Chiave dizionario interno in `Clivet-Diagnostic-Suite.html` (per le 10 categorie core).
      * @property {Object.<string, string>} [i18n] - Etichette inline opzionali `{ en: '...', it: '...' }` per categorie
-     *                                              custom aggiunte senza modificare `index.html` (ha priorità su `i18nKey`).
+     *                                              custom aggiunte senza modificare `Clivet-Diagnostic-Suite.html` (ha priorità su `i18nKey`).
      */
 
     /**
@@ -150,7 +150,7 @@
      *                                                 recenti `clivet_hub_recents` e animazioni View Transitions).
      * @property {boolean} enabled                   - Imposta `false` per disattivare il tool senza eliminarlo dal file.
      * @property {number} order                      - Priorità di ordinamento nel catalogo (crescente).
-     * @property {string} href                       - Percorso relativo dalla root `index.html` (es. `'tools/...'`).
+     * @property {string} href                       - Percorso relativo dalla root `Clivet-Diagnostic-Suite.html` (es. `'tools/...'`).
      * @property {string} category                   - Deve corrispondere a `categories[].id` (se assente viene creata
      *                                                 dinamicamente una categoria fallback).
      * @property {SemanticTone} tone                 - Tinta semantica non-azionabile dello squircle icona e Quick Access.
@@ -171,7 +171,7 @@
      *                                                 da Spotlight (con normalizzazione accenti e fuzzy 1-edit >= 5 char).
      * @property {string[]} platforms                - Tag di capacità indicizzati da Spotlight (es. `'desktop'`, `'mobile'`,
      *                                                 `'web-serial'`, `'offline'`).
-     * @property {string} [i18nKey]                  - Solo per i 3 tool core tradotti nel dizionario interno di `index.html`
+     * @property {string} [i18nKey]                  - Solo per i 3 tool core tradotti nel dizionario interno di `Clivet-Diagnostic-Suite.html`
      *                                                 (`'analyzer'`, `'xmlEditor'`, `'flasher'`). Omettere sui nuovi tool.
      * @property {Object.<string, ToolLocaleStrings>} [i18n] - Traduzioni inline per lingua (es. `en`, `it`, `de`, ...).
      *                                                 Precedenza risoluzione: `i18n[lang]` -> `i18nKey` -> `i18n.en`
@@ -215,8 +215,8 @@
          * CATEGORIE CATALOGO (`categories`)
          * ====================================================================
          * Le 10 categorie core hanno traduzioni complete nelle 16 lingue in
-         * `index.html`. Per aggiungere una nuova categoria custom senza editare
-         * `index.html`, aggiungi un oggetto con `i18n: { en: '...', it: '...' }`:
+         * `Clivet-Diagnostic-Suite.html`. Per aggiungere una nuova categoria custom senza editare
+         * `Clivet-Diagnostic-Suite.html`, aggiungi un oggetto con `i18n: { en: '...', it: '...' }`:
          *
          *   {
          *       id: 'reports',
@@ -256,8 +256,8 @@
             { id: 'rs485',  enabled: true, type: 'proto', match: 'rs485',  label: 'RS-485' },
             { id: 'modbus', enabled: true, type: 'proto', match: 'modbus', label: 'Modbus' },
             { id: 'xml',    enabled: true, type: 'ext',   match: '.xml',   label: '.XML' },
-            { id: 'log',    enabled: true, type: 'ext',   match: 'log',   label: 'LOG' },
-            { id: 'csv',    enabled: false, type: 'ext',   match: '.csv',   label: '.CSV' },
+            { id: 'log',    enabled: true, type: 'ext',   match: '.log',   label: '.LOG' },
+            { id: 'csv',    enabled: true, type: 'ext',   match: '.csv',   label: '.CSV' },
             { id: 'txt',    enabled: true, type: 'ext',   match: '.txt',   label: '.TXT' },
             { id: 'bacnet', enabled: false, type: 'proto', match: 'bacnet', label: 'BACnet' },
             { id: 'tcpip',  enabled: false, type: 'proto', match: 'tcpip',  label: 'TCP/IP' },
@@ -320,12 +320,93 @@
                 keywords: ['scrittura', 'seriale', 'com', 'aggiornamento', 'upload', 'plc', 'rtu', 'flasher', 'rs485', 'modbus', 'firmware', 'serial'],
                 platforms: ['desktop', 'web-serial', 'offline'],
                 i18nKey: 'flasher'
+            },
+            {
+                id: 'live-scada-telemetry',
+                enabled: true,
+                order: 4,
+                href: 'tools/scada/scada-hub.html',
+                category: 'scada',
+                tone: 'sky',
+                icon: 'scada',
+                version: 'v1.0.0',
+                protocols: ['rs485', 'modbus'],
+                accepts: ['.csv'],
+                keywords: ['scada', 'telemetria', 'sinottico', 'live', 'tempo reale', 'trend', 'allarmi', 'registri', 'rooftop', 'clivetpack3', 'ar1', 'r32', 'csv', 'replay', 'telemetry', 'synoptic', 'real-time', 'alarms', 'logger'],
+                platforms: ['desktop', 'web-serial', 'offline'],
+                i18nKey: 'scada',
+                i18n: {
+                    en: {
+                        title: 'Live SCADA & Telemetry',
+                        desc: 'Real-time Modbus RTU synoptic, live multi-axis trends, RW commands, and continuous CSV replay.'
+                    },
+                    it: {
+                        title: 'SCADA Live & Telemetria',
+                        desc: 'Sinottico Modbus RTU in tempo reale, trend multi-asse live, comandi RW e replay CSV continuo.'
+                    },
+                    de: {
+                        title: 'Live-SCADA & Telemetrie',
+                        desc: 'Echtzeit-Modbus-RTU-Synoptik, Mehrachsen-Trends, RW-Befehle und kontinuierliche CSV-Wiedergabe.'
+                    },
+                    fr: {
+                        title: 'SCADA Live & Télémétrie',
+                        desc: 'Synoptique Modbus RTU en temps réel, courbes multi-axes, commandes RW et relecture CSV continue.'
+                    },
+                    es: {
+                        title: 'SCADA Live y Telemetría',
+                        desc: 'Sinóptico Modbus RTU en tiempo real, tendencias multieje, comandos RW y reproducción CSV continua.'
+                    },
+                    zh: {
+                        title: '实时 SCADA 与遥测',
+                        desc: '实时 Modbus RTU 工艺流程图、多轴趋势曲线、RW 读写控制与连续 CSV 历史回放。'
+                    },
+                    pt: {
+                        title: 'SCADA Live e Telemetria',
+                        desc: 'Sinótico Modbus RTU em tempo real, tendências multieixo, comandos RW e reprodução CSV contínua.'
+                    },
+                    ru: {
+                        title: 'SCADA Live и Телеметрия',
+                        desc: 'Мнемосхема Modbus RTU в реальном времени, многоосевые тренды, команды RW и повтор CSV-логов.'
+                    },
+                    ja: {
+                        title: 'ライブ SCADA & テレメトリ',
+                        desc: 'リアルタイム Modbus RTU 系統図、多軸トレンド、RW 制御および連続 CSV リプレイ。'
+                    },
+                    ko: {
+                        title: '라이브 SCADA 및 텔레메트리',
+                        desc: '실시간 Modbus RTU 계통도, 다축 트렌드, RW 제어 및 연속 CSV 이력 재생.'
+                    },
+                    tr: {
+                        title: 'Canlı SCADA ve Telemetri',
+                        desc: 'Gerçek zamanlı Modbus RTU sinoptik, çok eksenli trendler, RW komutları ve sürekli CSV oynatma.'
+                    },
+                    pl: {
+                        title: 'SCADA Live i Telemetria',
+                        desc: 'Synoptyka Modbus RTU w czasie rzeczywistym, trendy wieloosiowe, komendy RW i odtwarzanie CSV.'
+                    },
+                    nl: {
+                        title: 'Live SCADA & Telemetrie',
+                        desc: 'Realtime Modbus RTU-synoptiek, meerassige trends, RW-opdrachten en continue CSV-weergave.'
+                    },
+                    sv: {
+                        title: 'Live SCADA & Telemetri',
+                        desc: 'Realtids-Modbus RTU-synoptik, fleraxliga trender, RW-kommandon och kontinuerlig CSV-uppspelning.'
+                    },
+                    da: {
+                        title: 'Live SCADA & Telemetri',
+                        desc: 'Realtids Modbus RTU-synoptik, flerakset tendensvisning, RW-kommandoer og løbende CSV-afspilning.'
+                    },
+                    fi: {
+                        title: 'Live SCADA & Telemetria',
+                        desc: 'Reaaliaikainen Modbus RTU -kaavio, moniakselitrendit, RW-komennot ja jatkuva CSV-toisto.'
+                    }
+                }
             }
 
             /* ----------------------------------------------------------------
              * [TEMPLATE — NEW TOOL]
              * Copia, decommenta e personalizza per registrare un nuovo tool
-             * senza modificare `index.html`.
+             * senza modificare `Clivet-Diagnostic-Suite.html`.
              * - Fornisci sempre almeno `i18n.en` (usato come fallback automatico
              *   per le lingue non specificate) e `i18n.it`.
              * - Non serve impostare `i18nKey` sui nuovi tool: `i18n` inline ha

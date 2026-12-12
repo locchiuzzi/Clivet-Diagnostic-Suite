@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 760" role="img" aria-label="Siemens AR1 · P&amp;ID">
+  <!-- Authoring: keep the viewBox and semantic bindings when exporting.
+       data-module: exhaust_recovery, aux_integration, humidifier.
+       data-flow: flow_supply_air, flow_exhaust_air, flow_fresh_air,
+       flow_c1_ref, flow_c2_ref, flow_rec_water. Apply to each moving path.
+       act-* identifies a rotor, compressor or damper.
+       data-anchor="REG_ID" marks the probe circle. Pin centers use percentages
+       of the drawing; leaders follow the transformed circle center. -->
+  <g fill="none" stroke="#607f87" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" font-family="system-ui, sans-serif" font-size="16" text-anchor="middle">
+    <g data-module="exhaust_recovery">
+      <rect x="24" y="91" width="1392" height="64" rx="9" fill="#e4edec" />
+      <path data-flow="flow_exhaust_air" d="M1392 123 H48" fill="none" stroke="#54897f" stroke-width="3" />
+      <g transform="translate(115 123)">
+        <circle r="26" fill="#e1edef" />
+        <g id="act-exhaust_fan" class="scd-fan-rotor" fill="#6796a1">
+          <path d="M0 0 Q-24 -1 -15 -19 Q1 -25 0 0 M0 0 Q13 -20 24 -7 Q24 9 0 0 M0 0 Q10 21 -7 23 Q-21 15 0 0Z" />
+          <circle r="4" />
+        </g>
+      </g>
+      <text fill="#365861" stroke="none" x="1280" y="115">ETA → EHA</text>
+    </g>
+    <rect x="24" y="272" width="1392" height="65" rx="9" fill="#e7eff3" />
+    <path data-flow="flow_fresh_air" d="M34 304 H206" fill="none" stroke="#559483" stroke-width="3" />
+    <path data-flow="flow_supply_air" d="M206 304 H1402" fill="none" stroke="#4489ac" stroke-width="3" />
+    <g transform="translate(165 304)">
+      <path id="act-damper_ext" d="M-18 17 L18 -17" stroke-width="5" />
+      <text fill="#365861" stroke="none" y="44">ODA</text>
+    </g>
+    <g data-module="exhaust_recovery">
+      <path data-flow="flow_rec_water" d="M305 280 V120 H350 V280" fill="none" stroke="#5489ac" stroke-width="3" />
+      <g transform="translate(328 304)">
+        <rect x="-20" y="-26" width="40" height="52" rx="3" fill="#d2e7e8" />
+        <path d="M-15 20 L-10 -20 -5 20 0 -20 5 20 10 -20 15 20" fill="none" />
+        <text fill="#365861" stroke="none" y="44">H₂O</text>
+      </g>
+    </g>
+    <g transform="translate(460 304)">
+      <rect x="-20" y="-26" width="40" height="52" rx="3" fill="#d2e7e8" />
+      <path d="M-15 20 L-10 -20 -5 20 0 -20 5 20 10 -20 15 20" fill="none" />
+      <text fill="#365861" stroke="none" y="44">DX · C1</text>
+    </g>
+    <g transform="translate(550 304)">
+      <rect x="-20" y="-26" width="40" height="52" rx="3" fill="#d2e7e8" />
+      <path d="M-15 20 L-10 -20 -5 20 0 -20 5 20 10 -20 15 20" fill="none" />
+      <text fill="#365861" stroke="none" y="44">DX · C2</text>
+    </g>
+    <g transform="translate(675 304)">
+      <rect x="-20" y="-26" width="40" height="52" rx="3" fill="#d2e7e8" />
+      <path d="M-15 20 L-10 -20 -5 20 0 -20 5 20 10 -20 15 20" fill="none" />
+      <text fill="#365861" stroke="none" y="44">Hot gas</text>
+    </g>
+    <g data-module="aux_integration" transform="translate(832 304)">
+      <rect x="-20" y="-26" width="40" height="52" rx="3" fill="#d2e7e8" />
+      <path d="M-15 20 L-10 -20 -5 20 0 -20 5 20 10 -20 15 20" fill="none" />
+      <text fill="#365861" stroke="none" y="44">AUX</text>
+    </g>
+    <g data-module="humidifier">
+      <path d="M955 320 H1010 M965 311 q12 -8 3 -18 M982 311 q12 -8 3 -18 M999 311 q12 -8 3 -18" />
+      <text fill="#365861" stroke="none" x="982" y="348">Steam</text>
+    </g>
+    <g transform="translate(1170 304)">
+      <circle r="26" fill="#e1edef" />
+      <g id="act-supply_fan" class="scd-fan-rotor" fill="#6796a1">
+        <path d="M0 0 Q-24 -1 -15 -19 Q1 -25 0 0 M0 0 Q13 -20 24 -7 Q24 9 0 0 M0 0 Q10 21 -7 23 Q-21 15 0 0Z" />
+        <circle r="4" />
+      </g>
+    </g>
+    <text fill="#365861" stroke="none" x="1324" y="294">SUP →</text>
+    <g transform="translate(0 0)">
+      <rect x="14" y="426" width="696" height="326" rx="12" fill="none" stroke="#799097" />
+      <text fill="#365861" stroke="none" x="34" y="532" text-anchor="start" font-weight="700">R32  /  C1</text>
+      <path d="M90 554 H600 V575 M600 625 H672 V416 H492 V325 H480 M440 325 H426 V408 H405 V646 H90 V580 M260 554 V646" fill="none" />
+      <path data-flow="flow_c1_ref" d="M90 554 H600 V575 M600 625 H672 V416 H492 V325 H480" fill="none" stroke="#bc6e51" stroke-width="3" />
+      <path data-flow="flow_c1_ref" d="M440 325 H426 V408 H405 V646 H90 V580" fill="none" stroke="#398ba5" stroke-width="3" />
+      <g transform="translate(90 600)">
+        <path d="M0 -46 V46" />
+        <circle id="act-c1_cmp1" class="scd-comp-body" r="24" fill="#e1edef" />
+        <path d="M-16 13 L0 -18 16 13Z" fill="#8da8ac" />
+        <text fill="#365861" stroke="none" y="75">Cmp 1</text>
+      </g>
+      <g transform="translate(260 600)">
+        <path d="M0 -46 V46" />
+        <circle id="act-c1_cmp2" class="scd-comp-body" r="24" fill="#e1edef" />
+        <path d="M-16 13 L0 -18 16 13Z" fill="#8da8ac" />
+        <text fill="#365861" stroke="none" y="75">Cmp 2</text>
+      </g>
+      <g transform="translate(600 600)">
+        <rect x="-20" y="-26" width="40" height="52" rx="3" fill="#d2e7e8" />
+        <path d="M-15 20 L-10 -20 -5 20 0 -20 5 20 10 -20 15 20" fill="none" />
+        <text fill="#365861" stroke="none" y="44">HX</text>
+      </g>
+      <g transform="translate(515 600)">
+        <circle r="26" fill="#e1edef" />
+        <g id="act-c1_fan" class="scd-fan-rotor" fill="#6796a1">
+          <path d="M0 0 Q-24 -1 -15 -19 Q1 -25 0 0 M0 0 Q13 -20 24 -7 Q24 9 0 0 M0 0 Q10 21 -7 23 Q-21 15 0 0Z" />
+          <circle r="4" />
+        </g>
+      </g>
+      <text fill="#365861" stroke="none" x="374" y="548">HP</text>
+      <text fill="#365861" stroke="none" x="374" y="639">LP</text>
+    </g>
+    <g transform="translate(708 0)">
+      <rect x="14" y="426" width="696" height="326" rx="12" fill="none" stroke="#799097" />
+      <text fill="#365861" stroke="none" x="34" y="532" text-anchor="start" font-weight="700">R32  /  C2</text>
+      <path d="M90 554 H600 V575 M600 625 H672 V400 H-126 V325 H-138 M-178 325 H-192 V392 H405 V646 H90 V580 M260 554 V646" fill="none" />
+      <path data-flow="flow_c2_ref" d="M90 554 H600 V575 M600 625 H672 V400 H-126 V325 H-138" fill="none" stroke="#bc6e51" stroke-width="3" />
+      <path data-flow="flow_c2_ref" d="M-178 325 H-192 V392 H405 V646 H90 V580" fill="none" stroke="#398ba5" stroke-width="3" />
+      <g transform="translate(90 600)">
+        <path d="M0 -46 V46" />
+        <circle id="act-c2_cmp1" class="scd-comp-body" r="24" fill="#e1edef" />
+        <path d="M-16 13 L0 -18 16 13Z" fill="#8da8ac" />
+        <text fill="#365861" stroke="none" y="75">Cmp 1</text>
+      </g>
+      <g transform="translate(260 600)">
+        <path d="M0 -46 V46" />
+        <circle id="act-c2_cmp2" class="scd-comp-body" r="24" fill="#e1edef" />
+        <path d="M-16 13 L0 -18 16 13Z" fill="#8da8ac" />
+        <text fill="#365861" stroke="none" y="75">Cmp 2</text>
+      </g>
+      <g transform="translate(600 600)">
+        <rect x="-20" y="-26" width="40" height="52" rx="3" fill="#d2e7e8" />
+        <path d="M-15 20 L-10 -20 -5 20 0 -20 5 20 10 -20 15 20" fill="none" />
+        <text fill="#365861" stroke="none" y="44">HX</text>
+      </g>
+      <g transform="translate(515 600)">
+        <circle r="26" fill="#e1edef" />
+        <g id="act-c2_fan" class="scd-fan-rotor" fill="#6796a1">
+          <path d="M0 0 Q-24 -1 -15 -19 Q1 -25 0 0 M0 0 Q13 -20 24 -7 Q24 9 0 0 M0 0 Q10 21 -7 23 Q-21 15 0 0Z" />
+          <circle r="4" />
+        </g>
+      </g>
+      <text fill="#365861" stroke="none" x="374" y="548">HP</text>
+      <text fill="#365861" stroke="none" x="374" y="639">LP</text>
+    </g>
+  </g>
+  <g fill="#357788" stroke="white" stroke-width="1">
+    <circle data-anchor="REG_26" cx="605" cy="123" r="4" />
+    <circle data-anchor="REG_27" cx="63" cy="304" r="4" />
+    <circle data-anchor="REG_28" cx="1360" cy="304" r="4" />
+    <circle data-anchor="REG_29" cx="778" cy="123" r="4" />
+    <circle data-anchor="REG_30" cx="830" cy="296" r="4" />
+    <circle data-anchor="REG_32" cx="1170" cy="304" r="4" />
+    <circle data-anchor="REG_33" cx="165" cy="304" r="4" />
+    <circle data-anchor="REG_34" cx="115" cy="123" r="4" />
+    <circle data-anchor="REG_35" cx="985" cy="304" r="4" />
+    <circle data-anchor="REG_39" cx="328" cy="304" r="4" />
+    <circle data-anchor="REG_40" cx="90" cy="304" r="4" />
+    <circle data-anchor="REG_41" cx="1300" cy="304" r="4" />
+    <circle data-anchor="REG_42" cx="950" cy="123" r="4" />
+    <circle data-anchor="REG_43" cx="838" cy="307" r="4" />
+    <circle data-anchor="REG_59_60" cx="1245" cy="304" r="4" />
+    <circle data-anchor="REG_63" cx="1390" cy="304" r="4" />
+    <circle data-anchor="REG_103" cx="90" cy="577" r="4" />
+    <circle data-anchor="REG_104" cx="260" cy="577" r="4" />
+    <circle data-anchor="REG_105" cx="390" cy="554" r="4" />
+    <circle data-anchor="REG_106" cx="600" cy="575" r="4" />
+    <circle data-anchor="REG_107" cx="120" cy="554" r="4" />
+    <circle data-anchor="REG_108" cx="250" cy="646" r="4" />
+    <circle data-anchor="REG_109" cx="180" cy="554" r="4" />
+    <circle data-anchor="REG_110" cx="355" cy="646" r="4" />
+    <circle data-anchor="REG_111" cx="515" cy="579" r="4" />
+    <circle data-anchor="REG_114" cx="655" cy="304" r="4" />
+    <circle data-anchor="REG_203" cx="798" cy="577" r="4" />
+    <circle data-anchor="REG_204" cx="968" cy="577" r="4" />
+    <circle data-anchor="REG_205" cx="1098" cy="554" r="4" />
+    <circle data-anchor="REG_206" cx="1308" cy="575" r="4" />
+    <circle data-anchor="REG_207" cx="828" cy="554" r="4" />
+    <circle data-anchor="REG_208" cx="958" cy="646" r="4" />
+    <circle data-anchor="REG_209" cx="888" cy="554" r="4" />
+    <circle data-anchor="REG_210" cx="1063" cy="646" r="4" />
+    <circle data-anchor="REG_211" cx="1223" cy="579" r="4" />
+    <circle data-anchor="REG_214" cx="690" cy="304" r="4" />
+    <circle data-anchor="REG_501" cx="1138" cy="123" r="4" />
+  </g>
+</svg>

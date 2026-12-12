@@ -1825,6 +1825,7 @@
         main:has(#flt-analyzers:checked) label[for="flt-analyzers"],
         main:has(#flt-editors:checked) label[for="flt-editors"],
         main:has(#flt-flashers:checked) label[for="flt-flashers"],
+        main:has(#flt-scada:checked) label[for="flt-scada"],
         main:has(#flt-monitors:checked) label[for="flt-monitors"],
         main:has(#flt-converters:checked) label[for="flt-converters"],
         main:has(#flt-utilities:checked) label[for="flt-utilities"] {
@@ -1835,6 +1836,7 @@
         main:has(#flt-analyzers:checked) label[for="flt-analyzers"] .cat-count,
         main:has(#flt-editors:checked) label[for="flt-editors"] .cat-count,
         main:has(#flt-flashers:checked) label[for="flt-flashers"] .cat-count,
+        main:has(#flt-scada:checked) label[for="flt-scada"] .cat-count,
         main:has(#flt-monitors:checked) label[for="flt-monitors"] .cat-count,
         main:has(#flt-converters:checked) label[for="flt-converters"] .cat-count,
         main:has(#flt-utilities:checked) label[for="flt-utilities"] .cat-count {
@@ -1844,6 +1846,7 @@
         main:not(.js-unified-filter):has(#flt-analyzers:checked) #tools-grid .tool-card:not([data-category="analyzers"]) { display: none; }
         main:not(.js-unified-filter):has(#flt-editors:checked) #tools-grid .tool-card:not([data-category="editors"]) { display: none; }
         main:not(.js-unified-filter):has(#flt-flashers:checked) #tools-grid .tool-card:not([data-category="flashers"]) { display: none; }
+        main:not(.js-unified-filter):has(#flt-scada:checked) #tools-grid .tool-card:not([data-category="scada"]) { display: none; }
         main:not(.js-unified-filter):has(#flt-monitors:checked) #tools-grid .tool-card:not([data-category="monitors"]) { display: none; }
         main:not(.js-unified-filter):has(#flt-converters:checked) #tools-grid .tool-card:not([data-category="converters"]) { display: none; }
         main:not(.js-unified-filter):has(#flt-utilities:checked) #tools-grid .tool-card:not([data-category="utilities"]) { display: none; }
@@ -1933,6 +1936,7 @@
                 <input type="radio" name="hub-cat" id="flt-analyzers" value="analyzers" class="sr-only hub-cat-radio">
                 <input type="radio" name="hub-cat" id="flt-editors" value="editors" class="sr-only hub-cat-radio">
                 <input type="radio" name="hub-cat" id="flt-flashers" value="flashers" class="sr-only hub-cat-radio">
+                <input type="radio" name="hub-cat" id="flt-scada" value="scada" class="sr-only hub-cat-radio">
                 <input type="radio" name="hub-cat" id="flt-monitors" value="monitors" class="sr-only hub-cat-radio">
                 <input type="radio" name="hub-cat" id="flt-converters" value="converters" class="sr-only hub-cat-radio">
                 <input type="radio" name="hub-cat" id="flt-utilities" value="utilities" class="sr-only hub-cat-radio">
@@ -1952,9 +1956,9 @@
                 <div id="cat-segmented-track" class="segmented-track" role="group" aria-label="Categories">
                     <div id="cat-pill-indicator" class="cat-pill-indicator" aria-hidden="true"></div>
                     <div id="hub-cat-labels" class="contents-wrap">
-                        <label for="flt-all" class="cat-pill-label" data-cat-filter="all" data-count="3">
+                        <label for="flt-all" class="cat-pill-label" data-cat-filter="all" data-count="4">
                             <span id="ui-flt-all">All</span>
-                            <span class="cat-count">3</span>
+                            <span class="cat-count">4</span>
                         </label>
                         <label for="flt-analyzers" class="cat-pill-label" data-cat-filter="analyzers" data-count="1">
                             <span id="ui-cat-analyzers">Analyzers</span>
@@ -1966,6 +1970,10 @@
                         </label>
                         <label for="flt-flashers" class="cat-pill-label" data-cat-filter="flashers" data-count="1">
                             <span id="ui-cat-flashers">Flashers</span>
+                            <span class="cat-count">1</span>
+                        </label>
+                        <label for="flt-scada" class="cat-pill-label" data-cat-filter="scada" data-count="1">
+                            <span id="ui-cat-scada">SCADA</span>
                             <span class="cat-count">1</span>
                         </label>
                         <label for="flt-monitors" class="cat-pill-label" data-cat-filter="monitors" data-count="0">
@@ -2005,7 +2013,7 @@
             </div>
 
             <div class="toolbar-right-group js-only">
-                <span id="results-counter" class="results-counter" aria-live="polite">3 of 3 tools</span>
+                <span id="results-counter" class="results-counter" aria-live="polite">4 of 4 tools</span>
                 <div id="view-toggle-group" class="view-toggle-group" role="group" aria-label="Layout view"></div>
             </div>
         </section>
@@ -2160,6 +2168,42 @@
                             <span class="proto-badge">RS-485</span>
                             <span class="proto-badge">MODBUS</span>
                             <span class="ext-badge">.XML</span>
+                        </div>
+                        <span class="tool-launch" aria-hidden="true">
+                            <span data-launch-lbl>Open</span>
+                        </span>
+                    </div>
+                </article>
+
+                <!-- TOOL 4: Live SCADA & Telemetry -->
+                <article class="tool-card" style="--stagger-i:3" data-tool-id="live-scada-telemetry" data-category="scada" data-cat-tone="sky" data-protocols="rs485 modbus" data-accepts=".csv" data-version="v1.0.0" data-i18n-key="scada">
+                    <span class="tool-sheen" aria-hidden="true"></span>
+                    <div class="tool-card-top">
+                        <div class="tool-icon-box" aria-hidden="true">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="8" y="3.5" width="8" height="5.5" rx="1.25"/><line x1="12" y1="9" x2="12" y2="15.75"/><line x1="5.5" y1="12.5" x2="18.5" y2="12.5"/><line x1="5.5" y1="12.5" x2="5.5" y2="15.5"/><line x1="18.5" y1="12.5" x2="18.5" y2="15.5"/><rect x="3" y="15.5" width="5" height="5" rx="1.25"/><circle cx="12" cy="18" r="2.25"/><rect x="16" y="15.5" width="5" height="5" rx="1.25"/>
+                            </svg>
+                        </div>
+                        <div class="tool-top-right">
+                            <span class="tool-cat-pill" data-cat-badge="scada">SCADA</span>
+                            <button type="button" class="tool-pin-btn hit-44 js-only" data-pin-btn="live-scada-telemetry" aria-pressed="false" data-apple-hud="pinTool" aria-label="Pin to Quick Access">
+                                <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="tool-card-body">
+                        <h3 class="tool-title">
+                            <a href="tools/scada/scada-hub.html" class="tool-card-link" data-base-href="tools/scada/scada-hub.html">Live SCADA &amp; Telemetry</a>
+                        </h3>
+                        <p class="tool-desc">Real-time Modbus RTU synoptic, live multi-axis trends, RW commands, and continuous CSV replay.</p>
+                    </div>
+                    <div class="tool-card-footer">
+                        <div class="tool-badges">
+                            <span class="proto-badge">RS-485</span>
+                            <span class="proto-badge">MODBUS</span>
+                            <span class="ext-badge">.CSV</span>
                         </div>
                         <span class="tool-launch" aria-hidden="true">
                             <span data-launch-lbl>Open</span>
@@ -2581,6 +2625,21 @@
                     keywords: ["scrittura", "seriale", "com", "aggiornamento", "upload", "plc", "rtu", "flasher", "rs485", "modbus", "firmware", "serial"],
                     platforms: ["desktop", "web-serial", "offline"],
                     i18nKey: "flasher"
+                },
+                {
+                    id: "live-scada-telemetry",
+                    enabled: true,
+                    order: 4,
+                    href: "tools/scada/scada-hub.html",
+                    category: "scada",
+                    tone: "sky",
+                    icon: "scada",
+                    version: "v1.0.0",
+                    protocols: ["rs485", "modbus"],
+                    accepts: [".csv"],
+                    keywords: ["scada", "telemetria", "sinottico", "live", "tempo reale", "trend", "allarmi", "registri", "rooftop", "clivetpack3", "ar1", "r32", "csv", "replay", "telemetry", "synoptic", "real-time", "alarms", "logger"],
+                    platforms: ["desktop", "web-serial", "offline"],
+                    i18nKey: "scada"
                 }
             ]
         };
@@ -2653,6 +2712,8 @@ var hubDict = {
                 toolEditorDesc: "Visually open, modify, and safely export structured parameter sets in XML format.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Directly upload parameter configurations to field units via RS-485 connection.",
+                toolScadaTitle: "Live SCADA & Telemetry",
+                toolScadaDesc: "Real-time Modbus RTU synoptic, live multi-axis trends, RW commands, and continuous CSV replay.",
                 launchTool: "Open",
                 bmBadge: "Quick Access Tip",
                 bmTitle: "Bookmark Clivet Diagnostic Suite",
@@ -2736,6 +2797,8 @@ var hubDict = {
                 toolEditorDesc: "Apri, modifica visivamente ed esporta in sicurezza file parametri in formato XML.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Carica le configurazioni dei parametri direttamente sull'unità via RS-485.",
+                toolScadaTitle: "SCADA Live & Telemetria",
+                toolScadaDesc: "Sinottico Modbus RTU in tempo reale, trend multi-asse live, comandi RW e replay CSV continuo.",
                 launchTool: "Apri",
                 bmBadge: "Accesso rapido",
                 bmTitle: "Salva Clivet Diagnostic Suite nei preferiti",
@@ -2819,6 +2882,8 @@ var hubDict = {
                 toolEditorDesc: "Öffnen, bearbeiten und exportieren Sie visuell strukturierte Parametersätze im XML-Format.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Übertragen Sie Parameterkonfigurationen direkt über eine RS-485-Verbindung auf Feldgeräte.",
+                toolScadaTitle: "Live-SCADA & Telemetrie",
+                toolScadaDesc: "Echtzeit-Modbus-RTU-Synoptik, Mehrachsen-Trends, RW-Befehle und kontinuierliche CSV-Wiedergabe.",
                 launchTool: "Öffnen",
                 bmBadge: "Schnellzugriff-Tipp",
                 bmTitle: "Clivet Diagnostic Suite als Lesezeichen speichern",
@@ -2902,6 +2967,8 @@ var hubDict = {
                 toolEditorDesc: "Ouvrez, modifiez visuellement et exportez en toute sécurité des ensembles de paramètres structurés au format XML.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Transférez directement les configurations de paramètres vers les unités sur site via liaison RS-485.",
+                toolScadaTitle: "SCADA Live & Télémétrie",
+                toolScadaDesc: "Synoptique Modbus RTU en temps réel, courbes multi-axes, commandes RW et relecture CSV continue.",
                 launchTool: "Ouvrir",
                 bmBadge: "Astuce Accès Rapide",
                 bmTitle: "Ajouter Clivet Diagnostic Suite aux favoris",
@@ -2985,6 +3052,8 @@ var hubDict = {
                 toolEditorDesc: "Abra, modifique visualmente y exporte de forma segura conjuntos de parámetros estructurados en formato XML.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Cargue configuraciones de parámetros directamente en las unidades de campo mediante conexión RS-485.",
+                toolScadaTitle: "SCADA Live y Telemetría",
+                toolScadaDesc: "Sinóptico Modbus RTU en tiempo real, tendencias multieje, comandos RW y reproducción CSV continua.",
                 launchTool: "Abrir",
                 bmBadge: "Consejo de Acceso Rápido",
                 bmTitle: "Guardar Clivet Diagnostic Suite en marcadores",
@@ -3068,6 +3137,8 @@ var hubDict = {
                 toolEditorDesc: "可视化打开、修改并安全导出 XML 格式的结构化参数集。",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "通过 RS-485 连接直接将参数配置写入现场机组。",
+                toolScadaTitle: "实时 SCADA 与遥测",
+                toolScadaDesc: "实时 Modbus RTU 工艺流程图、多轴趋势曲线、RW 读写控制与连续 CSV 历史回放。",
                 launchTool: "打开",
                 bmBadge: "快速访问提示",
                 bmTitle: "收藏 Clivet Diagnostic Suite",
@@ -3151,6 +3222,8 @@ var hubDict = {
                 toolEditorDesc: "Abra, modifique visualmente e exporte em segurança conjuntos de parâmetros estruturados em formato XML.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Envie configurações de parâmetros diretamente para unidades em campo via ligação RS-485.",
+                toolScadaTitle: "SCADA Live e Telemetria",
+                toolScadaDesc: "Sinótico Modbus RTU em tempo real, tendências multieixo, comandos RW e reprodução CSV contínua.",
                 launchTool: "Abrir",
                 bmBadge: "Dica de Acesso Rápido",
                 bmTitle: "Adicionar Clivet Diagnostic Suite aos favoritos",
@@ -3234,6 +3307,8 @@ var hubDict = {
                 toolEditorDesc: "Визуально открывайте, изменяйте и безопасно экспортируйте структурированные наборы параметров в формате XML.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Прямая загрузка конфигураций параметров в оборудование на объекте по линии RS-485.",
+                toolScadaTitle: "SCADA Live и Телеметрия",
+                toolScadaDesc: "Мнемосхема Modbus RTU в реальном времени, многоосевые тренды, команды RW и повтор CSV-логов.",
                 launchTool: "Открыть",
                 bmBadge: "Совет быстрого доступа",
                 bmTitle: "Добавить Clivet Diagnostic Suite в закладки",
@@ -3317,6 +3392,8 @@ ja: {
                 toolEditorDesc: "XML形式の構造化パラメータセットを視覚的に開き、編集して安全にエクスポートします。",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "RS-485接続を介して現場ユニットへパラメータ設定を直接アップロードします。",
+                toolScadaTitle: "ライブ SCADA & テレメトリ",
+                toolScadaDesc: "リアルタイム Modbus RTU 系統図、多軸トレンド、RW 制御および連続 CSV リプレイ。",
                 launchTool: "開く",
                 bmBadge: "クイックアクセスのヒント",
                 bmTitle: "Clivet Diagnostic Suite をブックマーク",
@@ -3400,6 +3477,8 @@ ja: {
                 toolEditorDesc: "XML 형식의 구조화된 매개변수 세트를 시각적으로 열고 수정하며 안전하게 내보냅니다.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "RS-485 연결을 통해 현장 장치에 매개변수 구성을 직접 업로드합니다.",
+                toolScadaTitle: "라이브 SCADA 및 텔레메트리",
+                toolScadaDesc: "실시간 Modbus RTU 계통도, 다축 트렌드, RW 제어 및 연속 CSV 이력 재생.",
                 launchTool: "열기",
                 bmBadge: "빠른 실행 팁",
                 bmTitle: "Clivet Diagnostic Suite 북마크 추가",
@@ -3483,6 +3562,8 @@ ja: {
                 toolEditorDesc: "XML biçimindeki yapılandırılmış parametre setlerini görsel olarak açın, düzenleyin ve güvenle dışa aktarın.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Parametre yapılandırmalarını RS-485 bağlantısı üzerinden doğrudan saha ünitelerine yükleyin.",
+                toolScadaTitle: "Canlı SCADA ve Telemetri",
+                toolScadaDesc: "Gerçek zamanlı Modbus RTU sinoptik, çok eksenli trendler, RW komutları ve sürekli CSV oynatma.",
                 launchTool: "Aç",
                 bmBadge: "Hızlı Erişim İpucu",
                 bmTitle: "Clivet Diagnostic Suite'i Yer İmlerine Ekle",
@@ -3566,6 +3647,8 @@ ja: {
                 toolEditorDesc: "Wizualnie otwieraj, modyfikuj i bezpiecznie eksportuj ustrukturyzowane zestawy parametrów w formacie XML.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Przesyłaj konfiguracje parametrów bezpośrednio do urządzeń obiektowych przez połączenie RS-485.",
+                toolScadaTitle: "SCADA Live i Telemetria",
+                toolScadaDesc: "Synoptyka Modbus RTU w czasie rzeczywistym, trendy wieloosiowe, komendy RW i odtwarzanie CSV.",
                 launchTool: "Otwórz",
                 bmBadge: "Wskazówka Szybkiego Dostępu",
                 bmTitle: "Dodaj Clivet Diagnostic Suite do zakładek",
@@ -3649,6 +3732,8 @@ ja: {
                 toolEditorDesc: "Open, bewerk visueel en exporteer veilig gestructureerde parametersets in XML-formaat.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Upload parameterconfiguraties rechtstreeks naar veldunits via een RS-485-verbinding.",
+                toolScadaTitle: "Live SCADA & Telemetrie",
+                toolScadaDesc: "Realtime Modbus RTU-synoptiek, meerassige trends, RW-opdrachten en continue CSV-weergave.",
                 launchTool: "Open",
                 bmBadge: "Snelle Toegangstip",
                 bmTitle: "Clivet Diagnostic Suite toevoegen aan bladwijzers",
@@ -3732,6 +3817,8 @@ ja: {
                 toolEditorDesc: "Öppna, ändra visuellt och exportera strukturerade parameteruppsättningar säkert i XML-format.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Ladda upp parameterkonfigurationer direkt till fältenheter via RS-485-anslutning.",
+                toolScadaTitle: "Live SCADA & Telemetri",
+                toolScadaDesc: "Realtids-Modbus RTU-synoptik, fleraxliga trender, RW-kommandon och kontinuerlig CSV-uppspelning.",
                 launchTool: "Öppna",
                 bmBadge: "Snabbåtkomsttips",
                 bmTitle: "Bokmärk Clivet Diagnostic Suite",
@@ -3815,6 +3902,8 @@ ja: {
                 toolEditorDesc: "Åbn, rediger visuelt og eksporter strukturerede parametersæt sikkert i XML-format.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Upload parameterkonfigurationer direkte til feltenheder via RS-485-forbindelse.",
+                toolScadaTitle: "Live SCADA & Telemetri",
+                toolScadaDesc: "Realtids Modbus RTU-synoptik, flerakset tendensvisning, RW-kommandoer og løbende CSV-afspilning.",
                 launchTool: "Åbn",
                 bmBadge: "Tip til Hurtig Adgang",
                 bmTitle: "Bogmærk Clivet Diagnostic Suite",
@@ -3898,6 +3987,8 @@ ja: {
                 toolEditorDesc: "Avaa, muokkaa visuaalisesti ja vie rakenteisia XML-parametrijoukkoja turvallisesti.",
                 toolFlasherTitle: "Clivet SwRBC 2.0",
                 toolFlasherDesc: "Lataa parametriasetukset suoraan kenttälaitteisiin RS-485-yhteyden kautta.",
+                toolScadaTitle: "Live SCADA & Telemetria",
+                toolScadaDesc: "Reaaliaikainen Modbus RTU -kaavio, moniakselitrendit, RW-komennot ja jatkuva CSV-toisto.",
                 launchTool: "Avaa",
                 bmBadge: "Pikakäyttövinkki",
                 bmTitle: "Lisää Clivet Diagnostic Suite kirjanmerkkeihin",
@@ -4236,6 +4327,7 @@ ja: {
             if (tool.i18nKey === "analyzer") return t("toolAnalyzerTitle") || tool.title;
             if (tool.i18nKey === "xmlEditor") return t("toolEditorTitle") || tool.title;
             if (tool.i18nKey === "flasher") return t("toolFlasherTitle") || tool.title;
+            if (tool.i18nKey === "scada") return t("toolScadaTitle") || tool.title;
             if (tool.i18n && tool.i18n.en && tool.i18n.en.title) return tool.i18n.en.title;
             return tool.title || humanizeId(tool.id);
         }
@@ -4248,6 +4340,7 @@ ja: {
             if (tool.i18nKey === "analyzer") return t("toolAnalyzerDesc") || tool.desc;
             if (tool.i18nKey === "xmlEditor") return t("toolEditorDesc") || tool.desc;
             if (tool.i18nKey === "flasher") return t("toolFlasherDesc") || tool.desc;
+            if (tool.i18nKey === "scada") return t("toolScadaDesc") || tool.desc;
             if (tool.i18n && tool.i18n.en && tool.i18n.en.desc) return tool.i18n.en.desc;
             return tool.desc || "";
         }

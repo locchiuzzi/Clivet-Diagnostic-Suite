@@ -2113,7 +2113,7 @@
     <header id="global-header" class="site-header">
         <div class="header-inner">
             <div class="header-left">
-                <a id="btn-nav-tools" href="../../index.html" data-apple-hud="navBackToTools" class="hit-44 tool-back-btn">
+                <a id="btn-nav-tools" href="../../Clivet-Diagnostic-Suite.html" data-apple-hud="navBackToTools" class="hit-44 tool-back-btn">
                     <svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.25"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"></path></svg>
                     <span class="tool-back-label" data-i18n="navTools">Tools</span>
                 </a>
@@ -4289,7 +4289,7 @@
             ClivetShell.init({
                 source: 'swrbc-flasher',
                 toolId: 'swrbc-flasher',
-                backHref: '../../index.html',
+                backHref: '../../Clivet-Diagnostic-Suite.html',
                 appMeta: {
                     version: APP_META.version,
                     date: APP_META.getFormattedDate(),
@@ -4300,7 +4300,7 @@
                 autoReveal: false,
                 onBeforeBack() {
                     if (isFlashing) {
-                        openReloadGuardModal({ type: 'navigate', href: '../../index.html' });
+                        openReloadGuardModal({ type: 'navigate', href: '../../Clivet-Diagnostic-Suite.html' });
                         return false;
                     }
                     return true;
