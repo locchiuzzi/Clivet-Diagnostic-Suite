@@ -132,6 +132,10 @@
         if (!editing || !file) return;
         var version = ++importVersion;
         try {
+            if (file.size > 4 * 1024 * 1024) {
+                global.ClivetShell.toast.error(local("SVG troppo grande (massimo 4 MB)", "SVG too large (4 MB maximum)"));
+                return;
+            }
             if (!/\.svg$/i.test(file.name)) throw Error("SVG");
             var source = await file.text();
             if (version !== importVersion || !editing) return;
@@ -179,7 +183,7 @@
         layoutControls();
         toolsBar.onclick = async function (event) {
             var action = event.target.dataset.action;
-            if (action === "edit") { editing = !editing; hideSmartHud(); layoutControls(); }
+            if (action === "edit") { ++importVersion; editing = !editing; hideSmartHud(); layoutControls(); }
             if (action === "load") input.click();
             if (action === "reset") { layout = Object.create(null); saveLayout(); schedulePinLayout(); }
             if (action === "json") {
@@ -232,6 +236,11 @@
             schedulePinLayout();
         };
         pinLayerEl.onlostpointercapture = function () { if (drag) saveLayout(); drag = null; stageEl.classList.remove("guide-x","guide-y"); };
+        document.addEventListener("visibilitychange", function () { if (document.hidden && drag) saveLayout(); });
+        global.addEventListener("pagehide", function () {
+            ++importVersion;
+            if (drag) pinLayerEl.onlostpointercapture();
+        });
     }
 
     function formatPinDisplay(reg, val) {

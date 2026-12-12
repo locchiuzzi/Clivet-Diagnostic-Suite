@@ -262,7 +262,34 @@
         return { list: list, faultMap: faultMap };
     }
 
+    // Record the actual poll plan. Optional modules and recording may change mid-cycle.
+    var polledClusters = new Set(), pendingReadback = null;
+
+    function shouldPollCluster(cluster) {
+        if (cluster === cfg.protocol.pollClusters[0]) polledClusters.clear();
+        var enabled = !cluster.optionalModule || enabledModules[cluster.optionalModule] !== false ||
+            (global.ClivetScadaLogger && global.ClivetScadaLogger.getState().isRecording);
+        if (enabled) polledClusters.add(cluster.id);
+        return enabled;
+    }
+
+    function recordTelemetry(snap, regs, derived) {
+        if (leaving || !journal.writable()) return;
+        journal.sample(function () {
+            global.ClivetScadaLogger.appendSample(snap.ts, regs, derived);
+            global.ClivetScadaTrend.pushLiveSample(snap.ts, regs, derived);
+        });
+    }
+
     function handlePollSnapshot(snap) {
+        // The driver retains the old word map even on complete failure. A cluster
+        // error can also mean partial failure, so this is a presumed outage.
+        var errors = snap.clusterErrors || {};
+        if (snap.mode === "live" && polledClusters.size && Object.keys(errors).length &&
+            Array.from(polledClusters).every(function (id) { return Object.hasOwn(errors, id); })) {
+            global.ClivetScadaTrend.pollFailed(snap.ts);
+            return;
+        }
         latestWords = snap.words || latestWords;
         var regs = (cfg && cfg.registers) ? cfg.registers : [];
         var regVals = Object.create(null);
@@ -285,9 +312,17 @@
         activeAlarms = decoded.list;
         activeFaultByRegId = decoded.faultMap;
 
-        /* Update all visual modules & silent CSV logger */
-        if (global.ClivetScadaLogger) global.ClivetScadaLogger.appendSample(snap.ts, latestRegVals, latestDrvVals);
-        if (global.ClivetScadaTrend) global.ClivetScadaTrend.pushLiveSample(snap.ts, latestRegVals, latestDrvVals);
+        // Serial writes emit a cached snapshot synchronously before onWriteComplete.
+        // Refresh the editors immediately, but only a real poll can end an outage.
+        if (snap.mode === "live") {
+            pendingReadback = snap;
+            queueMicrotask(function () {
+                if (pendingReadback === snap) {
+                    pendingReadback = null;
+                    recordTelemetry(snap, regVals, drvVals);
+                }
+            });
+        } else if (snap.mode === "demo") recordTelemetry(snap, regVals, drvVals);
         if (global.ClivetScadaSynoptic) global.ClivetScadaSynoptic.updateState(latestRegVals, latestDrvVals, latestWords, activeFaultByRegId);
 
         updateKpiStripValues();
@@ -491,12 +526,14 @@
                     "</div>" +
                     '<div id="scd-topbar-right" class="scd-topbar-right">' +
                         '<div id="scd-rec-capsule" class="scd-rec-capsule" role="group" data-i18n-aria="appSubtitle" aria-label="' + esc(tr("appSubtitle")) + '">' +
+                            '<span id="scd-storage" role="status" hidden></span>' +
                             '<button id="scd-btn-rec" type="button" class="hit-44 scd-rec-btn" aria-pressed="false"><span class="scd-rec-dot" aria-hidden="true"></span><span id="scd-rec-lbl">' + esc(tr("recStart")) + "</span></button>" +
                             '<span id="scd-rec-meta" class="scd-rec-meta hidden" aria-live="off"><span id="scd-rec-time" class="scd-rec-time">00:00:00</span><span class="scd-rec-sep" aria-hidden="true">·</span><span id="scd-rec-rows" class="scd-rec-rows">0</span></span>' +
                             '<button id="scd-btn-rec-stop" type="button" class="hit-44 scd-rec-icon-btn hidden" data-apple-hud="recStop" data-i18n-aria="recStop" aria-label="' + esc(tr("recStop")) + '"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>' +
                             '<span class="scd-rec-divider" aria-hidden="true"></span>' +
                             '<button id="scd-btn-rec-export" type="button" class="hit-44 scd-rec-icon-btn" disabled data-i18n-aria="recExport" aria-label="' + esc(tr("recExport")) + '"><svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg><span class="scd-wide-action" data-i18n="recExport">' + esc(tr("recExport")) + '</span></button>' +
                             '<button id="scd-btn-rec-open" type="button" class="hit-44 scd-rec-icon-btn" data-i18n-aria="recOpenCsv" aria-label="' + esc(tr("recOpenCsv")) + '"><svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/></svg><span class="scd-wide-action" data-i18n="recOpenCsv">' + esc(tr("recOpenCsv")) + '</span></button>' +
+                            '<button type="button" class="hit-44 scd-rec-icon-btn" id="scd-history" aria-controls="scd-archive" aria-expanded="false" data-apple-hud="storageHistory"><svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 4v5h5M3 9a9 9 0 1 1 0 6M12 7v5l3 2"/></svg></button>' +
                         "</div>" +
                         '<span class="scd-topbar-sep" aria-hidden="true"></span>' +
                         '<button id="scd-btn-profile" type="button" class="hit-44 scd-profile-btn" aria-haspopup="dialog" aria-controls="scd-profile-popover" aria-expanded="false">' +
@@ -598,6 +635,7 @@
 
             /* PROFILE & OPTIONAL MODULES POPOVER */
             '<div id="scd-profile-popover" class="scd-popover custom-scrollbar" role="dialog" aria-labelledby="scd-btn-profile" aria-hidden="true"></div>' +
+                    '<aside hidden id="scd-archive" class="custom-scrollbar" aria-labelledby="scd-history"></aside>' +
 
             /* LIQUID GLASS KPI CUSTOMIZER POPOVER */
             '<div id="scd-kpi-popover" class="scd-kpi-popover" role="dialog" aria-labelledby="scd-kpi-pop-title" aria-hidden="true">' +
@@ -641,9 +679,9 @@
 
             /* LIQUID GLASS RIGHT-EDGE TAB (ZERO TOPBAR BUTTONS) */
             '<button id="scd-cmd-edge-tab" type="button" class="hit-44 scd-cmd-edge-tab" aria-controls="scd-cmd-panel" aria-expanded="false" aria-label="' + esc(tr("cmdPanelTitle")) + '">' +
-                '<span class="scd-edge-grabber" aria-hidden="true"></span>' +
                 '<span class="scd-edge-stack">' +
-                    '<span class="scd-edge-ico">' + ICO_CMD_SWITCH + "</span>" +
+                    '<span class="scd-edge-ico" aria-hidden="true">' + ICO_CMD_SWITCH + "</span>" +
+                    '<span class="scd-edge-grabber" aria-hidden="true"></span>' +
                     '<span id="scd-edge-count" class="scd-edge-count hidden" aria-hidden="true">0</span>' +
                 "</span>" +
                 '<span class="scd-edge-wing" aria-hidden="true">' +
@@ -693,6 +731,9 @@
         dom.recStopBtn = document.getElementById("scd-btn-rec-stop");
         dom.recExportBtn = document.getElementById("scd-btn-rec-export");
         dom.recOpenBtn = document.getElementById("scd-btn-rec-open");
+        dom.archiveBtn = document.getElementById("scd-history");
+        dom.archivePanel = document.getElementById("scd-archive");
+        dom.storage = document.getElementById("scd-storage");
         dom.profileBtn = document.getElementById("scd-btn-profile");
         dom.profilePop = document.getElementById("scd-profile-popover");
         dom.popupMenu = document.getElementById("scd-popup-menu");
@@ -2514,7 +2555,7 @@
     }
 
     function canDockCmdPanel() {
-        return dockMql ? dockMql.matches : (global.innerWidth >= 1360);
+        return activeView !== "cockpit" && (dockMql ? dockMql.matches : global.innerWidth >= 1360);
     }
 
     function isMobileCmdOverlay() {
@@ -2554,16 +2595,16 @@
         if (!dom.cmdEdgeTab) return;
         var pinCount = pinnedRwIds.length;
         var pendingCount = getCmdPanelPendingCount();
-        var badgeNum = pendingCount > 0 && pinCount === 0 ? pendingCount : pinCount;
+        var badgeNum = pinCount || pendingCount;
         var pendingTxt = pendingCount === 1
             ? tr("cmdPendingOne")
             : (pendingCount > 1 ? tr("cmdPendingFmt", { n: pendingCount }) : "");
         var statusTxt = pendingTxt || (pinCount > 0 ? tr("cmdPinnedCountFmt", { n: pinCount }) : "");
 
         dom.cmdEdgeTab.classList.toggle("is-hidden-edge", cmdPanelOpen || kpiPopOpen);
-        dom.cmdEdgeTab.classList.toggle("has-pins", pinCount > 0 || Boolean(tempCmdRegId));
         dom.cmdEdgeTab.classList.toggle("has-pending", pendingCount > 0);
         dom.cmdEdgeTab.setAttribute("aria-expanded", String(cmdPanelOpen));
+        dom.cmdEdgeTab.setAttribute("aria-keyshortcuts", sh().util.isMacPlatform() ? "Meta+J" : "Control+J");
 
         var kbd = sh().util.isPrimaryTouchDevice() ? "" : (" (" + getCmdShortcutText() + ")");
         dom.cmdEdgeTab.setAttribute("aria-label", tr("cmdPanelTitle") + (statusTxt ? (" · " + statusTxt) : "") + kbd);
@@ -2610,7 +2651,8 @@
             dom.cmdScrim.setAttribute("aria-hidden", String(!mobileOverlay));
         }
         if (dom.cmdDockBtn) {
-            dom.cmdDockBtn.setAttribute("aria-pressed", String(cmdPanelDocked));
+            dom.cmdDockBtn.hidden = !canDockCmdPanel();
+            dom.cmdDockBtn.setAttribute("aria-pressed", String(docked));
             var dockTip = cmdPanelDocked ? tr("cmdDockDisable") : tr("cmdDockEnable");
             dom.cmdDockBtn.setAttribute("aria-label", dockTip);
             dom.cmdDockBtn.setAttribute("data-apple-hud-raw", dockTip);
@@ -2795,7 +2837,7 @@
         if (restoreFocus) {
             var prev = cmdReturnFocus;
             cmdReturnFocus = null;
-            if (prev && prev.isConnected && prev !== dom.cmdEdgeTab && !dom.cmdPanel.contains(prev)) {
+            if (prev && prev !== document.body && prev.getClientRects().length && !dom.cmdPanel.contains(prev)) {
                 prev.focus({ preventScroll: true });
             } else if (dom.cmdEdgeTab) {
                 dom.cmdEdgeTab.focus({ preventScroll: true });
@@ -2853,6 +2895,9 @@
         if (VIEWS.indexOf(nextView) === -1) return;
         if (activeView !== nextView) resetPulseFeedback(document);
         activeView = nextView;
+        applyCmdPanelLayoutMode();
+        saveView();
+        showArchive(false);
         closeActivePopup(false);
         toggleProfilePopover(true);
         if (kpiPopOpen) toggleKpiPopover(true);
@@ -2928,6 +2973,118 @@
         }
     }
 
+    var journal = global.ClivetScadaJournal, boot, restoredView = "cockpit", replayRequest = 0;
+    var leaving = false, mounted = false, busMode = "disconnected";
+
+    function saveView() {
+        if (journal.state() === "writer" && !global.ClivetScadaTrend.isReplayMode()) {
+            journal.write([["settings", [cfg.systemId, "view"], activeView]]);
+        }
+    }
+
+    function startStorage() {
+        var logger = global.ClivetScadaLogger, trend = global.ClivetScadaTrend;
+        function flush() {
+            logger.flushPending();
+            trend.persist();
+            saveView();
+        }
+        return journal.init({
+            model: cfg.systemId,
+            issue: function (key) { sh().toast.error(tr(key)); },
+            status: function (state) {
+                if (state !== "loading") leaving = false;
+                logger.notifyState();
+                if (state === "memory" || state === "quota") trend.ready(false);
+                if (dom.archivePanel && !dom.archivePanel.hidden) showArchive(false);
+            },
+            flush: flush,
+            hide: function () {
+                leaving = true;
+                ++replayRequest;
+                if (logger.getState().isRecording && journal.writable()) logger.togglePause();
+                flush();
+                trend.leave();
+                if (busMode === "demo") global.ClivetModbus.stopDemo(true);
+                else if (busMode === "live" || busMode === "connecting") global.ClivetModbus.disconnect(true);
+            },
+            restore: async function (owner, initial) {
+                await Promise.all([logger.restore(owner, initial), trend.hydrate(owner, initial),
+                    journal.read(["settings"], function (tx) {
+                        tx.objectStore("settings").get([cfg.systemId, "view"]).onsuccess = function (ev) {
+                            if (VIEWS.includes(ev.target.result)) restoredView = ev.target.result;
+                        };
+                    })]);
+            },
+            refresh: async function () {
+                await Promise.all([logger.refresh(), trend.hydrate(false, false)]);
+                logger.notifyState();
+            },
+            ready: function (owner, initial) {
+                logger.ready(owner);
+                trend.ready(owner);
+                if (mounted && initial && !trend.isReplayMode()) switchView(restoredView, true);
+            }
+        });
+    }
+
+    function showArchive(open) {
+        var panel = dom.archivePanel, btn = dom.archiveBtn;
+        panel.hidden = !open;
+        btn.setAttribute("aria-expanded", String(open));
+        if (!open) return;
+        panel.replaceChildren();
+        var box = btn.getBoundingClientRect();
+        panel.style.top = Math.round(box.bottom + 8) + "px";
+        panel.style.right = Math.max(10, Math.min(innerWidth - panel.offsetWidth - 10, innerWidth - box.right)) + "px";
+        var title = document.createElement("strong");
+        title.textContent = tr("storageHistory");
+        panel.append(title);
+        var external = document.createElement("button");
+        external.type = "button";
+        external.textContent = tr("recOpenCsv") + "…";
+        external.onclick = function () {
+            showArchive(false);
+            dom.csvInput.value = "";
+            dom.csvInput.click();
+        };
+        panel.append(external);
+        var logger = global.ClivetScadaLogger;
+        logger.list().forEach(function (item) {
+            var row = document.createElement("div"), name = document.createElement("span");
+            name.textContent = item.name + " · " + (item.rows || tr("storageLegacy"));
+            row.append(name);
+            var download = document.createElement("button");
+            download.type = "button";
+            download.textContent = tr("recExport");
+            download.onclick = function () { logger.exportCsv(item.id); };
+            row.append(download);
+            if (item.removable) {
+                var remove = document.createElement("button"), timer;
+                remove.type = "button";
+                remove.textContent = tr("storageArchive");
+                remove.onclick = async function () {
+                    if (!timer) {
+                        remove.textContent = tr("storageRemove");
+                        remove.classList.add("is-armed");
+                        timer = setTimeout(function () {
+                            timer = 0;
+                            remove.classList.remove("is-armed");
+                            remove.textContent = tr("storageArchive");
+                        }, 6000);
+                        return;
+                    }
+                    clearTimeout(timer);
+                    remove.disabled = true;
+                    await logger.archive(item.id);
+                    if (!panel.hidden) showArchive(logger.list().length > 0);
+                };
+                row.append(remove);
+            }
+            panel.append(row);
+        });
+    }
+
     function syncLoggerCapsuleUI(lst) {
         if (!dom.recBtn || !lst) return;
         dom.recBtn.classList.toggle("is-recording", lst.isRecording);
@@ -2950,19 +3107,33 @@
             dom.recMeta.classList.toggle("hidden", !lst.isActive && !lst.hasData);
         }
         if (dom.recStopBtn) dom.recStopBtn.classList.toggle("hidden", !lst.isActive);
-        if (dom.recExportBtn) dom.recExportBtn.disabled = !lst.hasData;
+        dom.recBtn.disabled = !lst.canRecord && !(lst.isRecording && journal.writable());
+        dom.recStopBtn.disabled = !journal.writable();
+        dom.recExportBtn.disabled = !lst.hasData || lst.exporting;
+        dom.archiveBtn.disabled = !lst.sessionCount;
+        dom.archiveBtn.setAttribute("aria-label", tr("storageHistory"));
+        dom.storage.hidden = lst.storage === "writer" || lst.storage === "loading";
+        var readOnly = lst.storage === "reader";
+        dom.recBtn.setAttribute("aria-label", dom.recLbl.textContent);
+        dom.recBtn.title = dom.recLbl.textContent;
+        dom.storage.textContent = dom.storage.hidden ? "" : tr(readOnly ? "storageReader" : "storageRam");
+        dom.storage.title = dom.storage.hidden ? "" : tr(readOnly ? "storageOther" :
+            lst.storage === "quota" ? "storageQuota" : "storageMemory");
         syncTopbarHudHints();
     }
 
-    async function loadCsvFileForReplay(file) {
-        if (!file || !global.ClivetScadaLogger || !global.ClivetScadaTrend) return;
-        var ds = await global.ClivetScadaLogger.parseCsvFile(file, cfg);
-        if (!ds) {
-            sh().toast.error(tr("recEmptyToast"));
-            return;
-        }
-        global.ClivetScadaTrend.loadReplayDataset(ds);
-        switchView("trend");
+    async function loadCsvFileForReplay(file, name) {
+        var request = ++replayRequest;
+        if (!file) dom.recOpenBtn.disabled = true;
+        try {
+            var ds = file ? await global.ClivetScadaLogger.parseCsvFile(file, cfg, name) :
+                await global.ClivetScadaLogger.readActiveSessionAsDataset(cfg);
+            if (request !== replayRequest) return;
+            if (!ds || !global.ClivetScadaTrend.loadReplayDataset(ds)) throw Error("CSV");
+            switchView("trend");
+        } catch (_) {
+            if (request === replayRequest) sh().toast.error(tr("storageReplayFailed"));
+        } finally { if (!file) dom.recOpenBtn.disabled = false; }
     }
 
     /* ========================================================================
@@ -3011,6 +3182,21 @@
         });
 
         /* Logger Capsule */
+        dom.archiveBtn.addEventListener("click", function () {
+            showArchive(dom.archivePanel.hidden);
+            if (!dom.archivePanel.hidden) dom.archivePanel.querySelector("button")?.focus({ preventScroll: true });
+        });
+        document.addEventListener("pointerdown", function (ev) {
+            if (!dom.archivePanel.hidden && !dom.archivePanel.contains(ev.target) && !dom.archiveBtn.contains(ev.target)) showArchive(false);
+        }, true);
+        document.addEventListener("keydown", function (ev) {
+            if (ev.key === "Escape" && !dom.archivePanel.hidden) {
+                showArchive(false);
+                dom.archiveBtn.focus();
+                ev.stopPropagation();
+            }
+        }, true);
+        global.addEventListener("resize", function () { showArchive(false); });
         dom.recBtn.addEventListener("click", async function () {
             var st = global.ClivetScadaLogger.getState();
             if (!st.isActive) {
@@ -3021,8 +3207,7 @@
             }
         });
         dom.recStopBtn.addEventListener("click", async function () {
-            await global.ClivetScadaLogger.stopRecording();
-            sh().toast.success(tr("recStoppedToast"));
+            if (await global.ClivetScadaLogger.stopRecording()) sh().toast.success(tr("recStoppedToast"));
         });
         dom.recExportBtn.addEventListener("click", async function () {
             var ok = await global.ClivetScadaLogger.exportCsv();
@@ -3030,14 +3215,7 @@
         });
         dom.recOpenBtn.addEventListener("click", async function () {
             var lst = global.ClivetScadaLogger.getState();
-            if (lst.hasData && lst.isActive) {
-                var ds = await global.ClivetScadaLogger.readActiveSessionAsDataset(cfg);
-                if (ds) {
-                    global.ClivetScadaTrend.loadReplayDataset(ds);
-                    switchView("trend");
-                    return;
-                }
-            }
+            if (lst.hasData && lst.isActive) return loadCsvFileForReplay();
             if (dom.csvInput) { dom.csvInput.value = ""; dom.csvInput.click(); }
         });
         dom.csvInput.addEventListener("change", function (e) {
@@ -4446,10 +4624,8 @@
             },
             onHandoffFile: function (record) {
                 if (record && record.blob) {
-                    loadCsvFileForReplay({
-                        name: record.name || "Handoff.csv",
-                        arrayBuffer: function () { return record.blob.arrayBuffer(); },
-                        text: function () { return record.blob.text(); }
+                    queueMicrotask(function () {
+                        boot.then(function () { loadCsvFileForReplay(record.blob, record.name || "Handoff.csv"); });
                     });
                 }
             }
@@ -4472,7 +4648,10 @@
 
         global.ClivetScadaTrend.init({
             config: cfg,
-            hostEl: "scd-cockpit-trend-host"
+            hostEl: "scd-cockpit-trend-host",
+            onReplayChange: function (event) {
+                if (!event.active) { ++replayRequest; saveView(); }
+            }
         });
 
         global.ClivetScadaSynoptic.init({
@@ -4482,16 +4661,23 @@
         });
         global.ClivetScadaSynoptic.setEnabledModules(enabledModules);
 
+        boot = startStorage().then(mount);
+        return ClivetScadaEngine;
+    }
+
+    function mount() {
+        mounted = true;
         global.ClivetModbus.init({
             config: cfg,
             headerSlot: "scada-header-slot",
-            shouldPollCluster: function (cluster) {
-                if (!cluster.optionalModule) return true;
-                if (global.ClivetScadaLogger && global.ClivetScadaLogger.getState().isRecording) return true;
-                return enabledModules[cluster.optionalModule] !== false;
-            },
+            shouldPollCluster: shouldPollCluster,
             onPollData: handlePollSnapshot,
+            onWriteComplete: function () { pendingReadback = null; },
+            onSettingsChange: function (settings) { global.ClivetScadaTrend.setPollSettings(settings); },
             onStateChange: function (state) {
+                polledClusters.clear();
+                busMode = state.mode;
+                if (!leaving) global.ClivetScadaTrend.setConnection(state.mode, state.settings);
                 if (state.mode !== "live" && state.mode !== "demo") {
                     resetPulseFeedback(document);
                     latestRegVals = {}; latestDrvVals = {}; latestWords = {}; activeFaultByRegId = {}; activeAlarms = [];
@@ -4512,7 +4698,7 @@
         syncCmdPanelBusStatus();
         renderCmdPanelBody();
         syncCmdEdgeTabUI();
-        switchView("cockpit", true);
+        switchView(restoredView, true);
         sh().reveal();
         return ClivetScadaEngine;
     }
